@@ -114,4 +114,5 @@ interface Solid {
 }
 ```
 Placement: the part's drawn box centre maps to x, y with the same mm-per-px as `judge`; z = 0 at the body's centre. Eyes and other parts drawn inside another part's box sit on that part's front face. Flat cut-outs are cards in the x-y plane, so they read like the drawing.
-Renderer: SVG, orthographic projection after yaw and pitch, painter's sort by face depth, flat shading from a fixed light, paper-white faces blended with the tint, thin dark edges. Pointer drag rotates; a slow turntable spin runs unless `prefers-reduced-motion`.
+A face's 0..1 art space runs left to right and top to bottom across the face's extent, as the face is seen from outside with y up, so art reads the same on the folded model as on the printed net.
+Renderer: SVG, orthographic projection after yaw and pitch, back faces culled, painter's sort by face depth corrected by plane tests between overlapping faces (so an eye glued low on a body paints over it), flat shading from a fixed light, paper-white faces blended with the tint, thin dark edges. Pointer drag and arrow keys rotate; a slow turntable spin runs unless `prefers-reduced-motion`.

@@ -83,3 +83,33 @@
 .hero-explain li:first-child {
   font-weight: 700;
 }
+.hero-mesh {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.hero-mesh.is-dragging {
+  cursor: grabbing;
+}
+.hero-mesh.is-still {
+  cursor: default;
+}
+.hero-mesh:focus-visible {
+  outline: 3px solid var(--hero-accent, currentColor);
+  outline-offset: 2px;
+}
+.hero-mesh-face {
+  stroke: var(--hero-mesh-edge, #2a2140);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.hero-mesh-art {
+  fill: none;
+  stroke: var(--hero-mesh-ink, #1a1a1a);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
