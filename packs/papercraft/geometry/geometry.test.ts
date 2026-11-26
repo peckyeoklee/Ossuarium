@@ -6,7 +6,9 @@ import {
   cross,
   overlaps,
   segmentDistance,
+  separation,
   signedArea,
+  slide,
   sides,
   simplifyConvex,
   sub,
@@ -80,6 +82,58 @@ describe("segmentDistance", () => {
 
   it("measures from an endpoint to the nearest point of the other segment", () => {
     expect(segmentDistance(vec(0, 0), vec(10, 0), vec(13, 4), vec(20, 4))).toBe(5);
+  });
+});
+
+describe("separation", () => {
+  it("is the shortest move that brings the first shape to touch the second", () => {
+    expect(separation(rect(0, 0, 10, 10), rect(13, 2, 10, 10))).toEqual(vec(3, 0));
+    const corner = separation(rect(0, 0, 10, 10), rect(13, 14, 10, 10));
+    expect(corner.x).toBeCloseTo(3, 9);
+    expect(corner.y).toBeCloseTo(4, 9);
+  });
+
+  it("is zero for shapes that overlap, and moving by it leaves them touching but not overlapping", () => {
+    expect(separation(rect(0, 0, 10, 10), rect(5, 5, 10, 10))).toEqual(vec(0, 0));
+    const hulls = fc.array(pointArb, { minLength: 3, maxLength: 12 }).map((ps) => convexHull(ps)).filter((h) => h.length >= 3 && area(h) > 1);
+    fc.assert(
+      fc.property(hulls, hulls, (a, b) => {
+        fc.pre(!overlaps(a, b));
+        const d = separation(a, b);
+        const moved = a.map((p) => vec(p.x + d.x, p.y + d.y));
+        expect(overlaps(moved, b)).toBe(false);
+        expect(separation(moved, b).x).toBeCloseTo(0, 6);
+        expect(separation(moved, b).y).toBeCloseTo(0, 6);
+      }),
+    );
+  });
+});
+
+describe("slide", () => {
+  it("moves the first shape along a direction until it touches the second", () => {
+    expect(slide(rect(0, 20, 10, 10), rect(0, 0, 10, 10), vec(0, -1))).toEqual(vec(0, -10));
+    const diagonal = slide(rect(20, 20, 10, 10), rect(0, 0, 10, 10), vec(-1, -1))!;
+    expect(diagonal.x).toBeCloseTo(-10, 9);
+    expect(diagonal.y).toBeCloseTo(-10, 9);
+  });
+
+  it("is zero for shapes that overlap and null when the direction misses", () => {
+    expect(slide(rect(0, 0, 10, 10), rect(5, 5, 10, 10), vec(1, 0))).toEqual(vec(0, 0));
+    expect(slide(rect(0, 20, 10, 10), rect(0, 0, 10, 10), vec(1, 0))).toBeNull();
+  });
+
+  it("leaves disjoint shapes touching but not overlapping when it hits", () => {
+    const hulls = fc.array(pointArb, { minLength: 3, maxLength: 12 }).map((ps) => convexHull(ps)).filter((h) => h.length >= 3 && area(h) > 1);
+    fc.assert(
+      fc.property(hulls, hulls, pointArb, (a, b, dir) => {
+        fc.pre(!overlaps(a, b) && (dir.x !== 0 || dir.y !== 0));
+        const d = slide(a, b, dir);
+        fc.pre(d !== null);
+        const moved = a.map((p) => vec(p.x + d!.x, p.y + d!.y));
+        expect(overlaps(moved, b)).toBe(false);
+        expect(Math.hypot(separation(moved, b).x, separation(moved, b).y)).toBeLessThan(1e-6);
+      }),
+    );
   });
 });
 

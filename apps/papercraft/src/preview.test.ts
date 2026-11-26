@@ -13,6 +13,7 @@ import pack, {
   type Vec2,
   type Vec3,
 } from "../../../packs/papercraft";
+import { convexHull, length, separation } from "../../../packs/papercraft/geometry";
 import { pickLesson, solve } from "./solve";
 
 const AGES: Skill[] = [1, 2, 3, 4, 5];
@@ -84,6 +85,17 @@ const netArea = (net: Net) => net.faces.reduce((s, f) => s + area2(f.poly), 0);
 const points = (solid: Solid) => solid.faces.flatMap((f) => f.poly);
 const extent = (ps: readonly Vec3[], k: "x" | "y" | "z") => [Math.min(...ps.map((p) => p[k])), Math.max(...ps.map((p) => p[k]))];
 const front = (solid: Solid) => solid.faces.find((f) => f.front)!;
+const fixed = (n: number) => n.toFixed(6);
+const footprint = (solid: Solid) => convexHull(points(solid).map((p) => ({ x: p.x, y: p.y })));
+const gap = ([a0, a1]: number[], [b0, b1]: number[]) => Math.max(0, b0! - a1!, a0! - b1!);
+
+function drawnBox(plan: PaperPlan, box: { x: number; y: number; w: number; h: number }) {
+  const body = plan.chosen.find((c) => c.part.category === "body")!.part;
+  const s = (cases.find((c) => c.plan === plan)!.settings.heightCm * 10) / body.attrs.bodyHeightPx;
+  const cx = body.attrs.box.x + body.attrs.box.w / 2;
+  const cy = body.attrs.box.y + body.attrs.box.h / 2;
+  return { x: [(box.x - cx) * s, (box.x + box.w - cx) * s], y: [(cy - box.y - box.h) * s, (cy - box.y) * s] };
+}
 
 describe("previewSolids on the seeded monsters, planned by the engine", () => {
   it("covers every shape across age bands, heights and lesson lengths (small wings fold as triangle prisms)", () => {
@@ -137,26 +149,60 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
     }
   });
 
-  it("places each part where it was drawn, scaled so the body is the monster's height", () => {
+  it("sizes each solid from its drawn box, scaled so the body is the monster's height, and keeps the body where it was drawn", () => {
     for (const { plan, part, net, solid } of pairs) {
-      const body = plan.chosen.find((c) => c.part.category === "body")!.part;
-      const s = (cases.find((c) => c.plan === plan)!.settings.heightCm * 10) / body.attrs.bodyHeightPx;
-      const at = (px: number, origin: number) => (px - origin) * s;
-      const cx = body.attrs.box.x + body.attrs.box.w / 2;
-      const cy = body.attrs.box.y + body.attrs.box.h / 2;
-      const { box } = part.attrs;
-      const drawn = { x: [at(box.x, cx), at(box.x + box.w, cx)], y: [-at(box.y + box.h, cy), -at(box.y, cy)] };
+      const drawn = drawnBox(plan, part.attrs.box);
       const [x0, x1] = extent(points(solid), "x");
       const [y0, y1] = extent(points(solid), "y");
       if (net.spec.shape === "cutout") {
-        expect(x0).toBeGreaterThanOrEqual(drawn.x[0]! - 1e-6);
-        expect(x1).toBeLessThanOrEqual(drawn.x[1]! + 1e-6);
-        expect(y0).toBeGreaterThanOrEqual(drawn.y[0]! - 1e-6);
-        expect(y1).toBeLessThanOrEqual(drawn.y[1]! + 1e-6);
+        expect(x1! - x0!).toBeLessThanOrEqual(drawn.x[1]! - drawn.x[0]! + 1e-6);
+        expect(y1! - y0!).toBeLessThanOrEqual(drawn.y[1]! - drawn.y[0]! + 1e-6);
       } else {
-        expect([x0, x1, y0, y1].map((n) => n!.toFixed(6))).toEqual([...drawn.x, ...drawn.y].map((n) => n.toFixed(6)));
+        expect([x1! - x0!, y1! - y0!].map(fixed)).toEqual([drawn.x[1]! - drawn.x[0]!, drawn.y[1]! - drawn.y[0]!].map(fixed));
+      }
+      if (part.category === "body" && net.spec.shape !== "cutout") expect([x0, x1, y0, y1].map((n) => fixed(n!))).toEqual([...drawn.x, ...drawn.y].map(fixed));
+    }
+  });
+
+  it("glues every part to another part, as the sheets do", () => {
+    for (const { plan } of cases) {
+      const solids = previewSolids(plan);
+      for (const solid of solids.filter((s) => !s.partId.startsWith("body"))) {
+        const touching = solids.some(
+          (other) =>
+            other !== solid &&
+            length(separation(footprint(solid), footprint(other))) < 1e-6 &&
+            gap(extent(points(solid), "z"), extent(points(other), "z")) <= 1,
+        );
+        expect(touching, `${solid.partId} touches nothing`).toBe(true);
       }
     }
+  });
+
+  it("leaves parts that touch in the drawing where they were drawn", () => {
+    const blob = cases.find((c) => c.id === "one-eyed-blob" && c.plan.chosen.every((p) => p.option.tier === "fold" || p.part.category === "eye"))!;
+    for (const solid of previewSolids(blob.plan).filter((s) => !s.partId.startsWith("eye"))) {
+      const part = blob.plan.chosen.find((c) => c.part.id === solid.partId)!.part;
+      const drawn = drawnBox(blob.plan, part.attrs.box);
+      const [x0, x1] = extent(points(solid), "x");
+      const [y0, y1] = extent(points(solid), "y");
+      expect([x0, x1, y0, y1].map((n) => fixed(n!))).toEqual([...drawn.x, ...drawn.y].map(fixed));
+    }
+  });
+
+  it("drops the lizard's floating head straight down onto its folded body, closing the gap the child left plus 1 mm of glue", () => {
+    const folds = (plan: PaperPlan, category: string) => plan.chosen.some((c) => c.part.category === category && c.option.tier === "fold");
+    const lizard = cases.find((c) => c.id === "long-tailed-lizard" && folds(c.plan, "head") && folds(c.plan, "body"))!;
+    const head = lizard.plan.chosen.find((c) => c.part.category === "head")!.part;
+    const body = lizard.plan.chosen.find((c) => c.part.category === "body")!.part;
+    const solid = previewSolids(lizard.plan).find((s) => s.partId === head.id)!;
+    const drawn = drawnBox(lizard.plan, head.attrs.box);
+    const gapMm = drawn.y[0]! - drawnBox(lizard.plan, body.attrs.box).y[1]!;
+    const [x0] = extent(points(solid), "x");
+    const [y0] = extent(points(solid), "y");
+    expect(gapMm).toBeGreaterThan(0);
+    expect(x0).toBeCloseTo(drawn.x[0]!, 6);
+    expect(drawn.y[0]! - y0!).toBeCloseTo(gapMm + 1, 6);
   });
 
   it("puts face art on its part's front face, facing the viewer", () => {

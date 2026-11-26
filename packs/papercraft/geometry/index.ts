@@ -88,11 +88,22 @@ export function overlaps(a: readonly Vec2[], b: readonly Vec2[]): boolean {
   });
 }
 
-function pointSegmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
+function closestOnSegment(p: Vec2, a: Vec2, b: Vec2): Vec2 {
   const ab = sub(b, a);
   const len2 = dot(ab, ab);
   const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / len2));
-  return distance(p, add(a, scale(ab, t)));
+  return add(a, scale(ab, t));
+}
+
+const pointSegmentDistance = (p: Vec2, a: Vec2, b: Vec2): number => distance(p, closestOnSegment(p, a, b));
+
+export function separation(a: readonly Vec2[], b: readonly Vec2[]): Vec2 {
+  if (overlaps(a, b)) return vec(0, 0);
+  const gaps = [
+    ...a.flatMap((p) => sides(b).map(([q, r]) => sub(closestOnSegment(p, q, r), p))),
+    ...b.flatMap((p) => sides(a).map(([q, r]) => sub(p, closestOnSegment(p, q, r)))),
+  ];
+  return gaps.reduce((best, g) => (length(g) < length(best) ? g : best));
 }
 
 function segmentsCross(a1: Vec2, a2: Vec2, b1: Vec2, b2: Vec2): boolean {
@@ -111,6 +122,24 @@ export function segmentDistance(a1: Vec2, a2: Vec2, b1: Vec2, b2: Vec2): number 
     pointSegmentDistance(b1, a1, a2),
     pointSegmentDistance(b2, a1, a2),
   );
+}
+
+function rayHit(p: Vec2, dir: Vec2, poly: readonly Vec2[]): number[] {
+  return sides(poly).flatMap(([q, r]) => {
+    const edge = sub(r, q);
+    const denom = cross(dir, edge);
+    if (Math.abs(denom) < EPS) return [];
+    const t = cross(sub(q, p), edge) / denom;
+    const u = cross(sub(q, p), dir) / denom;
+    return t >= -EPS && u >= -EPS && u <= 1 + EPS ? [Math.max(0, t)] : [];
+  });
+}
+
+export function slide(a: readonly Vec2[], b: readonly Vec2[], dir: Vec2): Vec2 | null {
+  if (overlaps(a, b)) return vec(0, 0);
+  const d = unit(dir);
+  const hits = [...a.flatMap((p) => rayHit(p, d, b)), ...b.flatMap((p) => rayHit(p, scale(d, -1), a))];
+  return hits.length > 0 ? scale(d, Math.min(...hits)) : null;
 }
 
 export function simplifyConvex(poly: readonly Vec2[], minSide: number): Vec2[] {

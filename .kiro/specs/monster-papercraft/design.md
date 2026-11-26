@@ -113,6 +113,6 @@ interface Solid {
   art?: { face: number; strokes: Vec2[][] };        // face art in that face's 0..1 space
 }
 ```
-Placement: the part's drawn box centre maps to x, y with the same mm-per-px as `judge`; z = 0 at the body's centre. Eyes and other parts drawn inside another part's box sit on that part's front face. Flat cut-outs are cards in the x-y plane, so they read like the drawing.
+Placement: the part's drawn box centre maps to x, y with the same mm-per-px as `judge`; z = 0 at the body's centre. Eyes and other parts drawn inside another part's box sit on that part's front face. Flat cut-outs are cards in the x-y plane, so they read like the drawing. Every part is glued on (Req 4.4), so a part that touches nothing in the drawing slides toward the nearest placed part, along the line between their centres, until the two overlap by 1 mm; the body never moves.
 A face's 0..1 art space runs left to right and top to bottom across the face's extent, as the face is seen from outside with y up, so art reads the same on the folded model as on the printed net.
 Renderer: SVG, orthographic projection after yaw and pitch, back faces culled, painter's sort by face depth corrected by plane tests between overlapping faces (so an eye glued low on a body paints over it), flat shading from a fixed light, paper-white faces blended with the tint, thin dark edges. Pointer drag and arrow keys rotate; a slow turntable spin runs unless `prefers-reduced-motion`.
