@@ -1,10 +1,11 @@
 import type { Dissection, Placement } from "../../core/types";
 import { assumed, defaultPlacement, seen, type VisionAdapter } from "../../core/vision";
-import { area, bounds, contains, convexHull, segmentDistance, type Box, type Vec2 } from "./geometry";
+import { area, bounds, contains, convexHull, distance, insideConvex, type Box, type Vec2 } from "./geometry";
 import { kinds, PART_TOOLS, sides, taxonomy } from "./taxonomy";
 import type { Drawing, PaperAttrs, PartTool, ShapeHint, Stroke } from "./types";
 
-export const GROUP_GAP = 0.04;
+export const LIFT_GAP = 0.006;
+const COLOURED_IN = 0.8;
 const THIN_SIDE = 0.03;
 const THIN_ASPECT = 4;
 const POINTY_BELOW = 0.6;
@@ -13,30 +14,21 @@ const ROUND_BAND = ROUND_BELOW - POINTY_BELOW;
 
 const diagonal = (d: Drawing) => Math.hypot(d.width, d.height);
 
-function segments(points: readonly Vec2[]): [Vec2, Vec2][] {
-  if (points.length === 1) return [[points[0]!, points[0]!]];
-  return points.slice(1).map((p, i) => [points[i]!, p]);
-}
+const ends = (s: Stroke) => [s.points[0]!, s.points[s.points.length - 1]!];
+const lifted = (a: Stroke, b: Stroke, gap: number) => ends(a).some((p) => ends(b).some((q) => distance(p, q) <= gap));
 
-function boxGap(a: Box, b: Box): number {
-  const dx = Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w));
-  const dy = Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h));
-  return Math.hypot(dx, dy);
-}
-
-function strokeGap(a: Stroke, b: Stroke): number {
-  const bs = segments(b.points);
-  return Math.min(...segments(a.points).flatMap(([p, q]) => bs.map(([r, s]) => segmentDistance(p, q, r, s))));
+function colouredIn(inner: Stroke, outer: Stroke): boolean {
+  const hull = convexHull(outer.points);
+  if (hull.length < 3 || area(hull) <= area(convexHull(inner.points))) return false;
+  return inner.points.filter((p) => insideConvex(p, hull)).length >= COLOURED_IN * inner.points.length;
 }
 
 function group(strokes: readonly Stroke[], gap: number): Stroke[][] {
   const root = strokes.map((_, i) => i);
   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
-  const boxes = strokes.map((s) => bounds(s.points));
   strokes.forEach((a, i) =>
     strokes.slice(i + 1).forEach((b, k) => {
-      const j = i + 1 + k;
-      if (boxGap(boxes[i]!, boxes[j]!) <= gap && strokeGap(a, b) <= gap) root[find(j)] = find(i);
+      if (lifted(a, b, gap) || colouredIn(a, b) || colouredIn(b, a)) root[find(i + 1 + k)] = find(i);
     }),
   );
   const out = new Map<number, Stroke[]>();
@@ -79,7 +71,7 @@ interface Grouped {
 }
 
 function grouped(drawing: Drawing): Grouped[] {
-  const gap = GROUP_GAP * diagonal(drawing);
+  const gap = LIFT_GAP * diagonal(drawing);
   return PART_TOOLS.flatMap((tool) => {
     const strokes = drawing.strokes.filter((s) => s.tool === tool && s.points.length > 0);
     const groups = group(strokes, gap)

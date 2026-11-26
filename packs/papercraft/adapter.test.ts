@@ -8,7 +8,7 @@ import type { Drawing, Stroke, Tool } from "./types";
 
 const W = 600;
 const H = 800;
-const GAP = 0.04 * Math.hypot(W, H);
+const LIFT = 0.006 * Math.hypot(W, H);
 
 const drawing = (...strokes: Stroke[]): Drawing => ({ width: W, height: H, strokes });
 const outline = (tool: Tool, points: Vec2[]): Stroke => ({ tool, points: [...points, points[0]!] });
@@ -21,16 +21,18 @@ const partsOf = (d: Drawing) => readDrawing(d).parts;
 const byId = (d: Drawing) => new Map(partsOf(d).map((p) => [p.id, p]));
 
 describe("grouping", () => {
-  it("joins same-crayon strokes within 4% of the canvas diagonal and splits ones further apart", () => {
-    const near = partsOf(drawing(line("horn", vec(100, 100), vec(100, 200)), line("horn", vec(100 + GAP, 100), vec(100 + GAP, 200))));
-    expect(near.map((p) => p.id)).toEqual(["horn-1"]);
-    const far = partsOf(drawing(line("horn", vec(100, 100), vec(100, 200)), line("horn", vec(101 + GAP, 100), vec(101 + GAP, 200))));
-    expect(far.map((p) => p.id)).toEqual(["horn-1", "horn-2"]);
+  it("joins a stroke that starts where the last one stopped, and keeps strokes that do not touch apart however close", () => {
+    const lifted = partsOf(drawing(line("horn", vec(100, 100), vec(100, 200)), line("horn", vec(100 + LIFT, 200), vec(160, 120))));
+    expect(lifted.map((p) => p.id)).toEqual(["horn-1"]);
+    const close = partsOf(drawing(line("leg", vec(100, 100), vec(100, 200)), line("leg", vec(112, 100), vec(112, 200))));
+    expect(close.map((p) => p.id)).toEqual(["leg-1", "leg-2"]);
   });
 
-  it("joins strokes whose segments cross even when their points are far apart", () => {
-    const parts = partsOf(drawing(line("arm", vec(0, 0), vec(400, 400)), line("arm", vec(0, 400), vec(400, 0))));
-    expect(parts).toHaveLength(1);
+  it("keeps two overlapping outlines of one crayon as two parts, and joins a scribble that colours one in", () => {
+    const crossing = partsOf(drawing(rect("leg", 100, 100, 30, 100), rect("leg", 120, 95, 30, 100)));
+    expect(crossing).toHaveLength(2);
+    const zigzag: Stroke = { tool: "body", points: [vec(120, 120), vec(280, 140), vec(120, 200), vec(280, 260), vec(130, 380)] };
+    expect(partsOf(drawing(rect("body", 100, 100, 200, 300), zigzag))).toHaveLength(1);
   });
 
   it("never joins strokes drawn with different crayons", () => {

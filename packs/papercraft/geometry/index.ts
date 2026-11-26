@@ -158,3 +158,8 @@ export function simplifyConvex(poly: readonly Vec2[], minSide: number): Vec2[] {
   }
   return out;
 }
+
+export function insideConvex(p: Vec2, poly: readonly Vec2[]): boolean {
+  const turns = sides(poly).map(([a, b]) => cross(sub(b, a), sub(p, a)));
+  return turns.every((t) => t >= -EPS) || turns.every((t) => t <= EPS);
+}

@@ -26,7 +26,7 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 
 ## Requirement 2: Labelled drawing (the adapter)
 **User story:** As a child, I want to pick a "horn" crayon and draw horns, so that the app knows they are horns even if my drawing is wobbly.
-1. WHEN strokes are drawn with a part brush THEN the adapter SHALL group strokes of the same brush that touch or nearly touch (gap ≤ 4% of the canvas diagonal) into one part.
+1. WHEN strokes are drawn with a part brush THEN the adapter SHALL group strokes of the same brush into parts as Requirement 9.1 says: a stroke joins another when it starts where that one stopped (within 0.6% of the canvas diagonal) or colours it in.
 2. Each part SHALL carry its bounding box, its outline (convex hull), a shape hint, and a confidence from 0 to 1 for that hint.
 3. WHEN a part's confidence is below 0.6 THEN it SHALL be shown faded with a "?" and SHALL need confirming before planning (engine-core 1.2, 2.2).
 4. `pen` strokes SHALL become face art on the part whose box contains them (else the body), and SHALL be printed on that part's front face.
