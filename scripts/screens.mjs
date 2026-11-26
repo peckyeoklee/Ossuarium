@@ -88,6 +88,25 @@ const click = async (text) => {
   await wait(400);
 };
 const text = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
+const shotOf = async (selector, name) => {
+  const clip = await evaluate(
+    `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, scale: 1 }; })()`,
+  );
+  const { data } = await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true });
+  writeFileSync(join(OUT, `${name}.png`), Buffer.from(data, "base64"));
+  console.log(`wrote ${join(OUT, `${name}.png`)}`);
+};
+const reduceMotion = (on) =>
+  send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: on ? "reduce" : "no-preference" }] });
+const model = () => evaluate(`document.querySelector(".paper-model svg")?.innerHTML ?? ""`);
+const modelFaces = () => evaluate(`document.querySelectorAll(".paper-model polygon").length`);
+async function dragModel(dx, dy) {
+  const c = await evaluate(`(() => { const r = document.querySelector(".paper-model svg").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", ...c, button: "left", buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 10; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x + (dx * i) / 10, y: c.y + (dy * i) / 10, button: "left", buttons: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: c.x + dx, y: c.y + dy, button: "left", buttons: 0, clickCount: 1 });
+  await wait(100);
+}
 
 async function stroke(points) {
   const box = await evaluate(`(() => { const r = document.querySelector("canvas").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })()`);
@@ -109,6 +128,7 @@ await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Page.enable");
 await send("Runtime.enable");
+await reduceMotion(true);
 
 await open("#/draw?sample=bat-winged-box");
 await shot("draw");
@@ -124,6 +144,31 @@ for (const lesson of [40, 12]) {
 await open("#/print?sample=bat-winged-box");
 console.log(`seeded print pages: ${await evaluate(`document.querySelectorAll(".page").length`)}`);
 await shot("print", true);
+
+const SEEDED = ["one-eyed-blob", "bat-winged-box", "long-tailed-lizard"];
+for (const id of SEEDED) {
+  await open(`#/plan?sample=${id}`);
+  console.log(`3D ${id}: ${await text(".verdict h2")} | ${await tiers()} | ${await modelFaces()} faces painted`);
+  await shotOf(".paper-model", `plan-3d-${id}`);
+}
+await open("#/plan?sample=one-eyed-blob&lesson=14");
+console.log(`3D one-eyed-blob @14 min: ${await tiers()} | ${await modelFaces()} faces painted`);
+await shotOf(".paper-model", "plan-3d-short");
+await open("#/plan?sample=bat-winged-box");
+const facing = await model();
+await dragModel(150, 40);
+console.log(`3D turns when dragged: ${(await model()) !== facing}`);
+await shotOf(".paper-model", "plan-3d-turned");
+await reduceMotion(false);
+await wait(300);
+const spinA = await model();
+await wait(800);
+console.log(`3D turns on its own: ${(await model()) !== spinA}`);
+await reduceMotion(true);
+await wait(300);
+const stillA = await model();
+await wait(800);
+console.log(`3D holds still with reduced motion: ${(await model()) === stillA}`);
 
 await open("#/draw");
 await click("Body");
@@ -152,11 +197,13 @@ await click("Yes, that's right");
 await click("Make the lesson plan");
 await wait(600);
 console.log(`own plan @40 min: ${await text(".verdict h2")} | ${await tiers()}`);
+const ownModel = await model();
 await evaluate(`document.querySelector("input[type=range]").focus()`);
 for (let i = 0; i < 28; i++) await send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
 await evaluate(`document.activeElement.blur()`);
 await wait(400);
 console.log(`own plan @${(await text(".control output")).trim()}: ${await text(".verdict h2")} | ${await tiers()}`);
+console.log(`own 3D follows the lesson slider: ${(await model()) !== ownModel}`);
 await evaluate(`[...document.querySelectorAll(".part-row")].find((r) => r.textContent.includes("Horn 1")).click()`);
 await wait(300);
 console.log(`own explain: ${await evaluate(`[...document.querySelectorAll(".hero-explain li")].map((li) => li.textContent).join(" / ")`)}`);
