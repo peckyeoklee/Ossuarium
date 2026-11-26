@@ -64,3 +64,17 @@ Prices are fetched by a pack's `judge` through the `sourcing` MCP server, not by
 1. WHEN a plan is assembled THEN the engine SHALL call the pack's `verdict` and return `{ ok, headline, reasons }` with the plan.
 2. IF `ok` is false THEN `reasons` SHALL be non-empty.
 3. IF the solver result is infeasible THEN the engine SHALL NOT call `verdict`, and SHALL return the solver's reasons.
+
+## Requirement 10: Spatial reading (revision 3)
+**User story:** As a maker, I want the engine to know how the parts of my picture fit together (what sits on what, which side, how many), so that the plan builds the thing I drew and not a pile of loose parts.
+
+A review panel of three 2D→3D modellers found that every reconstruction failure traced to one gap: a dissection was a bag of independent parts. A figure is a tree of parts inside a view. Costume (a cape behind the shoulders, two gloves), kitchen (sauce on the base, 12 cookies) and papercraft (horns on the head, a tail at the back) all need the same facts, so they belong in the engine.
+
+1. A dissection SHALL carry a frame (the view the input was drawn or taken from) and, for each part, a placement: its region in the input (0..1, with the long-axis angle), its parent part (or none for the root), the side of the parent it sits on, its layer, and how many copies it stands for (with mirroring).
+2. Each inferred fact (view, parent, side, copies) SHALL be a claim with a value, a source (`seen` in the input, `stated` by the user, or `assumed` from the pack's default) and a confidence. WHEN any claim's confidence is below 0.6 THEN the part SHALL be marked `needsConfirmation`.
+3. The engine SHALL reject a dissection whose parents do not form one tree (exactly one root, every parent exists, no cycles), naming the offending part.
+4. The confirm step SHALL let the user change a part's parent, side and copies, and the frame's view, setting each changed claim's source to `stated`.
+5. `judge` SHALL receive the frame, the part's parent and its children, so a pack can size and place a part relative to the whole input and to its parent.
+6. Parts that are mirror twins SHALL be solved as one decision, so both get the same option. A part standing for N copies SHALL count its cost and minutes N times.
+7. Assembled steps SHALL be ordered parent before child, and the plan SHALL list each child-to-parent joint.
+8. A pack MAY name an omit tier (for example `skip`). The plan SHALL list every part that ended in the omit tier, marked `forced` when every other option was excluded. A verdict SHALL NOT be `ok` while a part is `forced`.

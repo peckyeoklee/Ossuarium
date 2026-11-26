@@ -74,3 +74,14 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 4. WHEN the lesson length, age band or height changes THEN the preview SHALL update to the new plan.
 5. The preview SHALL rotate when dragged, and turn slowly on its own unless the user prefers reduced motion.
 6. The preview SHALL be drawn on the device with no 3D library that can load files over the network (Req 1.2 still holds).
+
+## Requirement 9: Faithful reconstruction (revision 3)
+**User story:** As a child, I want the paper monster to look like my drawing, with every part I drew, so that it is still my monster.
+1. Each closed loop or connected scribble of one crayon SHALL be one part; strokes of one crayon that do not touch SHALL be separate parts, however close.
+2. The Draw screen SHALL ask once "Is your monster looking at you, or walking sideways?" (front or side view).
+3. Monster height SHALL be the height of the whole drawn monster, not of the body.
+4. A part smaller than the age band's minimum SHALL be enlarged to the minimum, not excluded. Flat cut-outs SHALL follow the drawn outline (straight-edge minimums apply to tabs and folds, not to cut curves).
+5. Elongated parts SHALL follow the drawn long axis; pointed parts SHALL point away from their parent.
+6. In a front view, a `round` outline SHALL be read as a front face (a hexagonal prism whose hexagon faces the viewer). In a side view, the drawn shape is the side profile, depth comes from the category default, and parts drawn once on the near side (legs, arms, wings, horns, ears) SHALL default to 2 mirrored copies.
+7. Each part SHALL glue to its parent on its stated side, with the net's attach face facing the parent, and the build step SHALL name the parent ("glue the horn to the top of the head").
+8. The `evals/reconstruct` suite SHALL pass every case: part counts, no forced losses, every solid joined to its parent within 2 mm and not buried in it, left/right order, mirror twins equal, long axes within 15° of the drawing, front silhouette IoU ≥ 0.8, model height within 5% of the setting, and the model stands.

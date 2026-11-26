@@ -39,3 +39,9 @@ Revision 2 (monster-papercraft): the first contract assumed every app shops for 
 ## Requirement 4: Sub-plans
 1. WHEN a pack declares `subPlans[categoryId] = { pack, planId }` THEN the engine SHALL offer an option for that category whose values come from solving `planId` in `pack`.
 2. A sub-plan SHALL NOT itself contain sub-plan references.
+
+## Requirement 5: Spatial contract (revision 3)
+1. A pack SHALL declare its views (for example `front`, `side`) and its sides (for example `front`, `back`, `top`, `bottom`, `left`, `right`, or `on`, `under`, `inside`).
+2. A category MAY declare placement defaults (side, copies, layer) used when the adapter cannot see them; they enter as `assumed` claims.
+3. A pack MAY name its omit tier.
+4. Conformance SHALL also check, for every fixture: the parts form one tree; every claim value is legal for the pack (views and sides); every part keeps at least one option that is not the omit tier after `judge` (no forced loss at the fixture's settings); mirror twins get the same option; steps are ordered parent before child.
