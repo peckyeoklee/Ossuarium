@@ -1,6 +1,6 @@
 # Reconstruction eval baseline
 
-This file records what the drawing-to-paper pipeline builds from 16 hard drawings, before any fix. The pipeline is the stroke adapter, the plan, and `previewSolids`. The run is on `skeleton-papercraft` at 2e728de.
+This file records what the drawing-to-paper pipeline builds from 16 hard drawings, before any fix. The pipeline is the stroke adapter, the plan, and `previewSolids`. The run is on `skeleton-papercraft` at dda9caa, whose pipeline code is the same as at 2e728de.
 
 - To rerun, use `npm run eval:reconstruct`. It writes `out/`, prints the table below, and exits 1 while any check fails.
 - To refresh the screenshots in `baseline/`, run `npx --yes tsx evals/reconstruct/run.ts --baseline`.
