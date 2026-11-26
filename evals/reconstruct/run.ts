@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { BASELINE, loadCases, OUT } from "./load";
-import { runDrawing } from "./pipeline";
+import { askedOf, runDrawing } from "./pipeline";
 import { CARD, caseSvg, contactSheet, PER_SHEET } from "./render";
 import type { CaseFacts } from "./types";
 
@@ -16,7 +16,8 @@ const cases = await loadCases();
 const cards: string[] = [];
 for (const [i, c] of cases.entries()) {
   const runs = await Promise.all(HEIGHTS.map((h) => runDrawing(c.drawing, h, c.expect.view)));
-  const facts: CaseFacts = { id: c.id, title: c.title, view: c.expect.view, runs: runs.map((r) => r.facts) };
+  const asked = await askedOf(c.drawing);
+  const facts: CaseFacts = { id: c.id, title: c.title, view: c.expect.view, asked, runs: runs.map((r) => r.facts) };
   writeFileSync(new URL(`${c.id}.json`, OUT), `${JSON.stringify(facts, null, 1)}\n`);
   const svg = caseSvg(c, i + 1, runs);
   writeFileSync(new URL(`${c.id}.svg`, OUT), svg);

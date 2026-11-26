@@ -1,3 +1,4 @@
+import type { Claim, Joint, Lost } from "../../core/types";
 import type { Box, Drawing, PaperSettings, PartTool, Shape, ShapeHint, Tier, Vec3 } from "../../packs/papercraft";
 
 export type View = "front" | "side";
@@ -22,8 +23,16 @@ export interface Expect {
   attach: Attach[];
   /** Each list names categories in the order their solids run from left to right. */
   leftToRight: PartTool[][];
-  /** Side views: categories whose solids come in near/far pairs across the depth. */
-  acrossDepth?: { category: PartTool; pairs: number }[];
+  /**
+   * Mirror twins a modeller builds as one piece made twice. In a front view each pair is a left and a
+   * right part, mirrored across the body's middle. In a side view it is a near and a far copy, mirrored
+   * across the body's depth.
+   */
+  twins?: { category: PartTool; pairs: number }[];
+  /** Categories whose solids sit in front of or behind the body's centre plane. */
+  depth?: { part: PartTool; side: "front" | "back" }[];
+  /** Categories the child drew as a plain rectangle or oval. */
+  drawnAs?: Partial<Record<PartTool, "rect" | "oval">>;
   /** Pen strokes and the part whose front face carries them. */
   art?: { on: PartTool; strokes: number }[];
   note: string;
@@ -62,14 +71,20 @@ export interface ChoiceFact {
 }
 
 export interface SolidFact {
+  /** The part's id, with `#2`, `#3` added for further solids of the same part, such as a mirrored copy. */
+  id: string;
   partId: string;
   category: PartTool;
   label: string;
+  /** The chosen option's id, such as `box` or `flat`. */
+  option: string;
   shape: Shape;
   min: Vec3;
   max: Vec3;
   centre: Vec3;
   artStrokes: number;
+  /** Index into `faces` of the face the pen art is printed on, or null when there is none. */
+  artFace: number | null;
   faces: Vec3[][];
 }
 
@@ -79,23 +94,38 @@ export interface Contact {
   mm: number;
 }
 
-export type Stage = "planned" | "no-body" | "infeasible" | "over-lesson";
+/** How far the walk got. `asks` means the Check screen still has a question and keeps the plan button off. */
+export type Stage = "planned" | "asks" | "no-body" | "infeasible" | "over-lesson";
 
 export interface RunFacts {
   settings: PaperSettings;
   lesson: number;
   stage: Stage;
   reasons: string[];
+  /** The view the Check screen holds when the plan opens. */
+  view: Claim<string>;
   verdict: { ok: boolean; headline: string; reasons: string[] } | null;
   parts: PartFact[];
   chosen: ChoiceFact[];
+  /** The plan's child-to-parent joints, and the parts it left off. */
+  joints: Joint[];
+  lost: Lost[];
   solids: SolidFact[];
+  /** Gaps between solids, by solid id. */
   contacts: Contact[];
+}
+
+/** The walk again with the view left as the adapter assumed it: what the Check screen asks, and how far the walk gets. */
+export interface Asked {
+  view: Claim<string>;
+  questions: string[];
+  stage: Stage;
 }
 
 export interface CaseFacts {
   id: string;
   title: string;
   view: View;
+  asked: Asked;
   runs: RunFacts[];
 }

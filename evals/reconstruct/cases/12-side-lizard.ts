@@ -28,7 +28,7 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 4 },
     ],
     leftToRight: [["head", "body", "tail"]],
-    acrossDepth: [{ category: "leg", pairs: 2 }],
+    twins: [{ category: "leg", pairs: 2 }],
     art: [{ on: "head", strokes: 2 }],
     note: "Seen from the side: the body runs left to right, the head leads on the left, the tail trails right, and each drawn leg has a twin on the far side.",
   },

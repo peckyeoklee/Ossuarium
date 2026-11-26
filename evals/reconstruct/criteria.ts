@@ -76,7 +76,7 @@ export const criteria: Criterion[] = [
     id: "connected",
     label: "connected to body",
     check(run) {
-      const bodies = run.solids.filter((s) => s.category === "body").map((s) => s.partId);
+      const bodies = run.solids.filter((s) => s.category === "body").map((s) => s.id);
       if (bodies.length === 0) return unplanned(run) ?? { pass: false, detail: "no body solid" };
       const reached = new Set(bodies);
       const glued = run.contacts.filter((c) => c.mm <= TOUCH_MM);
@@ -85,10 +85,10 @@ export const criteria: Criterion[] = [
         for (const c of glued) if (reached.has(c.a) || reached.has(c.b)) reached.add(c.a).add(c.b);
       }
       const loose = run.solids
-        .filter((s) => !reached.has(s.partId))
+        .filter((s) => !reached.has(s.id))
         .map((s) => {
-          const nearest = Math.min(...run.contacts.filter((c) => c.a === s.partId || c.b === s.partId).map((c) => c.mm));
-          return `${s.partId} loose (nearest solid ${nearest} mm)`;
+          const nearest = Math.min(...run.contacts.filter((c) => c.a === s.id || c.b === s.id).map((c) => c.mm));
+          return `${s.id} loose (nearest solid ${nearest} mm)`;
         });
       return ok(loose);
     },
@@ -113,7 +113,7 @@ export const criteria: Criterion[] = [
     check(run, expect) {
       const off = expect.attach.flatMap(({ part, to, side, count = 1 }) => {
         const hosts = of(run, to);
-        const placed = of(run, part).filter((p) => hosts.some((h) => touching(run, p.partId, h.partId) && SIDES[side](p, h))).length;
+        const placed = of(run, part).filter((p) => hosts.some((h) => touching(run, p.id, h.id) && SIDES[side](p, h))).length;
         return placed >= count ? [] : [`${part} on ${to} ${side} ${placed}/${count}`];
       });
       return unplanned(run) ?? ok(off);
