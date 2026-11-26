@@ -50,6 +50,6 @@ describe("fitsSheet", () => {
 
 describe("attaches", () => {
   it("fails when the attach face is not in the net", () => {
-    expect(attaches({ ...box(), attach: { join: "nowhere", label: "glue to monster" } })).toBe(false);
+    expect(attaches({ ...box(), attach: { join: "nowhere", label: "glue here" } })).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import { verdict } from "./verdict";
 
 export { strokeAdapter } from "./adapter";
 export { drawings } from "./fixtures";
+export { renderSheetSvg, type SheetSvgOptions } from "./svg";
 export { layoutSheets, type Placement, type Sheet } from "./verdict";
 export type * from "./types";
 

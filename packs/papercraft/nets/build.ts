@@ -13,7 +13,7 @@ export interface Unfolding {
   attach: string;
 }
 
-export const ATTACH_LABEL = "glue to monster";
+export const ATTACH_LABEL = "glue here";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export const rect = (id: string, x: number, y: number, w: number, h: number): Face => ({
