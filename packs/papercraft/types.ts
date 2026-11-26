@@ -1,7 +1,7 @@
 import type { Plan, Skill } from "../../core/types";
-import type { Box, Vec2 } from "./geometry";
+import type { Box, Vec2, Vec3 } from "./geometry";
 
-export type { Box, Vec2 } from "./geometry";
+export type { Box, Vec2, Vec3 } from "./geometry";
 
 export type ShapeHint = "blocky" | "round" | "pointy" | "thin";
 export type PartTool = "body" | "head" | "horn" | "eye" | "arm" | "leg" | "wing" | "tail";
@@ -74,3 +74,16 @@ export interface Net {
 
 export type Payload = Net | null;
 export type PaperPlan = Plan<Tier, PaperAttrs, Payload>;
+
+export interface SolidFace {
+  poly: Vec3[];
+  front?: boolean;
+}
+
+export interface Solid {
+  partId: string;
+  label: string;
+  tint: string;
+  faces: SolidFace[];
+  art?: { face: number; strokes: Vec2[][] };
+}

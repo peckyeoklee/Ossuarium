@@ -1,6 +1,6 @@
 import type { DissectedPart } from "../../core/types";
 import type { VisionAdapter } from "../../core/vision";
-import { area, bounds, convexHull, segmentDistance, type Box, type Vec2 } from "./geometry";
+import { area, bounds, contains, convexHull, segmentDistance, type Box, type Vec2 } from "./geometry";
 import { kinds, PART_TOOLS } from "./taxonomy";
 import type { Drawing, PaperAttrs, PartTool, ShapeHint, Stroke } from "./types";
 
@@ -67,9 +67,6 @@ function readShape(box: Box, hull: readonly Vec2[], diag: number): Reading {
   const confidence = Math.min(1, Math.max(0.3, 0.3 + 1.4 * margin));
   return { hint, confidence: Math.round(confidence * 100) / 100 };
 }
-
-const contains = (outer: Box, inner: Box) =>
-  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
 
 const relative = (p: Vec2, box: Box): Vec2 => ({ x: (p.x - box.x) / (box.w || 1), y: (p.y - box.y) / (box.h || 1) });
 

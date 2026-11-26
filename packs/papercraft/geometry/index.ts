@@ -1,4 +1,5 @@
 export type Vec2 = { x: number; y: number };
+export type Vec3 = { x: number; y: number; z: number };
 export type Box = { x: number; y: number; w: number; h: number };
 
 const EPS = 1e-6;
@@ -14,6 +15,19 @@ export const distance = (a: Vec2, b: Vec2): number => length(sub(a, b));
 export const near = (a: Vec2, b: Vec2, eps = EPS): boolean => distance(a, b) <= eps;
 export const unit = (a: Vec2): Vec2 => scale(a, 1 / length(a));
 export const rotate90 = (a: Vec2): Vec2 => ({ x: -a.y, y: a.x });
+
+export const v3 = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+export const add3 = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+
+export function normal3(poly: readonly Vec3[]): Vec3 {
+  return poly.reduce((n, p, i) => {
+    const q = poly[(i + 1) % poly.length]!;
+    return add3(n, v3((p.y - q.y) * (p.z + q.z), (p.z - q.z) * (p.x + q.x), (p.x - q.x) * (p.y + q.y)));
+  }, v3(0, 0, 0));
+}
+
+export const contains = (outer: Box, inner: Box) =>
+  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
 
 export function sides(poly: readonly Vec2[]): [Vec2, Vec2][] {
   return poly.map((p, i) => [p, poly[(i + 1) % poly.length]!]);
