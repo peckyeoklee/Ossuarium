@@ -31,6 +31,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body", "arm"], ["leg", "leg"]],
+    twins: [{ category: "arm", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "Two legs about 18 px apart are still two legs, each under its own half of the body.",
   },

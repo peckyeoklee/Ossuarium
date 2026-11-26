@@ -89,3 +89,76 @@ export function extent(faces: Faces): { min: Vec3; max: Vec3; centre: Vec3 } {
   const max = { x: hi("x"), y: hi("y"), z: hi("z") };
   return { min, max, centre: scale(add(min, max), 0.5) };
 }
+
+export const faceNormal = normal;
+
+/** True when `p` lies strictly inside a closed solid. A flat card has no inside. */
+export const within = (p: Vec3, faces: Faces) => faces.length > 2 && faces.every((f) => dot(sub(p, f[0]!), normal(f)) < -1e-6);
+
+/** The mean of a solid's corners, which lies inside any convex solid. */
+export function centreOf(faces: Faces): Vec3 {
+  const corners = new Map(faces.flat().map((p) => [`${p.x},${p.y},${p.z}`, p]));
+  return scale([...corners.values()].reduce(add, { x: 0, y: 0, z: 0 }), 1 / corners.size);
+}
+
+/** A flat polygon's area and area centroid, from a fan of triangles. */
+function massOf(poly: readonly Vec3[]): { area: number; at: Vec3 } {
+  const fan = poly.slice(1, -1).map((p, i) => {
+    const q = poly[i + 2]!;
+    return { area: len(cross(sub(p, poly[0]!), sub(q, poly[0]!))) / 2, at: scale(add(add(poly[0]!, p), q), 1 / 3) };
+  });
+  const area = fan.reduce((s, t) => s + t.area, 0);
+  return { area, at: area > EPS ? scale(fan.reduce((s, t) => add(s, scale(t.at, t.area)), { x: 0, y: 0, z: 0 }), 1 / area) : poly[0]! };
+}
+
+/** Paper's centre of mass: every face weighs its area, and a flat card is one sheet though it has two faces. */
+export function paperCentre(solids: readonly Faces[]): Vec3 {
+  const weighed = solids.flatMap((faces) => faces.map((f) => massOf(f)).map((m) => ({ ...m, area: m.area / (faces.length === 2 ? 2 : 1) })));
+  const total = weighed.reduce((s, x) => s + x.area, 0);
+  return scale(weighed.reduce((s, x) => add(s, scale(x.at, x.area)), { x: 0, y: 0, z: 0 }), 1 / total);
+}
+
+function axesOf(faces: Faces): Vec3[] {
+  const normals = faces.map(normal);
+  const edges = faces.flatMap(sides).map(([p, q]) => sub(q, p));
+  return [...normals, ...edges.flatMap((e) => normals.map((n) => cross(e, n)))];
+}
+
+/**
+ * How far two convex solids would have to move apart to stop overlapping, in mm; 0 when they only
+ * touch or are apart. It is the smallest overlap over the separating-axis candidates: both solids'
+ * face normals, the in-plane normals of their edges (so a flat card counts), and every edge-edge cross.
+ */
+export function penetrationMm(a: Faces, b: Faces): number {
+  const edgesOf = (faces: Faces) => faces.flatMap(sides).map(([p, q]) => sub(q, p));
+  const crosses = edgesOf(a).flatMap((e) => edgesOf(b).map((f) => cross(e, f)));
+  const axes = [...axesOf(a), ...axesOf(b), ...crosses].filter((v) => len(v) > 1e-6).map((v) => scale(v, 1 / len(v)));
+  const va = a.flat();
+  const vb = b.flat();
+  let least = Infinity;
+  for (const axis of axes) {
+    const pa = va.map((p) => dot(p, axis));
+    const pb = vb.map((p) => dot(p, axis));
+    const overlap = Math.min(Math.max(...pa) - Math.min(...pb), Math.max(...pb) - Math.min(...pa));
+    if (overlap <= 0) return 0;
+    least = Math.min(least, overlap);
+  }
+  return least;
+}
+
+/**
+ * How far apart two solids' corners are once each is centred on its own box and `a` is mirrored
+ * across `axis`: the larger of the two one-way nearest-corner distances, in mm.
+ */
+export function mirroredGapMm(a: Faces, b: Faces, axis: "x" | "z"): number {
+  const corners = (faces: Faces, flip: boolean) => {
+    const { centre } = extent(faces);
+    return faces.flat().map((p) => {
+      const q = sub(p, centre);
+      return flip ? { ...q, [axis]: -q[axis] } : q;
+    });
+  };
+  const [pa, pb] = [corners(a, true), corners(b, false)];
+  const oneWay = (from: Vec3[], to: Vec3[]) => Math.max(...from.map((p) => Math.min(...to.map((q) => len(sub(p, q))))));
+  return Math.max(oneWay(pa, pb), oneWay(pb, pa));
+}

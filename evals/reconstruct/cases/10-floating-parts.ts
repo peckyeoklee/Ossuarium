@@ -31,6 +31,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["body", "arm"], ["head", "horn"], ["leg", "leg"]],
+    twins: [{ category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "The arm floats 100 px right of the body and the horn 95 px above the head; both get glued where they point.",
   },

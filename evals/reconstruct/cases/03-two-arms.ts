@@ -31,6 +31,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body", "arm"], ["leg", "leg"]],
+    twins: [{ category: "leg", pairs: 1 }],
+    drawnAs: { body: "oval", head: "rect", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "An arm on each side of the round body; the left one points up and out, the right one straight out.",
   },

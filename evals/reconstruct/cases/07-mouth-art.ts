@@ -35,6 +35,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body", "arm"], ["leg", "leg"]],
+    twins: [{ category: "arm", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "oval", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 7 }],
     note: "All seven pen strokes are the face: they belong on the head's front, the tongue hanging over its chin.",
   },

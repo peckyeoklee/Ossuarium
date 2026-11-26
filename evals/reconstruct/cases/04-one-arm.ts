@@ -29,6 +29,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["body", "arm"], ["leg", "leg"]],
+    twins: [{ category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "A single arm stays on the right shoulder; nothing appears on the left.",
   },

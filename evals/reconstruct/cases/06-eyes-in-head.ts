@@ -30,6 +30,9 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["eye", "head", "eye"], ["leg", "leg"]],
+    twins: [{ category: "eye", pairs: 1 }, { category: "leg", pairs: 1 }],
+    depth: [{ part: "eye", side: "front" }],
+    drawnAs: { body: "rect", head: "oval", eye: "oval", leg: "rect" },
     art: [
       { on: "eye", strokes: 2 },
       { on: "head", strokes: 1 },

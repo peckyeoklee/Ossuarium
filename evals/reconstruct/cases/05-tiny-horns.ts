@@ -30,6 +30,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["horn", "head", "horn"], ["leg", "leg"]],
+    twins: [{ category: "horn", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "oval", head: "oval", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "Horns about 20 px wide sit on top of the round head, one each side of its middle.",
   },

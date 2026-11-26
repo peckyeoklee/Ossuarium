@@ -32,6 +32,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body", "arm"], ["leg", "leg"]],
+    twins: [{ category: "arm", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "oval", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "The body's outline is drawn in two goes and the scribble is colouring, not a new shape: the body is the oval it fills.",
   },

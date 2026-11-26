@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { solidOf } from "../../packs/papercraft/nets/solids";
 import type { Vec3 } from "../../packs/papercraft";
-import { gapMm } from "./solids";
+import { gapMm, penetrationMm } from "./solids";
 
 const faces = (spec: Parameters<typeof solidOf>[0], drawn = { w: 10, h: 10 }) => solidOf(spec, drawn).map((f) => f.poly);
 const box = faces({ shape: "box", w: 10, h: 10, d: 10 });
@@ -35,5 +35,18 @@ describe("gapMm, the shortest distance between two folded solids", () => {
   ])("is 0 for %s", (_, other) => {
     expect(gapMm(box, other)).toBe(0);
     expect(gapMm(other, box)).toBe(0);
+  });
+});
+
+describe("penetrationMm, how far two folded solids are pushed into each other", () => {
+  it.each([
+    ["boxes 3 mm into each other", box, moved(box, 7, 0, 0), 3],
+    ["a card pushed 2 mm through a box face", box, moved(card, 0, 0, 3), 2],
+    ["a card through the middle of a box", box, moved(card, -2, -2, 0), 5],
+    ["boxes face to face", box, moved(box, 10, 0, 0), 0],
+    ["boxes apart", box, moved(box, 12, 0, 0), 0],
+  ])("measures %s", (_, a, b, mm) => {
+    expect(penetrationMm(a, b)).toBeCloseTo(mm, 9);
+    expect(penetrationMm(b, a)).toBeCloseTo(mm, 9);
   });
 });

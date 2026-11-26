@@ -33,6 +33,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body"], ["horn", "head", "horn"], ["leg", "leg"]],
+    twins: [{ category: "horn", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "Round head on a tall box body, two triangle horns on top, a smile and two eyes on the head's front, one arm on the left, two legs under the body.",
   },

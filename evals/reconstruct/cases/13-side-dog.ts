@@ -32,6 +32,7 @@ export default {
     ],
     leftToRight: [["tail", "body", "head"]],
     twins: [{ category: "leg", pairs: 2 }],
+    drawnAs: { body: "rect", head: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "Seen from the side: a hind pair and a front pair of legs, each pair one near leg and one far leg across the body's depth.",
   },

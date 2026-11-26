@@ -34,6 +34,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["arm", "body", "arm"], ["horn", "head", "horn"], ["leg", "leg"]],
+    twins: [{ category: "horn", pairs: 1 }, { category: "arm", pairs: 1 }, { category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", arm: "rect", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "Every part runs to the paper's edge and the body and head are each drawn in two goes; the body still sets the height, so it builds like a normal-sized monster.",
   },

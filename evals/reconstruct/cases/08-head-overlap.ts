@@ -27,6 +27,8 @@ export default {
       { part: "leg", to: "body", side: "bottom", count: 2 },
     ],
     leftToRight: [["leg", "leg"]],
+    twins: [{ category: "leg", pairs: 1 }],
+    drawnAs: { body: "rect", head: "oval", leg: "rect" },
     art: [{ on: "head", strokes: 3 }],
     note: "The head's lower half covers the body's top; a modeller sits the head on top of the body, centred over it.",
   },
