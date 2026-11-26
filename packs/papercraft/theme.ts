@@ -43,6 +43,8 @@ export const theme: Theme = {
     checkTitle: "Check the parts",
     unsure: "Not sure? Tap to fix it.",
     planTitle: "Lesson plan",
+    previewTitle: "Your paper monster",
+    previewHint: "Drag to turn it",
     ageBand: "Age band",
     lessonLength: "Lesson length",
     height: "Monster height",

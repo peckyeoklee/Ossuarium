@@ -1,8 +1,9 @@
-import { useState, type Dispatch } from "react";
+import { useMemo, useState, type Dispatch } from "react";
 import type { Skill } from "../../../../core/types";
-import pack, { type PaperPlan, type PaperSettings } from "../../../../packs/papercraft";
+import pack, { previewSolids, type PaperPlan, type PaperSettings } from "../../../../packs/papercraft";
 import { ExplainPanel } from "../../../hero/ExplainPanel";
 import { FrontierChart } from "../../../hero/FrontierChart";
+import { MeshView } from "../../../hero/MeshView";
 import { LESSON, type Action, type Dissected, type Setup } from "../flow";
 import { useSolution, type Solution } from "../solve";
 import { copy, TIER_COLOR } from "../theme";
@@ -101,6 +102,20 @@ function PartList({ plan }: { plan: PaperPlan }) {
   );
 }
 
+function PaperModel({ plan }: { plan: PaperPlan }) {
+  const solids = useMemo(() => previewSolids(plan), [plan]);
+  const parts = solids.map((s) => s.label).join(", ");
+  return (
+    <figure className="paper-model">
+      <MeshView solids={solids} label={`${copy.previewTitle}, folded from paper: ${parts}. ${copy.previewHint}.`} />
+      <figcaption>
+        <strong>{copy.previewTitle}</strong>
+        <span>{copy.previewHint}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Result({ solution, lesson, dispatch }: { solution: Ready; lesson: number; dispatch: Dispatch<Action> }) {
   const { outcome, picked } = solution;
   const current = picked.kind === "planned" ? picked.result : picked.result.closest;
@@ -108,19 +123,25 @@ function Result({ solution, lesson, dispatch }: { solution: Ready; lesson: numbe
   return (
     <>
       {picked.kind === "planned" ? (
-        <header className={`verdict${picked.verdict.ok ? "" : " is-bad"}`}>
-          <h2>{picked.verdict.headline}</h2>
-          <p>
-            Minutes are {copy.estimated}. Simplification {picked.plan.totals.costLabel} (0 means just like the drawing).
-          </p>
-          {picked.verdict.reasons.length > 0 && (
-            <ul className="reasons">
-              {picked.verdict.reasons.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          )}
-        </header>
+        <div className="plan-top">
+          <PaperModel plan={picked.plan} />
+          <div className="plan-summary">
+            <header className={`verdict${picked.verdict.ok ? "" : " is-bad"}`}>
+              <h2>{picked.verdict.headline}</h2>
+              <p>
+                Minutes are {copy.estimated}. Simplification {picked.plan.totals.costLabel} (0 means just like the drawing).
+              </p>
+              {picked.verdict.reasons.length > 0 && (
+                <ul className="reasons">
+                  {picked.verdict.reasons.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              )}
+            </header>
+            <PartList plan={picked.plan} />
+          </div>
+        </div>
       ) : (
         <header className="verdict is-bad">
           <h2>Won't fit in {lesson} minutes</h2>
@@ -142,7 +163,6 @@ function Result({ solution, lesson, dispatch }: { solution: Ready; lesson: numbe
         onPick={(p) => dispatch({ type: "lesson", minutes: p.minutes })}
       />
       <p className="note">Tap a dot or slide the lesson length. Tap a part to see why it was chosen.</p>
-      {picked.kind === "planned" && <PartList plan={picked.plan} />}
     </>
   );
 }

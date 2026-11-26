@@ -1,6 +1,7 @@
-import type { Dispatch } from "react";
+import { useMemo, type Dispatch } from "react";
 import type { Verdict } from "../../../../core/types";
-import pack, { drawings, layoutSheets, renderSheetSvg, type PaperPlan, type PaperSettings } from "../../../../packs/papercraft";
+import pack, { drawings, layoutSheets, previewSolids, renderSheetSvg, type PaperPlan, type PaperSettings } from "../../../../packs/papercraft";
+import { MeshView } from "../../../hero/MeshView";
 import type { Action, Dissected, Setup } from "../flow";
 import { useSolution } from "../solve";
 import { copy } from "../theme";
@@ -27,8 +28,13 @@ interface Sheet {
 function BuildSteps({ title, plan, verdict, settings, lesson }: Sheet) {
   const left = new Set(plan.byTier.skip ?? []);
   const leftOff = plan.chosen.filter((c) => left.has(c.part.id)).map((c) => c.part.label);
+  const solids = useMemo(() => previewSolids(plan), [plan]);
   return (
     <article className="page steps-page">
+      <figure className="steps-model">
+        <MeshView still solids={solids} label={`${copy.previewTitle}, folded from paper`} />
+        <figcaption>{copy.previewTitle}</figcaption>
+      </figure>
       <h1>{title}</h1>
       <p className="steps-verdict">{verdict.headline}</p>
       <p>

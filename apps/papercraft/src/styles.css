@@ -455,6 +455,38 @@ input[type="range"] {
   min-width: 0;
 }
 
+.plan-top {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.plan-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.paper-model {
+  margin: 0;
+  padding: 8px 8px 14px;
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 42%, var(--night-line), var(--night-raised) 72%);
+  text-align: center;
+}
+
+.paper-model figcaption strong {
+  display: block;
+  font-size: 1.35rem;
+}
+
+.paper-model figcaption span {
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
 .verdict {
   padding: 16px 20px;
   border-left: 8px solid var(--crayon-leg);
@@ -579,6 +611,15 @@ img.page {
   line-height: 1.45;
 }
 
+.steps-model {
+  float: right;
+  width: 52mm;
+  margin: 0 0 4mm 6mm;
+  text-align: center;
+  font-size: 10pt;
+  font-weight: 700;
+}
+
 .steps-page h1 {
   margin: 0 0 4mm;
   font-size: 20pt;
@@ -670,6 +711,16 @@ img.page {
 
   .check-layout .preview {
     max-width: 300px;
+  }
+
+  .plan-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .paper-model {
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
   }
 
   .part-row {
