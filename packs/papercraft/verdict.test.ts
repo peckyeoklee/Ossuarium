@@ -17,13 +17,15 @@ function part(id: string, category: PartTool, w: number, h: number, hint: ShapeH
     label: id,
     confidence: 1,
     needsConfirmation: false,
-    attrs: { box: { x: 0, y: 0, w, h }, hull: [vec(0, 0), vec(w, 0), vec(w, h), vec(0, h)], hint, art: [], bodyHeightPx: 300 },
+    attrs: { box: { x: 0, y: 0, w, h }, hull: [vec(0, 0), vec(w, 0), vec(w, h), vec(0, h)], hint, art: [] },
     place: defaultPlacement({ taxonomy, sides }, category, WHOLE, stated(null)),
   };
 }
 
+/** Judges a part beside a 300 px tall body, so the drawn monster is 300 px tall. */
 async function pick(p: Part<PaperAttrs>, suffix: string, s = settings()): Promise<Pick> {
-  const { options, excluded } = await judge(p, s);
+  const ctx = { frame: { view: stated("front") }, parent: null, children: [], parts: [part("scale", "body", 150, 300, "blocky"), p] };
+  const { options, excluded } = await judge(p, s, ctx);
   const all = [...options, ...excluded.map((e) => e.option)];
   return { part: p, option: all.find((o) => o.id === suffix)! };
 }

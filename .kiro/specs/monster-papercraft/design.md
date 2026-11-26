@@ -45,13 +45,18 @@ interface Net {                                      // Option.payload (null for
 ```
 
 ## Size
-The body's drawn height maps to the chosen monster height. Every other part scales by the same mm-per-px. Depth is assumed: body and head depth = 0.6 × width, limbs depth = width, horns are square-based.
+`packs/papercraft/model.ts` sizes every part from the whole drawing, so `judge` and the preview agree:
+- The drawn outlines are glued onto their parents (`layout.ts`), parents first, and the glued monster's height, pen marks left out, maps to the chosen monster height (Req 9.3). Every part scales by that one mm-per-px.
+- A part lies along its long axis when it has one more than 12° off level or upright (Req 9.5); a pointed part points along it, away from its parent.
+- Depth is assumed: body and head depth = 0.6 × width (0.6 × the shorter side in a side view), limbs depth = the shorter side, horns are square-based.
+- A fold net whose faces are under the age minimum along their longer side grows, depth first, then its outline (Req 3.6, 9.4). The layout grows each part as its cheapest option would, so the monster built from the cheapest options stands at the chosen height.
+- Mirror twins share one size and one outline, halfway between the two drawn ones (mirrored in a front view).
 
 ## Shape hint (adapter)
-For each grouped part: aspect = long side / short side of its box, fill = hull area / box area.
+For each grouped part: aspect = long side / short side of its box along its own long axis, fill = hull area / that box's area.
 | Hint | Rule |
 | --- | --- |
-| thin | aspect ≥ 4, or short side < 3% of canvas diagonal |
+| thin | aspect ≥ 4, or short side < 3% of the drawn monster's diagonal |
 | pointy | fill < 0.6 |
 | round | 0.6 ≤ fill < 0.85 |
 | blocky | fill ≥ 0.85 |
@@ -66,7 +71,7 @@ Confidence = 1 − (distance to the nearest rule boundary, normalised) penalty, 
 | eye | — | yes | yes | flat |
 | arm, leg, tail | box, hexprism | yes | yes | by hint |
 | wing | triprism | yes | yes | thin → flat |
-Mismatch cost: 0 matching, 2 a 3D shape that is not the best match, 4 flat when a 3D shape matches, 10 skip. At most 4 options per part: the pack keeps the best match, its nearest alternative, flat, and skip.
+Mismatch cost: 0 matching, 2 a 3D shape that is not the best match, 4 flat when a 3D shape matches, 10 skip. A `round` part costs 3 flat and 4 as a box. Growth to the age minimum adds 2·log₂(growth), rounded. At most 4 options per part: the pack keeps the best match, its nearest alternative, flat, and skip.
 
 ## Minutes (assumed, labelled "estimated")
 minutes = ceil((cut length mm / speed + tabs × tabSeconds) / 60 + 1), with speed and tabSeconds per age band (5–6: 4 mm/s, 25 s per tab … adult: 15 mm/s, 6 s per tab).
@@ -113,6 +118,6 @@ interface Solid {
   art?: { face: number; strokes: Vec2[][] };        // face art in that face's 0..1 space
 }
 ```
-Placement: the part's drawn box centre maps to x, y with the same mm-per-px as `judge`; z = 0 at the body's centre. Eyes and other parts drawn inside another part's box sit on that part's front face. Flat cut-outs are cards in the x-y plane, so they read like the drawing. Every part is glued on (Req 4.4), so a part that touches nothing in the drawing slides toward the nearest placed part, along the line between their centres, until the two overlap by 1 mm; the body never moves.
+Placement (Req 9.7): parts are placed parents first from the dissection's tree. A part starts where it was drawn, glued in the picture onto its parent (`layout.ts`), then slides along its side's direction (top, bottom, left, right) until its solid just touches its parent's; if its middle would then sink below the parent's edge on a curve, it moves across towards the parent's middle only as far as it must. A part on the front or back slides along z onto that face and stands off it by 0.5 mm of paper. A part glued to a flat card, or one whose category sits behind (wings, tails: layer −1), overlaps its parent in the picture by a tenth of the shorter of the two and lies against its back. In a side view a part standing for two copies, and each near/far twin, sits mirrored either side of its parent's middle, flush with its sides when both fit. A part whose parent is left off glues to its nearest built ancestor.
 A face's 0..1 art space runs left to right and top to bottom across the face's extent, as the face is seen from outside with y up, so art reads the same on the folded model as on the printed net.
 Renderer: SVG, orthographic projection after yaw and pitch, back faces culled, painter's sort by face depth corrected by plane tests between overlapping faces (so an eye glued low on a body paints over it), flat shading from a fixed light, paper-white faces blended with the tint, thin dark edges. Pointer drag and arrow keys rotate; a slow turntable spin runs unless `prefers-reduced-motion`.

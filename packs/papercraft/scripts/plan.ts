@@ -75,7 +75,13 @@ export async function planFixture(
   minutes = fixture.minutes,
 ): Promise<PaperPlan | null> {
   const parts = confirmed(fixture.parts);
-  const judged = await Promise.all(parts.map((p) => judge(p, fixture.settings)));
+  const ctx = (p: Part<PaperAttrs>) => ({
+    frame: fixture.frame,
+    parent: parts.find((q) => q.id === p.place.parent.value) ?? null,
+    children: parts.filter((q) => q.place.parent.value === p.id),
+    parts,
+  });
+  const judged = await Promise.all(parts.map((p) => judge(p, fixture.settings, ctx(p))));
   const choice = cheapest(
     judged.map((j) => j.options),
     { budget: fixture.budget, minutes, skill: fixture.skill },

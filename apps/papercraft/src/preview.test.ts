@@ -21,15 +21,16 @@ const HEIGHTS: PaperSettings["heightCm"][] = [10, 15, 20];
 const LESSONS = [10, 14, 20, 30, 40, 90];
 const FACES = { box: 6, pyramid: 5, triprism: 5, hexprism: 8, cutout: 2 };
 
-async function plansFor(drawing: Drawing, settings: PaperSettings, lessons: readonly number[]): Promise<PaperPlan[]> {
+async function lessonsFor(drawing: Drawing, settings: PaperSettings, lessons: readonly number[]): Promise<{ minutes: number; plan: PaperPlan }[]> {
   const read = { frame: { view: stated("front") }, parts: toParts((await strokeAdapter.dissect(drawing)).parts) };
   const outcome = await solve(read, settings, true);
   if (outcome.kind !== "planned") return [];
   return lessons.flatMap((minutes) => {
     const picked = pickLesson(outcome, settings, minutes);
-    return picked.kind === "planned" ? [picked.plan] : [];
+    return picked.kind === "planned" ? [{ minutes, plan: picked.plan }] : [];
   });
 }
+const plansFor = async (drawing: Drawing, settings: PaperSettings, lessons: readonly number[]) => (await lessonsFor(drawing, settings, lessons)).map((l) => l.plan);
 
 const bat = drawings.find((d) => d.id === "bat-winged-box")!;
 const smallWings: Drawing = {
@@ -46,7 +47,7 @@ const cases = (
       AGES.flatMap((ageBand) =>
         HEIGHTS.map(async (heightCm) => {
           const settings = { ...d.settings, ageBand, heightCm };
-          return (await plansFor(d.drawing, settings, LESSONS)).map((plan) => ({ id: d.id, settings, plan }));
+          return (await lessonsFor(d.drawing, settings, LESSONS)).map(({ minutes, plan }) => ({ id: d.id, settings, minutes, plan }));
         }),
       ),
     ),
@@ -89,11 +90,12 @@ const fixed = (n: number) => n.toFixed(6);
 const footprint = (solid: Solid) => convexHull(points(solid).map((p) => ({ x: p.x, y: p.y })));
 const gap = ([a0, a1]: number[], [b0, b1]: number[]) => Math.max(0, b0! - a1!, a0! - b1!);
 
+/** A drawn box in model mm at the plan's own scale, about the body's drawn centre. */
 function drawnBox(plan: PaperPlan, box: { x: number; y: number; w: number; h: number }) {
-  const body = plan.chosen.find((c) => c.part.category === "body")!.part;
-  const s = (cases.find((c) => c.plan === plan)!.settings.heightCm * 10) / body.attrs.bodyHeightPx;
-  const cx = body.attrs.box.x + body.attrs.box.w / 2;
-  const cy = body.attrs.box.y + body.attrs.box.h / 2;
+  const body = plan.chosen.find((c) => c.part.category === "body")!;
+  const s = body.option.payload!.mmPerPx;
+  const cx = body.part.attrs.box.x + body.part.attrs.box.w / 2;
+  const cy = body.part.attrs.box.y + body.part.attrs.box.h / 2;
   return { x: [(box.x - cx) * s, (box.x + box.w - cx) * s], y: [(cy - box.y - box.h) * s, (cy - box.y) * s] };
 }
 
@@ -149,18 +151,13 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
     }
   });
 
-  it("sizes each solid from its drawn box, scaled so the body is the monster's height, and keeps the body where it was drawn", () => {
-    for (const { plan, part, net, solid } of pairs) {
-      const drawn = drawnBox(plan, part.attrs.box);
-      const [x0, x1] = extent(points(solid), "x");
-      const [y0, y1] = extent(points(solid), "y");
-      if (net.spec.shape === "cutout") {
-        expect(x1! - x0!).toBeLessThanOrEqual(drawn.x[1]! - drawn.x[0]! + 1e-6);
-        expect(y1! - y0!).toBeLessThanOrEqual(drawn.y[1]! - drawn.y[0]! + 1e-6);
-      } else {
-        expect([x1! - x0!, y1! - y0!].map(fixed)).toEqual([drawn.x[1]! - drawn.x[0]!, drawn.y[1]! - drawn.y[0]!].map(fixed));
-      }
-      if (part.category === "body" && net.spec.shape !== "cutout") expect([x0, x1, y0, y1].map((n) => fixed(n!))).toEqual([...drawn.x, ...drawn.y].map(fixed));
+  it("sizes every net at one scale, so that the monster stands as tall as the teacher asked when the lesson leaves time for every part (Req 9.3)", () => {
+    for (const { plan, settings, minutes } of cases) {
+      const scales = new Set(plan.chosen.flatMap((c) => (c.option.payload ? [fixed(c.option.payload.mmPerPx)] : [])));
+      expect(scales.size).toBe(1);
+      if (minutes < 40) continue;
+      const ys = previewSolids(plan).flatMap((s) => points(s).map((p) => p.y));
+      expect(Math.abs(Math.max(...ys) - Math.min(...ys) - settings.heightCm * 10)).toBeLessThanOrEqual(0.05 * settings.heightCm * 10);
     }
   });
 
@@ -179,30 +176,19 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
     }
   });
 
-  it("leaves parts that touch in the drawing where they were drawn", () => {
-    const blob = cases.find((c) => c.id === "one-eyed-blob" && c.plan.chosen.every((p) => p.option.tier === "fold" || p.part.category === "eye"))!;
-    for (const solid of previewSolids(blob.plan).filter((s) => !s.partId.startsWith("eye"))) {
-      const part = blob.plan.chosen.find((c) => c.part.id === solid.partId)!.part;
-      const drawn = drawnBox(blob.plan, part.attrs.box);
-      const [x0, x1] = extent(points(solid), "x");
-      const [y0, y1] = extent(points(solid), "y");
-      expect([x0, x1, y0, y1].map((n) => fixed(n!))).toEqual([...drawn.x, ...drawn.y].map(fixed));
-    }
-  });
-
-  it("drops the lizard's floating head straight down onto its folded body, closing the gap the child left plus 1 mm of glue", () => {
+  it("drops the lizard's floating head straight down onto its folded body until the two touch", () => {
     const folds = (plan: PaperPlan, category: string) => plan.chosen.some((c) => c.part.category === category && c.option.tier === "fold");
     const lizard = cases.find((c) => c.id === "long-tailed-lizard" && folds(c.plan, "head") && folds(c.plan, "body"))!;
     const head = lizard.plan.chosen.find((c) => c.part.category === "head")!.part;
-    const body = lizard.plan.chosen.find((c) => c.part.category === "body")!.part;
-    const solid = previewSolids(lizard.plan).find((s) => s.partId === head.id)!;
+    const solids = previewSolids(lizard.plan);
+    const solid = solids.find((s) => s.partId === head.id)!;
+    const body = solids.find((s) => s.partId.startsWith("body"))!;
     const drawn = drawnBox(lizard.plan, head.attrs.box);
-    const gapMm = drawn.y[0]! - drawnBox(lizard.plan, body.attrs.box).y[1]!;
-    const [x0] = extent(points(solid), "x");
+    const [x0, x1] = extent(points(solid), "x");
     const [y0] = extent(points(solid), "y");
-    expect(gapMm).toBeGreaterThan(0);
-    expect(x0).toBeCloseTo(drawn.x[0]!, 6);
-    expect(drawn.y[0]! - y0!).toBeCloseTo(gapMm + 1, 6);
+    expect((x0! + x1!) / 2).toBeCloseTo((drawn.x[0]! + drawn.x[1]!) / 2, 6);
+    expect(y0).toBeLessThan(drawn.y[0]!);
+    expect(y0).toBeCloseTo(extent(points(body), "y")[1]!, 6);
   });
 
   it("puts face art on its part's front face, facing the viewer", () => {
@@ -219,7 +205,7 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
 });
 
 describe("the one-eyed blob's eye", () => {
-  const eyes = pairs.filter((p) => p.part.category === "eye");
+  const eyes = pairs.filter((p) => p.part.category === "eye" && p.plan.chosen.find((c) => c.part.id === p.part.place.parent.value)?.part.category === "body");
   const bodyTier = (plan: PaperPlan) => plan.chosen.find((c) => c.part.category === "body")!.option.tier;
   const within = (v: number, [lo, hi]: number[]) => v > lo! && v < hi!;
 

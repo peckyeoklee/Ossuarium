@@ -25,7 +25,6 @@ export interface PaperAttrs {
   hull: Vec2[];
   hint: ShapeHint;
   art: Vec2[][];
-  bodyHeightPx: number;
 }
 
 export interface PaperSettings {
@@ -60,7 +59,7 @@ export type NetSpec =
   | { shape: "box"; w: number; h: number; d: number }
   | { shape: "pyramid"; base: number; height: number }
   | { shape: "triprism"; base: number; height: number; length: number }
-  | { shape: "hexprism"; width: number; depth: number; length: number; lying: boolean }
+  | { shape: "hexprism"; width: number; depth: number; length: number; lying: boolean; facing?: boolean }
   | { shape: "cutout"; outline: Vec2[] };
 
 export interface Net {
@@ -78,6 +77,8 @@ export type Payload = Net | null;
 export type PaperPlan = Plan<Tier, PaperAttrs, Payload>;
 
 export interface SolidFace {
+  /** The net face it folds from; a card's back has none of its own. */
+  id?: string;
   poly: Vec3[];
   front?: boolean;
 }

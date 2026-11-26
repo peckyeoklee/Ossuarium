@@ -39,9 +39,17 @@ describe("flow", () => {
     expect(run(confirmed, { type: "go", step: "plan" }).flow.step).toBe("plan");
   });
 
-  it("blocks planning on an own drawing until the child says which way the monster faces", async () => {
-    const own = run(fromHash("#/draw"), ...bat.drawing.strokes.map((stroke): Action => ({ type: "stroke", stroke })));
-    const check = run(own, { type: "read", dissection: await strokeAdapter.dissect(bat.drawing) });
+  it("plans an own drawing whose way of facing is plain, and blocks one that is not until the child says", async () => {
+    const plain = run(fromHash("#/draw"), ...bat.drawing.strokes.map((stroke): Action => ({ type: "stroke", stroke })));
+    const read = run(plain, { type: "read", dissection: await strokeAdapter.dissect(bat.drawing) });
+    expect(read.flow.step === "check" && read.flow.frame.view).toMatchObject({ value: "front", told: "seen" });
+    const box = (tool: "body" | "leg", x: number, y: number, w: number, h: number) => ({
+      tool,
+      points: [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }, { x, y }],
+    });
+    const squat = { width: 600, height: 800, strokes: [box("body", 200, 300, 200, 150), box("leg", 220, 450, 40, 60), box("leg", 340, 450, 40, 60)] };
+    const own = run(fromHash("#/draw"), ...squat.strokes.map((stroke): Action => ({ type: "stroke", stroke })));
+    const check = run(own, { type: "read", dissection: await strokeAdapter.dissect(squat) });
     if (check.flow.step === "draw") throw new Error("no parts");
     expect(check.flow.frame.view).toMatchObject({ value: "front", told: "assumed" });
     const ids = check.flow.parts.filter((p) => p.needsConfirmation).map((p) => p.id);

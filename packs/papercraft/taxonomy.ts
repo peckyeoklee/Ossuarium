@@ -16,6 +16,11 @@ export interface PartKind {
   fold: { shapes: Shape[]; depth: (w: number, h: number) => number } | null;
   skippable: boolean;
   side?: Side;
+  /** Crayons this part usually glues to, nearest first; none means the root. */
+  sitsOn: PartTool[];
+  /** Drawn once on the near side in a side view, so it stands for a near and a far copy. */
+  paired: boolean;
+  layer?: number;
 }
 
 const bodyDepth = (w: number) => 0.6 * w;
@@ -28,6 +33,8 @@ export const kinds: Record<PartTool, PartKind> = {
     hints: ["strokes drawn with the body crayon", "its height sets the monster's height"],
     fold: { shapes: ["box", "hexprism"], depth: bodyDepth },
     skippable: false,
+    sitsOn: [],
+    paired: false,
   },
   head: {
     label: "Head",
@@ -35,6 +42,8 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: { shapes: ["box", "hexprism"], depth: bodyDepth },
     skippable: true,
     side: "top",
+    sitsOn: ["body"],
+    paired: false,
   },
   horn: {
     label: "Horn",
@@ -42,6 +51,8 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: { shapes: ["pyramid", "triprism"], depth: squareBase },
     skippable: true,
     side: "top",
+    sitsOn: ["head", "body"],
+    paired: true,
   },
   eye: {
     label: "Eye",
@@ -49,12 +60,16 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: null,
     skippable: true,
     side: "front",
+    sitsOn: ["head", "body"],
+    paired: false,
   },
   arm: {
     label: "Arm",
     hints: ["strokes drawn with the arm crayon"],
     fold: { shapes: ["box", "hexprism"], depth: limbDepth },
     skippable: true,
+    sitsOn: ["body"],
+    paired: true,
   },
   leg: {
     label: "Leg",
@@ -62,6 +77,8 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: { shapes: ["box", "hexprism"], depth: limbDepth },
     skippable: true,
     side: "bottom",
+    sitsOn: ["body"],
+    paired: true,
   },
   wing: {
     label: "Wing",
@@ -69,6 +86,9 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: { shapes: ["triprism"], depth: limbDepth },
     skippable: true,
     side: "back",
+    sitsOn: ["body"],
+    paired: true,
+    layer: -1,
   },
   tail: {
     label: "Tail",
@@ -76,6 +96,9 @@ export const kinds: Record<PartTool, PartKind> = {
     fold: { shapes: ["box", "hexprism"], depth: limbDepth },
     skippable: true,
     side: "back",
+    sitsOn: ["body"],
+    paired: false,
+    layer: -1,
   },
 };
 
@@ -88,5 +111,5 @@ export const taxonomy: Category<Tier>[] = PART_TOOLS.map((id) => ({
   label: kinds[id].label,
   tiers: tiersOf(kinds[id]),
   hints: kinds[id].hints,
-  ...(kinds[id].side && { defaults: { side: kinds[id].side } }),
+  defaults: { ...(kinds[id].side && { side: kinds[id].side }), ...(kinds[id].layer !== undefined && { layer: kinds[id].layer }) },
 }));

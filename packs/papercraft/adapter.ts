@@ -1,8 +1,9 @@
-import type { Dissection, Placement } from "../../core/types";
-import { assumed, defaultPlacement, seen, type VisionAdapter } from "../../core/vision";
-import { area, bounds, contains, convexHull, distance, insideConvex, type Box, type Vec2 } from "./geometry";
-import { kinds, PART_TOOLS, sides, taxonomy } from "./taxonomy";
-import type { Drawing, PaperAttrs, PartTool, ShapeHint, Stroke } from "./types";
+import type { Claim, Dissection } from "../../core/types";
+import { assumed, seen, type VisionAdapter } from "../../core/vision";
+import { area, axisOf, bounds, convexHull, distance, insideConvex, orientedBox, sub, type Box, type Vec2 } from "./geometry";
+import { placeAll } from "./placement";
+import { kinds, PART_TOOLS } from "./taxonomy";
+import type { Drawing, PaperAttrs, PartTool, ShapeHint, Stroke, View } from "./types";
 
 export const LIFT_GAP = 0.006;
 const COLOURED_IN = 0.8;
@@ -17,23 +18,31 @@ const diagonal = (d: Drawing) => Math.hypot(d.width, d.height);
 const ends = (s: Stroke) => [s.points[0]!, s.points[s.points.length - 1]!];
 const lifted = (a: Stroke, b: Stroke, gap: number) => ends(a).some((p) => ends(b).some((q) => distance(p, q) <= gap));
 
-function colouredIn(inner: Stroke, outer: Stroke): boolean {
-  const hull = convexHull(outer.points);
-  if (hull.length < 3 || area(hull) <= area(convexHull(inner.points))) return false;
-  return inner.points.filter((p) => insideConvex(p, hull)).length >= COLOURED_IN * inner.points.length;
+function colouredIn(inner: readonly Vec2[], outer: readonly Vec2[]): boolean {
+  const hull = convexHull(outer);
+  if (hull.length < 3 || area(hull) <= area(convexHull(inner))) return false;
+  return inner.filter((p) => insideConvex(p, hull)).length >= COLOURED_IN * inner.length;
 }
 
+/** Strokes of one crayon as parts: first each run of strokes the crayon was lifted between, then any run that colours in another. */
 function group(strokes: readonly Stroke[], gap: number): Stroke[][] {
   const root = strokes.map((_, i) => i);
   const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
-  strokes.forEach((a, i) =>
-    strokes.slice(i + 1).forEach((b, k) => {
-      if (lifted(a, b, gap) || colouredIn(a, b) || colouredIn(b, a)) root[find(i + 1 + k)] = find(i);
+  const join = (i: number, j: number) => (root[find(j)] = find(i));
+  strokes.forEach((a, i) => strokes.slice(i + 1).forEach((b, k) => lifted(a, b, gap) && join(i, i + 1 + k)));
+  const runs = () => {
+    const out = new Map<number, number[]>();
+    strokes.forEach((_, i) => out.set(find(i), [...(out.get(find(i)) ?? []), i]));
+    return [...out.values()];
+  };
+  const points = (run: number[]) => run.flatMap((i) => strokes[i]!.points);
+  const first = runs();
+  first.forEach((a, i) =>
+    first.slice(i + 1).forEach((b) => {
+      if (colouredIn(points(a), points(b)) || colouredIn(points(b), points(a))) join(a[0]!, b[0]!);
     }),
   );
-  const out = new Map<number, Stroke[]>();
-  strokes.forEach((s, i) => out.set(find(i), [...(out.get(find(i)) ?? []), s]));
-  return [...out.values()];
+  return runs().map((run) => run.map((i) => strokes[i]!));
 }
 
 interface Reading {
@@ -41,12 +50,24 @@ interface Reading {
   confidence: number;
 }
 
-function readShape(box: Box, hull: readonly Vec2[], diag: number): Reading {
-  const long = Math.max(box.w, box.h);
-  const short = Math.min(box.w, box.h);
+const ELONGATED = 1.3;
+
+/** The part's own frame: along its long axis when it has one, else the page's. */
+function frameOf(hull: readonly Vec2[]): { turn: number; long: number; across: number } {
+  const { angle, aspect } = axisOf(hull);
+  const turn = aspect >= ELONGATED ? angle : 0;
+  const { long, across } = orientedBox(hull, turn);
+  return { turn, long, across };
+}
+
+function readShape(drawn: readonly Vec2[], size: number): Reading {
+  const hull = drawn.map((p) => sub(p, drawn[0]!));
+  const { long: a, across: b } = frameOf(hull);
+  const long = Math.max(a, b);
+  const short = Math.min(a, b);
   const aspect = short === 0 ? Infinity : long / short;
-  const fill = box.w * box.h === 0 ? 0 : area(hull) / (box.w * box.h);
-  const side = short / diag;
+  const fill = a * b === 0 ? 0 : area(hull) / (a * b);
+  const side = short / size;
   const byAspect = aspect >= THIN_ASPECT;
   const bySide = side < THIN_SIDE;
   const dAspect = Math.abs(aspect - THIN_ASPECT) / THIN_ASPECT;
@@ -87,65 +108,84 @@ function grouped(drawing: Drawing): Grouped[] {
   });
 }
 
+const boxArea = (b: Box) => b.w * b.h;
+
+function sharedArea(a: Box, b: Box): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w >= 0 && h >= 0 ? Math.max(w * h, 1e-9) : 0;
+}
+
+/** Each pen stroke goes on the part its box overlaps most, the smaller part on a tie, else on the body. */
 function artFor(parts: readonly Grouped[], pens: readonly Stroke[]): Map<string, Vec2[][]> {
   const art = new Map<string, Vec2[][]>(parts.map((p) => [p.id, []]));
   const body = parts.find((p) => p.tool === "body");
   for (const pen of pens) {
     const own = bounds(pen.points);
     const host =
-      parts.filter((p) => contains(p.box, own)).sort((a, b) => a.box.w * a.box.h - b.box.w * b.box.h)[0] ?? body;
+      parts
+        .filter((p) => sharedArea(p.box, own) > 0)
+        .sort((a, b) => sharedArea(b.box, own) - sharedArea(a.box, own) || boxArea(a.box) - boxArea(b.box))[0] ?? body;
     if (host) art.get(host.id)!.push(pen.points.map((p) => relative(p, host.box)));
   }
   return art;
 }
 
-const VIEW_UNSURE = 0.5;
-const ROOT_SURE = 0.9;
-const INSIDE_SURE = 0.8;
-const SIDE_BY_POSITION = 0.8;
+const SURE_VIEW = 0.8;
+const LEANING_VIEW = 0.65;
+const UNSURE_VIEW = 0.5;
+const SIDEWAYS = 1.4;
+const LONG_SIDEWAYS = 2;
+const UPRIGHT = 0.9;
 
-const areaOf = (b: Box) => b.w * b.h;
-const middle = (b: Box) => b.x + b.w / 2;
-
-function hostOf(part: Grouped, parts: readonly Grouped[]): Grouped | undefined {
-  return parts
-    .filter((p) => areaOf(p.box) > areaOf(part.box) && contains(p.box, part.box))
-    .sort((a, b) => areaOf(a.box) - areaOf(b.box))[0];
+/**
+ * Which way the monster faces, read from its body and head: a body much wider than tall with the head
+ * off one end is walking sideways; a body at least about as tall as wide with the head above it is
+ * looking at you. Anything else is a guess the app asks about.
+ */
+function viewOf(parts: readonly Grouped[]): Claim<View> {
+  const body = parts.filter((p) => p.tool === "body").sort((a, b) => boxArea(b.box) - boxArea(a.box))[0];
+  if (!body) return assumed("front", UNSURE_VIEW);
+  const head = parts.filter((p) => p.tool === "head").sort((a, b) => boxArea(b.box) - boxArea(a.box))[0];
+  const { box } = body;
+  const aspect = box.w / Math.max(box.h, 1e-9);
+  const headX = head ? head.box.x + head.box.w / 2 : box.x + box.w / 2;
+  const headY = head ? head.box.y + head.box.h / 2 : box.y;
+  const atEnd = Math.abs(headX - (box.x + box.w / 2)) > box.w / 4;
+  if (aspect >= SIDEWAYS && (atEnd || !head)) return seen("side", aspect >= LONG_SIDEWAYS ? SURE_VIEW : LEANING_VIEW);
+  if (aspect <= 1 / UPRIGHT + 0.2 && headY < box.y + box.h / 4 && !atEnd) return seen("front", aspect <= 1 / UPRIGHT ? SURE_VIEW : LEANING_VIEW);
+  return assumed("front", UNSURE_VIEW);
 }
-
-function placeOf(part: Grouped, root: Grouped, parts: readonly Grouped[], drawing: Drawing): Placement {
-  const { box } = part;
-  const region = { x: box.x / drawing.width, y: box.y / drawing.height, w: box.w / drawing.width, h: box.h / drawing.height, turn: 0 };
-  const host = part === root ? undefined : hostOf(part, parts);
-  const parent = part === root ? seen(null, ROOT_SURE) : host ? seen(host.id, INSIDE_SURE) : assumed(root.id);
-  const place = defaultPlacement({ taxonomy, sides }, part.tool, region, parent);
-  if (part.tool !== "arm" || part === root) return place;
-  return { ...place, side: seen(middle(box) < middle(root.box) ? "left" : "right", SIDE_BY_POSITION) };
-}
-
-const largest = (parts: readonly Grouped[]) => parts.reduce<Grouped | undefined>((a, b) => (a && areaOf(a.box) >= areaOf(b.box) ? a : b), undefined);
 
 export function readDrawing(drawing: Drawing): Dissection<PaperAttrs> {
-  const frame = { view: assumed("front", VIEW_UNSURE) };
   const parts = grouped(drawing);
-  const bodies = parts.filter((p) => p.tool === "body");
-  const root = largest(bodies) ?? largest(parts);
-  if (!root) return { frame, parts: [] };
-  const bodyHeightPx = bounds((bodies.length > 0 ? bodies : parts).flatMap((p) => p.points)).h;
+  const frame = { view: viewOf(parts) };
+  if (parts.length === 0) return { frame, parts: [] };
+  const all = bounds(parts.flatMap((p) => p.points));
+  const size = Math.hypot(all.w, all.h);
   const pens = drawing.strokes.filter((s) => s.tool === "pen" && s.points.length > 0);
   const art = artFor(parts, pens);
+  const read = parts.map((p) => {
+    const hull = convexHull(p.points);
+    const { box } = p;
+    const region = { x: box.x / drawing.width, y: box.y / drawing.height, w: box.w / drawing.width, h: box.h / drawing.height, turn: frameOf(hull).turn };
+    return { p, hull, region };
+  });
+  const places = placeAll(
+    read.map(({ p, hull, region }) => ({ id: p.id, category: p.tool, box: p.box, hull, region })),
+    frame.view.value,
+  );
   return {
     frame,
-    parts: parts.map((p) => {
-      const hull = convexHull(p.points);
-      const { hint, confidence } = readShape(p.box, hull, diagonal(drawing));
+    parts: read.map(({ p, hull }) => {
+      const { hint, confidence } = readShape(hull, size);
       return {
         id: p.id,
         category: p.tool,
         label: p.label,
         confidence,
-        attrs: { box: p.box, hull, hint, art: art.get(p.id)!, bodyHeightPx },
-        place: placeOf(p, root, parts, drawing),
+        attrs: { box: p.box, hull, hint, art: art.get(p.id)! },
+        place: places.get(p.id)!,
       };
     }),
   };

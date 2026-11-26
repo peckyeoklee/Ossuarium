@@ -163,3 +163,128 @@ export function insideConvex(p: Vec2, poly: readonly Vec2[]): boolean {
   const turns = sides(poly).map(([a, b]) => cross(sub(b, a), sub(p, a)));
   return turns.every((t) => t >= -EPS) || turns.every((t) => t <= EPS);
 }
+
+/** A filled polygon's area centroid and long axis: the angle (rad, in [0, π)) and how much longer it is than wide. */
+export function axisOf(poly: readonly Vec2[]): { centre: Vec2; angle: number; aspect: number } {
+  const o = poly[0]!;
+  let a = 0;
+  let cx = 0;
+  let cy = 0;
+  let xx = 0;
+  let yy = 0;
+  let xy = 0;
+  for (const [p0, q0] of sides(poly)) {
+    const p = sub(p0, o);
+    const q = sub(q0, o);
+    const c = cross(p, q);
+    a += c / 2;
+    cx += ((p.x + q.x) * c) / 6;
+    cy += ((p.y + q.y) * c) / 6;
+    xx += ((p.x * p.x + p.x * q.x + q.x * q.x) * c) / 12;
+    yy += ((p.y * p.y + p.y * q.y + q.y * q.y) * c) / 12;
+    xy += ((p.x * q.y + 2 * p.x * p.y + 2 * q.x * q.y + q.x * p.y) * c) / 24;
+  }
+  if (Math.abs(a) < EPS) {
+    const b = bounds(poly);
+    return { centre: vec(b.x + b.w / 2, b.y + b.h / 2), angle: b.w >= b.h ? 0 : Math.PI / 2, aspect: Infinity };
+  }
+  const m = vec(cx / a, cy / a);
+  const sxx = xx / a - m.x * m.x;
+  const syy = yy / a - m.y * m.y;
+  const sxy = xy / a - m.x * m.y;
+  const angle = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const spread = Math.hypot((sxx - syy) / 2, sxy);
+  const big = (sxx + syy) / 2 + spread;
+  const small = Math.max((sxx + syy) / 2 - spread, EPS * EPS);
+  return { centre: add(m, o), angle: (angle + Math.PI) % Math.PI, aspect: Math.sqrt(big / small) };
+}
+
+/** A polygon's extent along the direction at `angle` and across it, and the middle of that oriented box. */
+export function orientedBox(poly: readonly Vec2[], angle: number): { long: number; across: number; centre: Vec2 } {
+  const u = vec(Math.cos(angle), Math.sin(angle));
+  const v = rotate90(u);
+  const [a0, a1] = project(poly, u);
+  const [b0, b1] = project(poly, v);
+  return { long: a1 - a0, across: b1 - b0, centre: add(scale(u, (a0 + a1) / 2), scale(v, (b0 + b1) / 2)) };
+}
+
+export const sub3 = (a: Vec3, b: Vec3): Vec3 => v3(a.x - b.x, a.y - b.y, a.z - b.z);
+export const scale3 = (a: Vec3, k: number): Vec3 => v3(a.x * k, a.y * k, a.z * k);
+export const dot3 = (a: Vec3, b: Vec3): number => a.x * b.x + a.y * b.y + a.z * b.z;
+export const cross3 = (a: Vec3, b: Vec3): Vec3 => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+
+/** Turns a point about the z axis by `angle` radians, x towards y. */
+export const turnZ = (p: Vec3, angle: number): Vec3 =>
+  v3(p.x * Math.cos(angle) - p.y * Math.sin(angle), p.x * Math.sin(angle) + p.y * Math.cos(angle), p.z);
+
+/** Unit vectors along the given ones, each direction once whichever way it points. */
+function directions(vs: readonly Vec3[]): Vec3[] {
+  const seen = new Map<string, Vec3>();
+  for (const v of vs) {
+    const len = Math.sqrt(dot3(v, v));
+    if (len <= 1e-9) continue;
+    const u = scale3(v, 1 / len);
+    const flip = u.x < -1e-9 || (Math.abs(u.x) <= 1e-9 && (u.y < -1e-9 || (Math.abs(u.y) <= 1e-9 && u.z < 0)));
+    const w = flip ? scale3(u, -1) : u;
+    const key = `${Math.round(w.x * 1e6)},${Math.round(w.y * 1e6)},${Math.round(w.z * 1e6)}`;
+    if (!seen.has(key)) seen.set(key, w);
+  }
+  return [...seen.values()];
+}
+
+/** The moves `t` along `u` for which convex solid `a + t·u` meets convex solid `b` (faces as polygons), or null when it never does. */
+export function meeting3(a: readonly (readonly Vec3[])[], b: readonly (readonly Vec3[])[], u: Vec3): [number, number] | null {
+  const ea = directions(a.flatMap((f) => f.map((p, i) => sub3(f[(i + 1) % f.length]!, p))));
+  const eb = directions(b.flatMap((f) => f.map((p, i) => sub3(f[(i + 1) % f.length]!, p))));
+  const normals = directions([...a, ...b].map((f) => normal3(f)));
+  const axes = directions([
+    ...normals,
+    ...ea.flatMap((e) => eb.map((f) => cross3(e, f))),
+    ...normals.flatMap((n) => [...ea, ...eb].map((e) => cross3(n, e))),
+  ]);
+  const va = a.flat();
+  const vb = b.flat();
+  let lo = -Infinity;
+  let hi = Infinity;
+  for (const n of axes) {
+    const pa = va.map((p) => dot3(p, n));
+    const pb = vb.map((p) => dot3(p, n));
+    const [a0, a1, b0, b1] = [Math.min(...pa), Math.max(...pa), Math.min(...pb), Math.max(...pb)];
+    const k = dot3(u, n);
+    if (Math.abs(k) < 1e-9) {
+      if (a1 < b0 - 1e-7 || b1 < a0 - 1e-7) return null;
+      continue;
+    }
+    const [t0, t1] = k > 0 ? [(b0 - a1) / k, (b1 - a0) / k] : [(b1 - a0) / k, (b0 - a1) / k];
+    lo = Math.max(lo, t0);
+    hi = Math.min(hi, t1);
+  }
+  return lo <= hi + 1e-9 ? [lo, hi] : null;
+}
+
+function rayToEdge(poly: readonly Vec2[], from: Vec2, dir: Vec2): number {
+  const hits = sides(poly).flatMap(([q, r]) => {
+    const edge = sub(r, q);
+    const denom = cross(dir, edge);
+    if (Math.abs(denom) < EPS) return [];
+    const t = cross(sub(q, from), edge) / denom;
+    const u = cross(sub(q, from), dir) / denom;
+    return t > 0 && u >= -EPS && u <= 1 + EPS ? [t] : [];
+  });
+  return hits.length > 0 ? Math.max(...hits) : 0;
+}
+
+/**
+ * The outline halfway between two convex outlines laid over each other by their area centroids: along
+ * every ray from the middle, the mean of the two edges' distances. Its convex hull, about the origin.
+ */
+export function meanOutline(a: readonly Vec2[], b: readonly Vec2[], rays = 72): Vec2[] {
+  const [ca, cb] = [axisOf(a).centre, axisOf(b).centre];
+  return convexHull(
+    Array.from({ length: rays }, (_, i) => {
+      const t = (2 * Math.PI * i) / rays;
+      const dir = vec(Math.cos(t), Math.sin(t));
+      return scale(dir, (rayToEdge(a, ca, dir) + rayToEdge(b, cb, dir)) / 2);
+    }),
+  );
+}

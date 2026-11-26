@@ -78,6 +78,8 @@ const batWingedBox: Drawing = {
       [330, 320],
       [350, 300],
     ]),
+    box("leg", 240, 650, 45, 80),
+    box("leg", 315, 650, 45, 80),
   ],
 };
 
@@ -85,7 +87,7 @@ const longTailedLizard: Drawing = {
   ...CANVAS,
   strokes: [
     ellipse("body", 260, 450, 75, 150),
-    ellipse("head", 260, 215, 80, 60),
+    box("head", 180, 160, 160, 110),
     closed("tail", [
       [200, 560],
       [590, 600],
@@ -94,8 +96,10 @@ const longTailedLizard: Drawing = {
     ]),
     box("leg", 185, 610, 75, 80),
     box("leg", 310, 610, 75, 80),
-    ellipse("pen", 235, 200, 10, 10, 10),
-    ellipse("pen", 285, 200, 10, 10, 10),
+    ellipse("eye", 235, 200, 16, 16, 12),
+    ellipse("eye", 285, 200, 16, 16, 12),
+    ellipse("pen", 235, 200, 6, 6, 10),
+    ellipse("pen", 285, 200, 6, 6, 10),
     open("pen", [
       [225, 235],
       [260, 250],

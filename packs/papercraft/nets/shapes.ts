@@ -74,6 +74,7 @@ const bottomSideOfStrip = (j: number) => (j + 3) % 6;
 const CAP_STRIP = 1;
 const FRONT_STRIP = 4;
 export const FRONT_HEX_SIDE = TOP_SIDE_OF_STRIP[FRONT_STRIP]!;
+export const stripOfHexSide = (side: number) => TOP_SIDE_OF_STRIP.indexOf(side);
 const turn = (p: Vec2): Vec2 => vec(-p.y, p.x);
 
 export const hexagon = (width: number, depth: number): Vec2[] => [

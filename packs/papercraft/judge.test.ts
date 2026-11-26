@@ -12,21 +12,25 @@ const settings = (ageBand: Skill = 3, heightCm: PaperSettings["heightCm"] = 10):
   sheetLimit: 5,
 });
 
-function part(category: PartTool, w: number, h: number, hint: ShapeHint, bodyHeightPx = 300): Part<PaperAttrs> {
+function part(category: PartTool, w: number, h: number, hint: ShapeHint, id = `${category}-1`): Part<PaperAttrs> {
   const hull = [vec(0, 0), vec(w, 0), vec(w, h), vec(0, h)];
   return {
-    id: `${category}-1`,
+    id,
     category,
     label: category,
     confidence: 1,
     needsConfirmation: false,
-    attrs: { box: { x: 0, y: 0, w, h }, hull, hint, art: [], bodyHeightPx },
+    attrs: { box: { x: 0, y: 0, w, h }, hull, hint, art: [] },
     place: defaultPlacement({ taxonomy, sides }, category, WHOLE, stated(null)),
   };
 }
 
+/** A part judged beside a 300 px tall body, so the drawn monster is 300 px tall. */
+const beside = (p: Part<PaperAttrs>) => ({ frame: { view: stated("front") }, parent: null, children: [], parts: [part("body", 150, 300, "blocky", "scale"), p] });
+const judged = (p: Part<PaperAttrs>, s = settings()) => judge(p, s, beside(p));
+
 const costs = async (p: Part<PaperAttrs>, s = settings()) => {
-  const { options, excluded } = await judge(p, s);
+  const { options, excluded } = await judged(p, s);
   return Object.fromEntries([...options, ...excluded.map((e) => e.option)].map((o) => [o.id, o.cost]));
 };
 
@@ -39,8 +43,8 @@ describe("options and simplification cost", () => {
     expect(await costs(part("horn", 90, 120, "pointy"), settings(5))).toEqual({ pyramid: 0, triprism: 2, flat: 4, skip: 10 });
   });
 
-  it("scores a round head hexagon prism 0 and a thin tail flat 0", async () => {
-    expect(await costs(part("head", 150, 120, "round"))).toEqual({ box: 2, hexprism: 0, flat: 4, skip: 10 });
+  it("scores a round head hexagon prism 0, a flat cut-out that keeps its curve 3 and a box that loses it 4, and a thin tail flat 0", async () => {
+    expect(await costs(part("head", 150, 120, "round"))).toEqual({ box: 4, hexprism: 0, flat: 3, skip: 10 });
     expect(await costs(part("tail", 300, 70, "thin"))).toEqual({ box: 2, hexprism: 2, flat: 0, skip: 10 });
   });
 
@@ -49,7 +53,7 @@ describe("options and simplification cost", () => {
   });
 
   it("gives skip no net, no minutes and the skip cost", async () => {
-    const { options } = await judge(part("wing", 150, 100, "pointy"), settings());
+    const { options } = await judged(part("wing", 150, 100, "pointy"), settings());
     expect(options.find((o) => o.tier === "skip")).toMatchObject({ payload: null, minutes: 0, cost: 10 });
   });
 });
@@ -58,7 +62,7 @@ describe("contract shape", () => {
   const tools = taxonomy.map((c) => c.id as PartTool);
   it.each(tools)("%s: 2 to 4 options, allowed tiers, unique ids, integer cost and minutes, skill 1-5", async (tool) => {
     for (const ageBand of [1, 3, 5] as Skill[]) {
-      const { options, excluded } = await judge(part(tool, 120, 150, "round"), settings(ageBand));
+      const { options, excluded } = await judged(part(tool, 120, 150, "round"), settings(ageBand));
       const all = [...options, ...excluded.map((e) => e.option)];
       const allowed = taxonomy.find((c) => c.id === tool)!.tiers;
       expect(all.length).toBeGreaterThanOrEqual(2);
@@ -77,9 +81,9 @@ describe("contract shape", () => {
 });
 
 describe("size", () => {
-  it("maps the body's drawn height to the monster height and scales other parts the same", async () => {
-    const body = await judge(part("body", 150, 300, "blocky"), settings(3, 10));
-    const head = await judge(part("head", 120, 90, "blocky"), settings(3, 10));
+  it("maps the whole drawn monster's height to the monster height and scales every part the same", async () => {
+    const body = await judged(part("body", 150, 300, "blocky"), settings(3, 10));
+    const head = await judged(part("head", 120, 90, "blocky"), settings(3, 10));
     const front = (o: (typeof body.options)[number]) => bounds(o.payload!.faces.find((f) => f.front)!.poly);
     expect(front(body.options.find((o) => o.id === "box")!)).toMatchObject({ w: 50, h: 100 });
     expect(front(head.options.find((o) => o.id === "box")!)).toMatchObject({ w: 40, h: 30 });
@@ -87,23 +91,25 @@ describe("size", () => {
 });
 
 describe("small faces", () => {
-  it("excludes fold options whose faces are under the age band's minimum, with the exact reason", async () => {
-    const horn = part("horn", 60, 90, "pointy");
-    const young = await judge(horn, settings(1));
-    expect(young.excluded.map((e) => [e.option.id, e.reason])).toEqual([
-      ["pyramid", SMALL_FACES],
-      ["triprism", SMALL_FACES],
-      ["flat", SMALL_FACES],
-    ]);
+  it("grows a fold net whose faces are under the age band's minimum, depth first, and charges the growth", async () => {
+    const leg = part("leg", 30, 90, "blocky");
+    const deep = (await judged(leg, settings(1))).options.find((o) => o.id === "box")!;
+    expect(deep.payload!.spec).toMatchObject({ shape: "box", w: 10, h: 30, d: 25 });
+    expect(deep.cost).toBe(0);
+    const horn = part("horn", 30, 30, "pointy");
+    const young = await judged(horn, settings(1));
+    expect(young.excluded).toEqual([]);
+    const pyramid = young.options.find((o) => o.id === "pyramid")!;
+    expect(pyramid.payload!.spec).toMatchObject({ shape: "pyramid", base: 25, height: 25 });
+    expect(pyramid.cost).toBe(Math.round(2 * Math.log2(2.5)));
+    expect(young.options.find((o) => o.id === "flat")!.payload!.spec).toMatchObject({ shape: "cutout" });
     expect(SMALL_FACES).toBe("faces too small for this age; make the monster bigger");
-    const adult = await judge(horn, settings(5));
-    expect(adult.excluded).toEqual([]);
   });
 });
 
 describe("too big for one sheet", () => {
   it("excludes a 20 cm blocky body's fold nets with the exact reason and keeps the flat cut-out", async () => {
-    const { options, excluded } = await judge(part("body", 150, 300, "blocky"), settings(3, 20));
+    const { options, excluded } = await judged(part("body", 150, 300, "blocky"), settings(3, 20));
     expect(excluded.map((e) => [e.option.id, e.reason])).toEqual([
       ["box", TOO_BIG],
       ["hexprism", TOO_BIG],
@@ -113,22 +119,19 @@ describe("too big for one sheet", () => {
   });
 
   it("keeps the same body's box at 10 cm, where it fits", async () => {
-    const { options, excluded } = await judge(part("body", 150, 300, "blocky"), settings(3, 10));
-    expect(excluded).toEqual([]);
+    const { options, excluded } = await judged(part("body", 150, 300, "blocky"), settings(3, 10));
+    expect(excluded.map((e) => e.option.id)).not.toContain("box");
     expect(options.map((o) => o.id)).toContain("box");
   });
 });
 
 describe("minutes", () => {
-  it("estimates a 50 mm square flat eye at ages 5-6 as 3 minutes, and says it is estimated", async () => {
-    const { options } = await judge(part("eye", 150, 150, "blocky"), settings(1));
+  it("estimates a 50 mm square eye glued flat on at ages 5-6 as 2 minutes: its outline at 4 mm/s and no tab", async () => {
+    const { options } = await judged(part("eye", 150, 150, "blocky"), settings(1));
     const flat = options.find((o) => o.tier === "flat")!;
-    const base = 50;
-    const depth = 12;
-    const tabOuter = base - 2 * depth + 2 * depth * Math.SQRT2;
-    const seconds = (4 * base - base + tabOuter) / 4 + 25;
-    expect(flat.minutes).toBe(Math.ceil(seconds / 60 + 1));
-    expect(flat.minutes).toBe(3);
+    expect(flat.payload!.tabs).toEqual([]);
+    expect(flat.minutes).toBe(Math.ceil((4 * 50) / 4 / 60 + 1));
+    expect(flat.minutes).toBe(2);
     expect(flat.steps.join(" ")).toContain("estimated");
   });
 });

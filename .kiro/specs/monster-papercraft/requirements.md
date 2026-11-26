@@ -29,7 +29,7 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 1. WHEN strokes are drawn with a part brush THEN the adapter SHALL group strokes of the same brush into parts as Requirement 9.1 says: a stroke joins another when it starts where that one stopped (within 0.6% of the canvas diagonal) or colours it in.
 2. Each part SHALL carry its bounding box, its outline (convex hull), a shape hint, and a confidence from 0 to 1 for that hint.
 3. WHEN a part's confidence is below 0.6 THEN it SHALL be shown faded with a "?" and SHALL need confirming before planning (engine-core 1.2, 2.2).
-4. `pen` strokes SHALL become face art on the part whose box contains them (else the body), and SHALL be printed on that part's front face.
+4. `pen` strokes SHALL become face art on the part whose box they overlap most (the smaller part on a tie, else the body), and SHALL be printed on that part's front face.
 5. IF the drawing has no `body` part THEN the app SHALL say "Draw a body first" and SHALL NOT plan.
 6. The adapter SHALL be a pure function of the drawing, so the same drawing always gives the same parts.
 
@@ -37,9 +37,9 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 1. Each part SHALL get 2 to 4 options from these tiers: `fold` (a 3D net), `flat` (a stand-up cut-out with one glue tab), `skip` (leave it off).
 2. `fold` shapes SHALL be: box (skill 1), square pyramid (skill 2), triangular prism (skill 2), hexagonal prism (skill 3).
 3. The `body` part SHALL NOT offer `skip`.
-4. An option's cost SHALL be simplification points: 0 when its shape matches the part's shape hint (`blocky`→box, `round`→hexagonal prism, `pointy`→pyramid, `thin`→flat), more when it does not, and 10 for `skip`.
+4. An option's cost SHALL be simplification points: 0 when its shape matches the part's shape hint (`blocky`→box, `round`→hexagonal prism, `pointy`→pyramid, `thin`→flat), more when it does not (a `round` part costs 3 flat, which keeps its curve, and 4 as a box, which loses it), plus the growth of Requirement 3.6, and 10 for `skip`.
 5. An option's minutes SHALL be estimated from its net (cut length and glue tabs) and labelled "estimated".
-6. WHEN any face edge of an option's net is shorter than the age band's minimum (skill 1: 25 mm, 2: 20 mm, 3: 15 mm, 4: 10 mm, 5: 6 mm) THEN the option SHALL be excluded with the reason "faces too small for this age; make the monster bigger".
+6. WHEN a face of a fold net is shorter than the age band's minimum (skill 1: 25 mm, 2: 20 mm, 3: 15 mm, 4: 10 mm, 5: 6 mm) along its longer side THEN the net SHALL grow until no face is, as Requirement 9.4 says, and the option SHALL cost 2·log₂(growth) more simplification points, rounded. A face long in one direction can still be held and creased, so only a face short both ways is too small.
 7. WHEN an option's net does not fit the printable area of one sheet THEN the option SHALL be excluded with the reason "too big for one sheet; pick a smaller monster", so the solver falls back to a shape that fits.
 
 ## Requirement 4: The verdict ("Will it glue together?")
@@ -80,7 +80,7 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 1. Each closed loop or connected scribble of one crayon SHALL be one part; strokes of one crayon that do not touch SHALL be separate parts, however close.
 2. The Draw screen SHALL ask once "Is your monster looking at you, or walking sideways?" (front or side view).
 3. Monster height SHALL be the height of the whole drawn monster, not of the body.
-4. A part smaller than the age band's minimum SHALL be enlarged to the minimum, not excluded. Flat cut-outs SHALL follow the drawn outline (straight-edge minimums apply to tabs and folds, not to cut curves).
+4. A part smaller than the age band's minimum SHALL be enlarged to the minimum, not excluded: its depth, which the drawing does not show, grows first, then its drawn outline, keeping its shape. Flat cut-outs SHALL follow the drawn outline (straight-edge minimums apply to tabs and folds, not to cut curves); a cut-out on its parent's front or back lies flat on it and needs no tab.
 5. Elongated parts SHALL follow the drawn long axis; pointed parts SHALL point away from their parent.
 6. In a front view, a `round` outline SHALL be read as a front face (a hexagonal prism whose hexagon faces the viewer). In a side view, the drawn shape is the side profile, depth comes from the category default, and parts drawn once on the near side (legs, arms, wings, horns, ears) SHALL default to 2 mirrored copies.
 7. Each part SHALL glue to its parent on its stated side, with the net's attach face facing the parent, and the build step SHALL name the parent ("glue the horn to the top of the head").

@@ -67,10 +67,17 @@ describe("shape hint", () => {
     for (const p of parts.values()) expect(p.confidence).toBeGreaterThanOrEqual(0.6);
   });
 
-  it("reads a long bar, or a short side under 3% of the diagonal, as thin", () => {
-    const parts = byId(drawing(rect("tail", 100, 100, 300, 40), rect("arm", 100, 300, 75, 25)));
+  it("reads a long bar, or a short side under 3% of the drawn monster's size, as thin", () => {
+    const parts = byId(drawing(rect("body", 100, 100, 400, 600), rect("tail", 100, 720, 300, 60), rect("arm", 420, 720, 50, 15)));
     expect(parts.get("tail-1")!.attrs.hint).toBe("thin");
     expect(parts.get("arm-1")!.attrs.hint).toBe("thin");
+  });
+
+  it("reads a part drawn on a slant by its own long axis, not the page's", () => {
+    const slant = outline("arm", [vec(100, 300), vec(171, 229), vec(192, 250), vec(121, 321)]);
+    const [arm] = partsOf(drawing(slant));
+    expect(arm!.attrs.hint).toBe("blocky");
+    expect(arm!.place.region.turn).toBeCloseTo((3 * Math.PI) / 4, 1);
   });
 
   it("is unsure, under 0.6, about a shape that sits next to the pointy/round boundary", () => {
@@ -98,13 +105,6 @@ describe("face art", () => {
   });
 });
 
-describe("scale", () => {
-  it("stores the body's drawn height on every part", () => {
-    const parts = partsOf(drawing(rect("body", 100, 200, 200, 360), rect("horn", 100, 100, 40, 60)));
-    expect(parts.map((p) => p.attrs.bodyHeightPx)).toEqual([360, 360]);
-  });
-});
-
 describe("placement", () => {
   const monster = drawing(
     rect("body", 200, 300, 200, 300),
@@ -116,13 +116,19 @@ describe("placement", () => {
     rect("leg", 220, 610, 50, 80),
   );
 
-  it("asks which way the monster faces, guessing front", () => {
-    expect(readDrawing(monster).frame.view).toEqual({ value: "front", told: "assumed", confidence: 0.5 });
+  it("reads a monster with its head above an upright body as looking at you", () => {
+    expect(readDrawing(monster).frame.view).toEqual({ value: "front", told: "seen", confidence: 0.8 });
   });
 
-  it("hangs each part from the smallest part whose box holds it, and the rest from the body", () => {
+  it("reads a long body with the head off one end as walking sideways, and asks when it cannot tell", () => {
+    const walking = drawing(rect("body", 150, 300, 300, 100), rect("head", 450, 250, 80, 80), rect("leg", 170, 400, 30, 80));
+    expect(readDrawing(walking).frame.view).toEqual({ value: "side", told: "seen", confidence: 0.8 });
+    expect(readDrawing(drawing(rect("body", 100, 100, 200, 150))).frame.view.confidence).toBeLessThan(0.6);
+  });
+
+  it("hangs each part from the part drawn around it, else the nearest part of the crayon it sits on, else the body", () => {
     const parents = Object.fromEntries(partsOf(monster).map((p) => [p.id, p.place.parent.value]));
-    expect(parents).toEqual({ "body-1": null, "head-1": "body-1", "eye-1": "head-1", "horn-1": "body-1", "arm-1": "body-1", "arm-2": "body-1", "leg-1": "body-1" });
+    expect(parents).toEqual({ "body-1": null, "head-1": "body-1", "eye-1": "head-1", "horn-1": "head-1", "arm-1": "body-1", "arm-2": "body-1", "leg-1": "body-1" });
   });
 
   it("puts each part on its category's default side, and arms on the side they were drawn", () => {
@@ -130,11 +136,21 @@ describe("placement", () => {
     expect(sides).toMatchObject({ "head-1": "top", "eye-1": "front", "horn-1": "top", "arm-1": "left", "arm-2": "right", "leg-1": "bottom" });
   });
 
-  it("gives each part its box as a share of the canvas, one copy and no twin", () => {
-    const leg = byId(monster).get("leg-1")!;
-    expect(leg.place.region).toEqual({ x: 220 / W, y: 610 / H, w: 50 / W, h: 80 / H, turn: 0 });
+  it("gives each part its box as a share of the canvas with its long axis, one copy, and pairs mirror twins", () => {
+    const parts = byId(monster);
+    const leg = parts.get("leg-1")!;
+    expect(leg.place.region).toEqual({ x: 220 / W, y: 610 / H, w: 50 / W, h: 80 / H, turn: Math.PI / 2 });
     expect(leg.place.copies.value).toEqual({ n: 1, mirror: false });
     expect(leg.place.twin).toBeNull();
+    expect([parts.get("arm-1")!.place.twin, parts.get("arm-2")!.place.twin]).toEqual(["arm-2", "arm-1"]);
+  });
+
+  it("in a side view, pairs a near and a far leg drawn on top of each other, and doubles a leg drawn once", () => {
+    const dog = byId(
+      drawing(rect("body", 150, 300, 300, 100), rect("head", 450, 250, 80, 80), rect("leg", 170, 400, 30, 80), rect("leg", 190, 398, 28, 76), rect("leg", 400, 400, 30, 80)),
+    );
+    expect(dog.get("leg-1")!.place.twin).toBe("leg-2");
+    expect(dog.get("leg-3")!.place).toMatchObject({ twin: null, copies: { value: { n: 2, mirror: true }, told: "assumed" } });
   });
 
   it("roots a drawing with no body at its biggest part", () => {
