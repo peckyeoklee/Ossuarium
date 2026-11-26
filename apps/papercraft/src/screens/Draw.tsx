@@ -1,5 +1,4 @@
 import { useState, type Dispatch } from "react";
-import { toParts } from "../../../../core/vision";
 import pack, { drawings, strokeAdapter, type Tool } from "../../../../packs/papercraft";
 import type { Action, Sketch } from "../flow";
 import { copy, crayon } from "../theme";
@@ -47,8 +46,7 @@ export function Draw({ flow, dispatch }: { flow: Sketch; dispatch: Dispatch<Acti
   const empty = flow.drawing.strokes.length === 0;
 
   const next = async () => {
-    const parts = toParts(await strokeAdapter.dissect(flow.drawing));
-    dispatch({ type: "read", parts });
+    dispatch({ type: "read", dissection: await strokeAdapter.dissect(flow.drawing) });
   };
 
   return (

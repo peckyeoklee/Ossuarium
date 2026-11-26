@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { toParts } from "../../core/vision";
 import pack from "./index";
 import { planFixture } from "./scripts/plan";
-
-const CONFIRM_BELOW = 0.6;
 
 describe("papercraft pack", () => {
   it("is a sheets-layout pack with fold, flat and skip tiers and five age bands", () => {
@@ -20,16 +19,19 @@ describe("papercraft pack", () => {
 });
 
 describe.each(pack.fixtures.map((f) => [f.id, f] as const))("seeded monster %s", (_, fixture) => {
-  it("is seeded, has a body, and needs no part confirmed", () => {
+  it("is seeded, is drawn from the front, has a body, and needs no part confirmed", () => {
     expect(fixture.seeded).toBe(true);
     expect(fixture.skill).toBe(fixture.settings.ageBand);
+    expect(fixture.frame.view).toEqual({ value: "front", told: "stated", confidence: 1 });
     expect(fixture.parts.some((p) => p.category === "body")).toBe(true);
-    expect(fixture.parts.every((p) => p.confidence >= CONFIRM_BELOW)).toBe(true);
+    expect(toParts(fixture.parts).filter((p) => p.needsConfirmation)).toEqual([]);
   });
 
   it("gives every part 2 to 4 options in its category's tiers", async () => {
-    for (const p of fixture.parts) {
-      const { options, excluded } = await pack.judge({ ...p, needsConfirmation: false }, fixture.settings);
+    const parts = toParts(fixture.parts);
+    for (const p of parts) {
+      const ctx = { frame: fixture.frame, parent: null, children: [], parts };
+      const { options, excluded } = await pack.judge(p, fixture.settings, ctx);
       const all = [...options, ...excluded.map((e) => e.option)];
       const tiers = pack.taxonomy.find((c) => c.id === p.category)!.tiers;
       expect(all.length).toBeGreaterThanOrEqual(2);

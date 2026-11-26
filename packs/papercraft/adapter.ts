@@ -1,7 +1,7 @@
-import type { DissectedPart } from "../../core/types";
-import type { VisionAdapter } from "../../core/vision";
+import type { Dissection, Placement } from "../../core/types";
+import { assumed, defaultPlacement, seen, type VisionAdapter } from "../../core/vision";
 import { area, bounds, contains, convexHull, segmentDistance, type Box, type Vec2 } from "./geometry";
-import { kinds, PART_TOOLS } from "./taxonomy";
+import { kinds, PART_TOOLS, sides, taxonomy } from "./taxonomy";
 import type { Drawing, PaperAttrs, PartTool, ShapeHint, Stroke } from "./types";
 
 export const GROUP_GAP = 0.04;
@@ -107,24 +107,56 @@ function artFor(parts: readonly Grouped[], pens: readonly Stroke[]): Map<string,
   return art;
 }
 
-export function readDrawing(drawing: Drawing): DissectedPart<PaperAttrs>[] {
+const VIEW_UNSURE = 0.5;
+const ROOT_SURE = 0.9;
+const INSIDE_SURE = 0.8;
+const SIDE_BY_POSITION = 0.8;
+
+const areaOf = (b: Box) => b.w * b.h;
+const middle = (b: Box) => b.x + b.w / 2;
+
+function hostOf(part: Grouped, parts: readonly Grouped[]): Grouped | undefined {
+  return parts
+    .filter((p) => areaOf(p.box) > areaOf(part.box) && contains(p.box, part.box))
+    .sort((a, b) => areaOf(a.box) - areaOf(b.box))[0];
+}
+
+function placeOf(part: Grouped, root: Grouped, parts: readonly Grouped[], drawing: Drawing): Placement {
+  const { box } = part;
+  const region = { x: box.x / drawing.width, y: box.y / drawing.height, w: box.w / drawing.width, h: box.h / drawing.height, turn: 0 };
+  const host = part === root ? undefined : hostOf(part, parts);
+  const parent = part === root ? seen(null, ROOT_SURE) : host ? seen(host.id, INSIDE_SURE) : assumed(root.id);
+  const place = defaultPlacement({ taxonomy, sides }, part.tool, region, parent);
+  if (part.tool !== "arm" || part === root) return place;
+  return { ...place, side: seen(middle(box) < middle(root.box) ? "left" : "right", SIDE_BY_POSITION) };
+}
+
+const largest = (parts: readonly Grouped[]) => parts.reduce<Grouped | undefined>((a, b) => (a && areaOf(a.box) >= areaOf(b.box) ? a : b), undefined);
+
+export function readDrawing(drawing: Drawing): Dissection<PaperAttrs> {
+  const frame = { view: assumed("front", VIEW_UNSURE) };
   const parts = grouped(drawing);
-  if (parts.length === 0) return [];
   const bodies = parts.filter((p) => p.tool === "body");
+  const root = largest(bodies) ?? largest(parts);
+  if (!root) return { frame, parts: [] };
   const bodyHeightPx = bounds((bodies.length > 0 ? bodies : parts).flatMap((p) => p.points)).h;
   const pens = drawing.strokes.filter((s) => s.tool === "pen" && s.points.length > 0);
   const art = artFor(parts, pens);
-  return parts.map((p) => {
-    const hull = convexHull(p.points);
-    const { hint, confidence } = readShape(p.box, hull, diagonal(drawing));
-    return {
-      id: p.id,
-      category: p.tool,
-      label: p.label,
-      confidence,
-      attrs: { box: p.box, hull, hint, art: art.get(p.id)!, bodyHeightPx },
-    };
-  });
+  return {
+    frame,
+    parts: parts.map((p) => {
+      const hull = convexHull(p.points);
+      const { hint, confidence } = readShape(p.box, hull, diagonal(drawing));
+      return {
+        id: p.id,
+        category: p.tool,
+        label: p.label,
+        confidence,
+        attrs: { box: p.box, hull, hint, art: art.get(p.id)!, bodyHeightPx },
+        place: placeOf(p, root, parts, drawing),
+      };
+    }),
+  };
 }
 
 export const strokeAdapter: VisionAdapter<Drawing, PaperAttrs> = {

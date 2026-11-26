@@ -1,5 +1,4 @@
 import type { Part } from "../../core/types";
-import { toParts } from "../../core/vision";
 import {
   previewSolids,
   strokeAdapter,
@@ -13,7 +12,7 @@ import {
 import { fromHash, reduce, type State } from "../../apps/papercraft/src/flow";
 import { pickLesson, solve } from "../../apps/papercraft/src/solve";
 import { extent, gapMm } from "./solids";
-import type { ChoiceFact, Contact, PartFact, RunFacts, SolidFact, Stage } from "./types";
+import type { ChoiceFact, Contact, PartFact, RunFacts, SolidFact, Stage, View } from "./types";
 
 const round = (n: number) => Math.round(n * 1000) / 1000 + 0;
 const rounded = <T>(value: T): T => JSON.parse(JSON.stringify(value, (_, v) => (typeof v === "number" ? round(v) : v)));
@@ -24,6 +23,8 @@ const partFact = (p: Part<PaperAttrs>): PartFact => ({
   label: p.label,
   confidence: p.confidence,
   unsure: p.needsConfirmation,
+  parent: p.place.parent.value,
+  side: p.place.side.value,
   hint: p.attrs.hint,
   box: p.attrs.box,
   artStrokes: p.attrs.art.length,
@@ -63,8 +64,9 @@ const contactsOf = (solids: readonly SolidFact[]): Contact[] =>
 
 /**
  * Walks a drawing through the app as a teacher would: draw every stroke, read the parts, tap
- * "Yes, that's right" on each unsure one, open the plan at the given height, and keep the plan the
- * lesson slider picks. Defaults (age band, sheets, lesson length) are the app's own.
+ * "Yes, that's right" on each unsure one, answer which way the monster faces with the view it was
+ * drawn in, open the plan at the given height, and keep the plan the lesson slider picks. Defaults
+ * (age band, sheets, lesson length) are the app's own.
  */
 export interface Run {
   facts: RunFacts;
@@ -72,13 +74,14 @@ export interface Run {
   solids: Solid[];
 }
 
-export async function runDrawing(drawing: Drawing, heightCm: PaperSettings["heightCm"]): Promise<Run> {
+export async function runDrawing(drawing: Drawing, heightCm: PaperSettings["heightCm"], view: View): Promise<Run> {
   let state: State = fromHash("#/draw");
   for (const stroke of drawing.strokes) state = reduce(state, { type: "stroke", stroke });
   state = reduce(state, { type: "settings", patch: { heightCm } });
-  const read = toParts(await strokeAdapter.dissect(state.flow.drawing));
-  state = reduce(state, { type: "read", parts: read });
+  state = reduce(state, { type: "read", dissection: await strokeAdapter.dissect(state.flow.drawing) });
+  const read = state.flow.step === "draw" ? [] : state.flow.parts;
   for (const p of read.filter((p) => p.needsConfirmation)) state = reduce(state, { type: "fix", id: p.id, fix: {} });
+  state = reduce(state, { type: "view", view });
   state = reduce(state, { type: "go", step: "plan" });
 
   const { settings, lesson } = state.setup;
@@ -86,7 +89,7 @@ export async function runDrawing(drawing: Drawing, heightCm: PaperSettings["heig
   const stop = (stage: Stage, reasons: string[]): Run => ({ facts: rounded({ ...base, stage, reasons }), solids: [] });
   if (state.flow.step !== "plan") return stop("no-body", ["the Check screen keeps the plan button off"]);
 
-  const outcome = await solve(state.flow.parts, settings, state.flow.sample !== null);
+  const outcome = await solve(state.flow, settings, state.flow.sample !== null);
   if (outcome.kind === "needsConfirmation") return stop("no-body", [`check ${outcome.partIds.join(", ")} first`]);
   if (outcome.kind === "infeasible") return stop("infeasible", outcome.result.reasons);
   const picked = pickLesson(outcome, settings, lesson);

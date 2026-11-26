@@ -15,7 +15,7 @@ mkdirSync(OUT, { recursive: true });
 const cases = await loadCases();
 const cards: string[] = [];
 for (const [i, c] of cases.entries()) {
-  const runs = await Promise.all(HEIGHTS.map((h) => runDrawing(c.drawing, h)));
+  const runs = await Promise.all(HEIGHTS.map((h) => runDrawing(c.drawing, h, c.expect.view)));
   const facts: CaseFacts = { id: c.id, title: c.title, view: c.expect.view, runs: runs.map((r) => r.facts) };
   writeFileSync(new URL(`${c.id}.json`, OUT), `${JSON.stringify(facts, null, 1)}\n`);
   const svg = caseSvg(c, i + 1, runs);

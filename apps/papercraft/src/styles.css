@@ -282,6 +282,36 @@ h1 .tag {
   margin-top: 0;
 }
 
+.facing {
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--night-raised);
+}
+
+.facing.is-unsure {
+  border: 2px dashed var(--pumpkin);
+}
+
+.facing h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+}
+
+.facing-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.facing-choices button {
+  flex: 1 1 200px;
+  justify-content: center;
+  min-height: 88px;
+  font-size: 1.4rem;
+}
+
 .check-layout {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);

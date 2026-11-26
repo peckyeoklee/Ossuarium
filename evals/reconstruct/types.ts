@@ -42,6 +42,8 @@ export interface PartFact {
   label: string;
   confidence: number;
   unsure: boolean;
+  parent: string | null;
+  side: string;
   hint: ShapeHint;
   box: Box;
   artStrokes: number;

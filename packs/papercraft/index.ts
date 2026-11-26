@@ -2,7 +2,7 @@ import { definePack } from "../../core/pack";
 import { difficulty } from "./difficulty";
 import { fixtures } from "./fixtures";
 import { judge, objective } from "./judge";
-import { taxonomy, tiers } from "./taxonomy";
+import { sides, taxonomy, tiers, views } from "./taxonomy";
 import { theme } from "./theme";
 import { verdict } from "./verdict";
 
@@ -18,6 +18,9 @@ export default definePack({
   name: "Monster Papercraft",
   tiers,
   taxonomy,
+  views,
+  sides,
+  omitTier: "skip",
   difficulty,
   objective,
   judge,

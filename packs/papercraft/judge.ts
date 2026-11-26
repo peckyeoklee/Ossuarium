@@ -94,7 +94,7 @@ function paperOption(part: Part<PaperAttrs>, shape: Shape, best: Shape, size: Si
   const minutes = estimatedMinutes(net, band);
   const fold = shape !== "cutout";
   return {
-    id: `${part.id}:${fold ? shape : "flat"}`,
+    id: fold ? shape : "flat",
     partId: part.id,
     tier: fold ? "fold" : "flat",
     label: fold ? `Fold a ${SHAPE_NAME[shape]}` : "Flat cut-out",
@@ -107,7 +107,7 @@ function paperOption(part: Part<PaperAttrs>, shape: Shape, best: Shape, size: Si
 }
 
 const skipOption = (part: Part<PaperAttrs>): Option<Tier, Payload> => ({
-  id: `${part.id}:skip`,
+  id: "skip",
   partId: part.id,
   tier: "skip",
   label: "Leave it off",

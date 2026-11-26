@@ -1,7 +1,7 @@
 import { useState, type Dispatch } from "react";
-import type { Part } from "../../../../core/types";
-import pack, { type PaperAttrs, type PartTool, type ShapeHint } from "../../../../packs/papercraft";
-import { hasBody, ready, unsure, type Action, type Fix, type Dissected } from "../flow";
+import type { Frame, Part } from "../../../../core/types";
+import pack, { type PaperAttrs, type PartTool, type ShapeHint, type View } from "../../../../packs/papercraft";
+import { hasBody, ready, unsure, viewUnsure, type Action, type Fix, type Dissected } from "../flow";
 import { copy, crayon } from "../theme";
 import { DrawingPreview } from "./DrawingPreview";
 
@@ -12,6 +12,27 @@ const HINTS: { hint: ShapeHint; label: string }[] = [
   { hint: "thin", label: "Thin" },
 ];
 const hintLabel = (hint: ShapeHint) => HINTS.find((h) => h.hint === hint)!.label;
+
+const VIEWS: { view: View; label: string }[] = [
+  { view: "front", label: "Looking at me" },
+  { view: "side", label: "Walking sideways" },
+];
+
+function Facing({ frame, onPick }: { frame: Frame; onPick: (view: View) => void }) {
+  const asking = viewUnsure(frame);
+  return (
+    <section className={`facing${asking ? " is-unsure" : ""}`} aria-label="Which way is your monster facing?">
+      <h2>Which way is your monster facing?</h2>
+      <div className="facing-choices">
+        {VIEWS.map((v) => (
+          <button key={v.view} aria-pressed={!asking && frame.view.value === v.view} onClick={() => onPick(v.view)}>
+            {v.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Chip({ part, open, onTap }: { part: Part<PaperAttrs>; open: boolean; onTap: () => void }) {
   return (
@@ -69,11 +90,18 @@ export function Check({ flow, dispatch }: { flow: Dissected; dispatch: Dispatch<
   const [openId, setOpenId] = useState<string | null>(() => unsure(parts)[0]?.id ?? null);
   const open = parts.find((p) => p.id === openId) ?? null;
   const pending = unsure(parts).length;
+  const facing = viewUnsure(flow.frame);
+  const nextLabel = facing
+    ? "Say which way it faces first"
+    : pending > 0
+      ? `Check the ${pending === 1 ? "part" : `${pending} parts`} with a ? first`
+      : "Make the lesson plan";
 
   return (
     <div className="check">
       <h1>{copy.checkTitle}</h1>
       {!hasBody(parts) && <p className="alert">{copy.noBody}</p>}
+      <Facing frame={flow.frame} onPick={(view) => dispatch({ type: "view", view })} />
       <p className="note">{pending > 0 ? copy.unsure : "Tap a part to change what it is or its shape."}</p>
       <div className="check-layout">
         <DrawingPreview drawing={flow.drawing} highlight={open?.attrs.box ?? null} />
@@ -92,8 +120,8 @@ export function Check({ flow, dispatch }: { flow: Dissected; dispatch: Dispatch<
         <button className="ghost" onClick={() => dispatch({ type: "go", step: "draw" })}>
           Back to drawing
         </button>
-        <button className="primary" disabled={!ready(parts)} onClick={() => dispatch({ type: "go", step: "plan" })}>
-          {pending > 0 ? `Check the ${pending === 1 ? "part" : `${pending} parts`} with a ? first` : "Make the lesson plan"}
+        <button className="primary" disabled={!ready(flow)} onClick={() => dispatch({ type: "go", step: "plan" })}>
+          {nextLabel}
         </button>
       </nav>
     </div>

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { createSession, type Outcome } from "../../../core/engine";
+import { createSession, planAt, type Outcome, type Picked, type Solved } from "../../../core/engine";
 import pack, { type PaperAttrs, type PaperSettings, type Payload, type Tier } from "../../../packs/papercraft";
-import { planAt, type Picked, type Solved } from "../../hero/frontier";
-import type { Parts, Setup } from "./flow";
+import type { Reading, Setup } from "./flow";
 
 type PaperOutcome = Outcome<Tier, PaperAttrs, Payload>;
 type PaperPicked = Picked<Tier, PaperAttrs, Payload>;
@@ -10,9 +9,10 @@ type PaperSolved = Solved<Tier, PaperAttrs, Payload>;
 
 export const OPEN = Number.MAX_SAFE_INTEGER;
 
-export function solve(parts: Parts, settings: PaperSettings, seeded: boolean): Promise<PaperOutcome> {
+export function solve(read: Reading, settings: PaperSettings, seeded: boolean): Promise<PaperOutcome> {
   const session = createSession(pack, settings);
-  session.setParts(parts, { seeded });
+  session.setDissection(read, { seeded });
+  for (const p of read.parts) if (!p.needsConfirmation) session.confirm(p.id);
   return session.plan({ budget: OPEN, minutes: OPEN, skill: settings.ageBand });
 }
 
@@ -30,17 +30,17 @@ interface Result {
   outcome: PaperOutcome;
 }
 
-export function useSolution(parts: Parts, setup: Setup, seeded: boolean): Solution {
+export function useSolution({ frame, parts }: Reading, setup: Setup, seeded: boolean): Solution {
   const [solved, setSolved] = useState<Result | null>(null);
   const { settings, lesson } = setup;
 
   useEffect(() => {
     let live = true;
-    solve(parts, settings, seeded).then((outcome) => live && setSolved({ settings, outcome }));
+    solve({ frame, parts }, settings, seeded).then((outcome) => live && setSolved({ settings, outcome }));
     return () => {
       live = false;
     };
-  }, [parts, settings, seeded]);
+  }, [frame, parts, settings, seeded]);
 
   const picked = useMemo(
     () => (solved?.outcome.kind === "planned" ? pickLesson(solved.outcome, solved.settings, lesson) : null),
@@ -49,7 +49,11 @@ export function useSolution(parts: Parts, setup: Setup, seeded: boolean): Soluti
 
   if (!solved) return { kind: "solving" };
   const { outcome } = solved;
-  if (outcome.kind === "needsConfirmation") return { kind: "blocked", reasons: [`check ${outcome.partIds.join(", ")} first`] };
+  if (outcome.kind === "needsConfirmation") {
+    const view = outcome.view ? ["say which way your monster faces first"] : [];
+    const parts = outcome.partIds.length > 0 ? [`check ${outcome.partIds.join(", ")} first`] : [];
+    return { kind: "blocked", reasons: [...view, ...parts] };
+  }
   if (outcome.kind === "infeasible") return { kind: "blocked", reasons: outcome.result.reasons };
   return { kind: "ready", outcome, settings: solved.settings, picked: picked! };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Skill } from "../../../core/types";
-import { toParts } from "../../../core/vision";
+import { stated, toParts } from "../../../core/vision";
 import pack, {
   drawings,
   previewSolids,
@@ -22,8 +22,8 @@ const LESSONS = [10, 14, 20, 30, 40, 90];
 const FACES = { box: 6, pyramid: 5, triprism: 5, hexprism: 8, cutout: 2 };
 
 async function plansFor(drawing: Drawing, settings: PaperSettings, lessons: readonly number[]): Promise<PaperPlan[]> {
-  const parts = toParts(await strokeAdapter.dissect(drawing));
-  const outcome = await solve(parts, settings, true);
+  const read = { frame: { view: stated("front") }, parts: toParts((await strokeAdapter.dissect(drawing)).parts) };
+  const outcome = await solve(read, settings, true);
   if (outcome.kind !== "planned") return [];
   return lessons.flatMap((minutes) => {
     const picked = pickLesson(outcome, settings, minutes);

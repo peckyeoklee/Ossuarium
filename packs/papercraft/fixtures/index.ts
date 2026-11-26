@@ -1,4 +1,5 @@
 import type { Fixture } from "../../../core/pack";
+import { stated } from "../../../core/vision";
 import { readDrawing } from "../adapter";
 import type { Drawing, PaperAttrs, PaperSettings } from "../types";
 import { box, closed, ellipse, open } from "./draw";
@@ -134,7 +135,8 @@ export const fixtures: Fixture<PaperAttrs, PaperSettings>[] = drawings.map((d) =
   id: d.id,
   title: d.title,
   seeded: true,
-  parts: readDrawing(d.drawing),
+  ...readDrawing(d.drawing),
+  frame: { view: stated("front") },
   settings: d.settings,
   minutes: d.minutes,
   skill: d.settings.ageBand,

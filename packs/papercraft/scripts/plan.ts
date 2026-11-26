@@ -1,5 +1,6 @@
 import type { Fixture } from "../../../core/pack";
-import type { Constraints, DissectedPart, Option, Part, Skill } from "../../../core/types";
+import type { Constraints, DissectedPart, Frame, Option, Part, Skill } from "../../../core/types";
+import { stated } from "../../../core/vision";
 import { judge, objective } from "../judge";
 import { PART_TOOLS } from "../taxonomy";
 import type { PaperAttrs, PaperPlan, PaperSettings, PartTool, Payload, Tier } from "../types";
@@ -10,18 +11,26 @@ export interface Pick {
   option: PaperOption;
 }
 
-export function planOf(picks: readonly Pick[], seeded = false): PaperPlan {
+const FRONT: Frame = { view: stated("front") };
+
+export function planOf(picks: readonly Pick[], seeded = false, forced: readonly string[] = [], frame = FRONT): PaperPlan {
   const byTier: PaperPlan["byTier"] = {};
   for (const { part, option } of picks) (byTier[option.tier] ??= []).push(part.id);
   const cost = picks.reduce((s, p) => s + p.option.cost, 0);
   return {
     packId: "papercraft",
     seeded,
+    frame,
     chosen: picks.map((p) => ({ ...p, explain: [] })),
     byTier,
     steps: picks.flatMap(({ part, option }) =>
       option.steps.map((text) => ({ partId: part.id, text, skill: option.skill, minutes: option.minutes })),
     ),
+    joints: picks.flatMap(({ part }) => {
+      const parentId = part.place.parent.value;
+      return parentId === null ? [] : [{ childId: part.id, parentId, side: part.place.side.value }];
+    }),
+    lost: picks.filter((p) => p.option.tier === "skip").map((p) => ({ partId: p.part.id, forced: forced.includes(p.part.id) })),
     excluded: [],
     totals: {
       cost,
@@ -72,8 +81,11 @@ export async function planFixture(
     { budget: fixture.budget, minutes, skill: fixture.skill },
   );
   if (!choice) return null;
+  const forced = parts.filter((_, i) => judged[i]!.options.every((o) => o.tier === "skip")).map((p) => p.id);
   return planOf(
     parts.map((part, i) => ({ part, option: judged[i]!.options[choice[i]!]! })),
     true,
+    forced,
+    fixture.frame,
   );
 }

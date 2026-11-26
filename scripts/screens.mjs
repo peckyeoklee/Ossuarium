@@ -194,6 +194,8 @@ console.log(`own chips: ${await evaluate(`[...document.querySelectorAll(".chip")
 console.log(`own plan button: ${await evaluate(`(() => { const b = document.querySelector(".steps-nav .primary"); return b.textContent + (b.disabled ? " [disabled]" : ""); })()`)}`);
 await shot("check-unsure");
 await click("Yes, that's right");
+console.log(`own plan button before the view answer: ${await evaluate(`(() => { const b = document.querySelector(".steps-nav .primary"); return b.textContent + (b.disabled ? " [disabled]" : ""); })()`)}`);
+await click("Looking at me");
 await click("Make the lesson plan");
 await wait(600);
 console.log(`own plan @40 min: ${await text(".verdict h2")} | ${await tiers()}`);

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { drawings } from "../../../packs/papercraft";
+import { drawings, strokeAdapter } from "../../../packs/papercraft";
 import { fromHash, reduce, toHash, type Action, type State } from "./flow";
 
 const run = (state: State, ...actions: Action[]) => actions.reduce(reduce, state);
+const bat = drawings.find((d) => d.id === "bat-winged-box")!;
 const seeded = (step: string) => fromHash(`#/${step}?sample=bat-winged-box`);
 const unsureWings = (s: State): State => {
   if (s.flow.step === "draw") throw new Error("no parts");
@@ -36,6 +37,19 @@ describe("flow", () => {
     const ids = check.flow.step === "check" ? check.flow.parts.filter((p) => p.needsConfirmation).map((p) => p.id) : [];
     const confirmed = run(check, ...ids.map((id): Action => ({ type: "fix", id, fix: {} })));
     expect(run(confirmed, { type: "go", step: "plan" }).flow.step).toBe("plan");
+  });
+
+  it("blocks planning on an own drawing until the child says which way the monster faces", async () => {
+    const own = run(fromHash("#/draw"), ...bat.drawing.strokes.map((stroke): Action => ({ type: "stroke", stroke })));
+    const check = run(own, { type: "read", dissection: await strokeAdapter.dissect(bat.drawing) });
+    if (check.flow.step === "draw") throw new Error("no parts");
+    expect(check.flow.frame.view).toMatchObject({ value: "front", told: "assumed" });
+    const ids = check.flow.parts.filter((p) => p.needsConfirmation).map((p) => p.id);
+    const parts = run(check, ...ids.map((id): Action => ({ type: "fix", id, fix: {} })));
+    expect(run(parts, { type: "go", step: "plan" }).flow.step).toBe("check");
+    const facing = run(parts, { type: "view", view: "side" });
+    expect(facing.flow.step === "check" && facing.flow.frame.view).toEqual({ value: "side", told: "stated", confidence: 1 });
+    expect(run(facing, { type: "go", step: "plan" }).flow.step).toBe("plan");
   });
 
   it("blocks planning when no part is a body, and renames a part whose category changes", () => {

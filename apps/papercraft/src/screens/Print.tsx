@@ -68,7 +68,7 @@ function BuildSteps({ title, plan, verdict, settings, lesson }: Sheet) {
 }
 
 export function Print({ flow, setup, dispatch }: { flow: Dissected; setup: Setup; dispatch: Dispatch<Action> }) {
-  const solution = useSolution(flow.parts, setup, flow.sample !== null);
+  const solution = useSolution(flow, setup, flow.sample !== null);
   const back = (
     <button className="ghost" onClick={() => dispatch({ type: "go", step: "plan" })}>
       Back to the plan

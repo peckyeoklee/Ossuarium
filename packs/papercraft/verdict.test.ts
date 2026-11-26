@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Part, Skill } from "../../core/types";
+import { defaultPlacement, stated, WHOLE } from "../../core/vision";
 import { vec } from "./geometry";
 import { judge } from "./judge";
+import { sides, taxonomy } from "./taxonomy";
 import { planOf, type Pick } from "./scripts/plan";
 import type { PaperAttrs, PaperSettings, PartTool, ShapeHint } from "./types";
 import { layoutSheets, verdict, WONT_GLUE } from "./verdict";
@@ -16,13 +18,14 @@ function part(id: string, category: PartTool, w: number, h: number, hint: ShapeH
     confidence: 1,
     needsConfirmation: false,
     attrs: { box: { x: 0, y: 0, w, h }, hull: [vec(0, 0), vec(w, 0), vec(w, h), vec(0, h)], hint, art: [], bodyHeightPx: 300 },
+    place: defaultPlacement({ taxonomy, sides }, category, WHOLE, stated(null)),
   };
 }
 
 async function pick(p: Part<PaperAttrs>, suffix: string, s = settings()): Promise<Pick> {
   const { options, excluded } = await judge(p, s);
   const all = [...options, ...excluded.map((e) => e.option)];
-  return { part: p, option: all.find((o) => o.id === `${p.id}:${suffix}`)! };
+  return { part: p, option: all.find((o) => o.id === suffix)! };
 }
 
 const HEADLINE = /^Glues together · needs (\d+) (sheet|sheets) of A4 · about (\d+) min$/;

@@ -168,7 +168,7 @@ function Result({ solution, lesson, dispatch }: { solution: Ready; lesson: numbe
 }
 
 export function Plan({ flow, setup, dispatch }: { flow: Dissected; setup: Setup; dispatch: Dispatch<Action> }) {
-  const solution = useSolution(flow.parts, setup, flow.sample !== null);
+  const solution = useSolution(flow, setup, flow.sample !== null);
   const printable = solution.kind === "ready" && solution.picked.kind === "planned";
   return (
     <div className="plan">

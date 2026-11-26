@@ -1,6 +1,6 @@
-import type { Part } from "../../../core/types";
-import { toParts } from "../../../core/vision";
-import pack, { drawings, type Drawing, type PaperAttrs, type PaperSettings, type PartTool, type ShapeHint, type Stroke } from "../../../packs/papercraft";
+import type { Dissection, Frame, Part } from "../../../core/types";
+import { isUnsure, stated, toParts } from "../../../core/vision";
+import pack, { drawings, type Drawing, type PaperAttrs, type PaperSettings, type PartTool, type ShapeHint, type Stroke, type View } from "../../../packs/papercraft";
 
 export type Step = "draw" | "check" | "plan" | "print";
 export type Parts = Part<PaperAttrs>[];
@@ -10,9 +10,12 @@ export interface Sketch {
   sample: string | null;
 }
 
-export interface Dissected extends Sketch {
+export interface Reading {
+  frame: Frame;
   parts: Parts;
 }
+
+export interface Dissected extends Sketch, Reading {}
 
 export type Flow =
   | (Sketch & { step: "draw" })
@@ -40,8 +43,9 @@ export type Action =
   | { type: "undo" }
   | { type: "clear" }
   | { type: "sample"; id: string }
-  | { type: "read"; parts: Parts }
+  | { type: "read"; dissection: Dissection<PaperAttrs> }
   | { type: "fix"; id: string; fix: Fix }
+  | { type: "view"; view: View }
   | { type: "go"; step: Step }
   | { type: "settings"; patch: Partial<PaperSettings> }
   | { type: "lesson"; minutes: number };
@@ -52,7 +56,8 @@ const OWN_SETUP: Setup = { settings: { ageBand: 2, heightCm: 10, sheetLimit: 4 }
 
 export const hasBody = (parts: Parts) => parts.some((p) => p.category === "body");
 export const unsure = (parts: Parts) => parts.filter((p) => p.needsConfirmation);
-export const ready = (parts: Parts) => hasBody(parts) && unsure(parts).length === 0;
+export const viewUnsure = (frame: Frame) => isUnsure(frame.view);
+export const ready = ({ frame, parts }: Reading) => hasBody(parts) && unsure(parts).length === 0 && !viewUnsure(frame);
 
 const clampLesson = (n: number) => Math.min(LESSON.max, Math.max(LESSON.min, Math.round(n)));
 
@@ -78,7 +83,7 @@ function sampleState(id: string, step: Step, lesson?: number): State | null {
   const fixture = pack.fixtures.find((f) => f.id === id);
   if (!seeded || !fixture) return null;
   const canvas = { drawing: seeded.drawing, sample: id };
-  const flow: Flow = step === "draw" ? { ...canvas, step } : { ...canvas, step, parts: toParts(fixture.parts) };
+  const flow: Flow = step === "draw" ? { ...canvas, step } : { ...canvas, step, frame: fixture.frame, parts: toParts(fixture.parts) };
   return { flow, setup: { settings: seeded.settings, lesson: clampLesson(lesson ?? seeded.minutes) } };
 }
 
@@ -91,7 +96,7 @@ function go(state: State, step: Step): State {
   const { flow } = state;
   if (step === "draw") return { ...state, flow: { step, drawing: flow.drawing, sample: flow.sample } };
   if (flow.step === "draw") return state;
-  if (step !== "check" && !ready(flow.parts)) return state;
+  if (step !== "check" && !ready(flow)) return state;
   return { ...state, flow: { ...flow, step } };
 }
 
@@ -106,11 +111,16 @@ export function reduce(state: State, action: Action): State {
       return drawn(state, []);
     case "sample":
       return sampleState(action.id, "draw") ?? state;
-    case "read":
-      return { ...state, flow: { step: "check", drawing: flow.drawing, sample: flow.sample, parts: action.parts } };
+    case "read": {
+      const { frame, parts } = action.dissection;
+      return { ...state, flow: { step: "check", drawing: flow.drawing, sample: flow.sample, frame, parts: toParts(parts) } };
+    }
     case "fix":
       if (flow.step === "draw") return state;
       return { ...state, flow: { ...flow, parts: flow.parts.map((p) => (p.id === action.id ? fixPart(p, action.fix) : p)) } };
+    case "view":
+      if (flow.step === "draw") return state;
+      return { ...state, flow: { ...flow, frame: { view: stated(action.view) } } };
     case "go":
       return go(state, action.step);
     case "settings":

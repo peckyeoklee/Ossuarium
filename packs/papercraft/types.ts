@@ -4,6 +4,8 @@ import type { Box, Vec2, Vec3 } from "./geometry";
 export type { Box, Vec2, Vec3 } from "./geometry";
 
 export type ShapeHint = "blocky" | "round" | "pointy" | "thin";
+export type View = "front" | "side";
+export type Side = "front" | "back" | "top" | "bottom" | "left" | "right";
 export type PartTool = "body" | "head" | "horn" | "eye" | "arm" | "leg" | "wing" | "tail";
 export type Tool = PartTool | "pen";
 
