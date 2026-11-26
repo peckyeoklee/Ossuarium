@@ -1,12 +1,16 @@
 # Design: engine-core
 
-## Pipeline
+## Pipeline (revision 4)
 ```
-input ─► adapter.dissect(input) ─► Part[] (+confidence)            (adapter: per pack, core/vision.ts interface)
-      ─► UI confirm (chips) ─► pack.judge(part, settings) ─► options + excluded, per part
-      ─► solver.frontier(parts, skill) ─► pick(frontier, budget, minutes) ─► Result
-      ─► assemble(result) ─► Plan ─► pack.verdict(plan, settings) ─► Verdict
+picture ─► readers (AI reader, pack reader, fixture/replay) ─► one Dissection each
+        ─► fuse(readings) ─► one Dissection (claims carry source + confidence)
+        ─► confirm (parts, view, parent, side, copies) ─► checkTree
+        ─► reconstruct(dissection, pack.shapes, settings) ─► target Model3D
+        ─► pack.judge(part, settings, ctx incl. its solid) ─► options + excluded
+        ─► solver.frontier ─► pick(budget, hands-on minutes, skill) ─► Result
+        ─► assemble ─► Plan + built Model3D (pack.realise per option) ─► pack.verdict
 ```
+The stage design for readers, fusion and reconstruction is in `.kiro/specs/reconstruct-core/design.md`.
 Revision 2: the first design priced options in `core/source.ts`. Papercraft has no prices, so pricing moved into the judge of the packs that need it. Core knows only integer cost, minutes and skill.
 
 ## Modules (`core/`)

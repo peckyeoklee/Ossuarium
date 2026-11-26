@@ -87,7 +87,7 @@ export function glueShift(part: readonly Vec2[], parent: readonly Vec2[], side: 
   const [p0, p1] = project(part, across);
   const [q0, q1] = project(parent, across);
   const need = Math.min(p1 - p0, q1 - q0) / 2;
-  const lined = p1 < q0 + need ? q0 + need - p1 : p0 > q1 - need ? q1 - need - p0 : 0;
+  const lined = p1 <= q0 ? q0 + need - p1 : p0 >= q1 ? q1 - need - p0 : 0;
   const toMiddle = (q0 + q1) / 2 - (p0 + p1) / 2 - lined;
   const way = scale(across, Math.sign(toMiddle));
   const [b0] = project(parent, u);
