@@ -1,0 +1,101 @@
+import { useState, type Dispatch } from "react";
+import type { Part } from "../../../../core/types";
+import pack, { type PaperAttrs, type PartTool, type ShapeHint } from "../../../../packs/papercraft";
+import { hasBody, ready, unsure, type Action, type Fix, type Dissected } from "../flow";
+import { copy, crayon } from "../theme";
+import { DrawingPreview } from "./DrawingPreview";
+
+const HINTS: { hint: ShapeHint; label: string }[] = [
+  { hint: "blocky", label: "Blocky, like a box" },
+  { hint: "round", label: "Round" },
+  { hint: "pointy", label: "Pointy" },
+  { hint: "thin", label: "Thin" },
+];
+const hintLabel = (hint: ShapeHint) => HINTS.find((h) => h.hint === hint)!.label;
+
+function Chip({ part, open, onTap }: { part: Part<PaperAttrs>; open: boolean; onTap: () => void }) {
+  return (
+    <li>
+      <button className={`chip${part.needsConfirmation ? " is-unsure" : ""}`} aria-expanded={open} onClick={onTap}>
+        <span className="swatch" style={{ background: crayon(part.category as PartTool) }} />
+        <span className="chip-name">{part.label}</span>
+        <span className="chip-hint">{hintLabel(part.attrs.hint)}</span>
+        {part.needsConfirmation && (
+          <span className="chip-unsure" aria-label="not sure">
+            ?
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+function Editor({ part, onFix, onDone }: { part: Part<PaperAttrs>; onFix: (fix: Fix) => void; onDone: () => void }) {
+  return (
+    <section className="editor" aria-label={`Fix ${part.label}`}>
+      <h2>What is {part.label}?</h2>
+      <div className="choices">
+        {pack.taxonomy.map((c) => (
+          <button key={c.id} aria-pressed={c.id === part.category} onClick={() => onFix({ category: c.id as PartTool })}>
+            <span className="swatch" style={{ background: crayon(c.id as PartTool) }} />
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <h2>What shape is it?</h2>
+      <div className="choices">
+        {HINTS.map((h) => (
+          <button key={h.hint} aria-pressed={h.hint === part.attrs.hint} onClick={() => onFix({ hint: h.hint })}>
+            {h.label}
+          </button>
+        ))}
+      </div>
+      <div className="row">
+        {part.needsConfirmation && (
+          <button className="primary" onClick={() => onFix({})}>
+            Yes, that's right
+          </button>
+        )}
+        <button className="ghost" onClick={onDone}>
+          Done
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function Check({ flow, dispatch }: { flow: Dissected; dispatch: Dispatch<Action> }) {
+  const { parts } = flow;
+  const [openId, setOpenId] = useState<string | null>(() => unsure(parts)[0]?.id ?? null);
+  const open = parts.find((p) => p.id === openId) ?? null;
+  const pending = unsure(parts).length;
+
+  return (
+    <div className="check">
+      <h1>{copy.checkTitle}</h1>
+      {!hasBody(parts) && <p className="alert">{copy.noBody}</p>}
+      <p className="note">{pending > 0 ? copy.unsure : "Tap a part to change what it is or its shape."}</p>
+      <div className="check-layout">
+        <DrawingPreview drawing={flow.drawing} highlight={open?.attrs.box ?? null} />
+        <div className="check-parts">
+          <ul className="chips">
+            {parts.map((p) => (
+              <Chip key={p.id} part={p} open={p.id === openId} onTap={() => setOpenId(p.id === openId ? null : p.id)} />
+            ))}
+          </ul>
+          {open && (
+            <Editor part={open} onFix={(fix) => dispatch({ type: "fix", id: open.id, fix })} onDone={() => setOpenId(null)} />
+          )}
+        </div>
+      </div>
+      <nav className="steps-nav">
+        <button className="ghost" onClick={() => dispatch({ type: "go", step: "draw" })}>
+          Back to drawing
+        </button>
+        <button className="primary" disabled={!ready(parts)} onClick={() => dispatch({ type: "go", step: "plan" })}>
+          {pending > 0 ? `Check the ${pending === 1 ? "part" : `${pending} parts`} with a ? first` : "Make the lesson plan"}
+        </button>
+      </nav>
+    </div>
+  );
+}

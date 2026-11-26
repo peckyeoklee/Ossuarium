@@ -7,7 +7,9 @@
     "typecheck": "tsc --noEmit",
     "conformance": "node scripts/conformance.mjs",
     "dev": "vite apps/papercraft",
-    "build": "vite build apps/papercraft"
+    "build": "vite build apps/papercraft",
+    "preview": "vite preview apps/papercraft --port 4173",
+    "screens": "node scripts/screens.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
