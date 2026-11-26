@@ -40,6 +40,7 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 4. An option's cost SHALL be simplification points: 0 when its shape matches the part's shape hint (`blocky`→box, `round`→hexagonal prism, `pointy`→pyramid, `thin`→flat), more when it does not, and 10 for `skip`.
 5. An option's minutes SHALL be estimated from its net (cut length and glue tabs) and labelled "estimated".
 6. WHEN any face edge of an option's net is shorter than the age band's minimum (skill 1: 25 mm, 2: 20 mm, 3: 15 mm, 4: 10 mm, 5: 6 mm) THEN the option SHALL be excluded with the reason "faces too small for this age; make the monster bigger".
+7. WHEN an option's net does not fit the printable area of one sheet THEN the option SHALL be excluded with the reason "too big for one sheet; pick a smaller monster", so the solver falls back to a shape that fits.
 
 ## Requirement 4: The verdict ("Will it glue together?")
 **User story:** As a teacher, I want one line that says whether the class can build it and how much paper to print, so that I can plan the lesson.

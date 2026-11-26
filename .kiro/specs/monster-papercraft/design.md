@@ -63,19 +63,20 @@ Confidence = 1 − (distance to the nearest rule boundary, normalised) penalty, 
 Mismatch cost: 0 matching, 2 a 3D shape that is not the best match, 4 flat when a 3D shape matches, 10 skip. At most 4 options per part: the pack keeps the best match, its nearest alternative, flat, and skip.
 
 ## Minutes (assumed, labelled "estimated")
-minutes = ceil(cut length mm / speed + tabs × tabSeconds / 60 + 1), with speed and tabSeconds per age band (5–6: 4 mm/s, 25 s per tab … adult: 15 mm/s, 6 s per tab).
+minutes = ceil((cut length mm / speed + tabs × tabSeconds) / 60 + 1), with speed and tabSeconds per age band (5–6: 4 mm/s, 25 s per tab … adult: 15 mm/s, 6 s per tab).
 
 ## Nets
 Each fold shape has one fixed hand-made unfolding (no general unfolder):
 - box: cross layout, 6 faces, 7 tabs.
-- pyramid: square base with 4 triangles, 3 tabs.
-- triprism: 3 rectangles in a strip with 2 triangle ends, 4 tabs.
-- hexprism: 6 rectangles in a strip with 2 hexagon ends, 7 tabs.
+- pyramid: square base with 4 triangles, 4 tabs.
+- triprism: 3 rectangles in a strip with 2 triangle ends, 5 tabs.
+- hexprism: 6 rectangles in a strip with 2 hexagon ends, 11 tabs.
+(Tab count = solid edges − net fold edges = E − (F − 1); closure forces it.)
 - cutout: the drawn hull scaled to size, plus one fold-back base tab.
 Tabs are trapezoids (depth by age band: 12 mm at 5–6 down to 6 mm), placed on exactly one side of each cut join. `attach` is the face (fold) or base tab (flat) glued to the parent.
 
 ## Verdict
-`verdict(plan, settings)` runs, in order: closure (Req 4.1), no self-overlap (polygon intersection, Req 4.2), fit in 190 × 277 (4.3), attachment (4.4), then shelf packing of net boxes with 90° rotation and 5 mm gutters onto A4 (4.5). Headline: `Glues together · needs N sheets of A4 · about M min`, or `Won't glue yet` plus reasons.
+`layoutSheets(plan)` packs the chosen nets; `verdict(plan, settings)` runs, in order: closure (Req 4.1), no self-overlap (polygon intersection, Req 4.2), fit in 190 × 277 (4.3), attachment (4.4), then shelf packing of net boxes with 90° rotation and 5 mm gutters onto A4 (4.5). Headline: `Glues together · needs N sheets of A4 · about M min`, or `Won't glue yet` plus reasons.
 
 ## Theme
 `layout: "sheets"`. Night-purple and pumpkin-orange tokens, big touch targets, copy readable by a 7-year-old on the draw screen and by a teacher on the plan screen.
@@ -84,7 +85,7 @@ Tabs are trapezoids (depth by age band: 12 mm at 5–6 down to 6 mm), placed on 
 1. **Draw:** canvas, part crayons (one colour each) and pen, undo, clear, three seeded monsters, privacy line.
 2. **Check parts:** a chip per part (category, shape hint, "?" when confidence < 0.6). Tap to change the hint or category.
 3. **Plan:** age band, lesson length slider, height, sheet limit; frontier chart (simplification × minutes); part list coloured by tier, tap for explain lines; the verdict headline.
-4. **Print:** A4 SVG sheets, build steps on sheet 1, print and JSON export buttons.
+4. **Print:** A4 SVG sheets from `renderSheetSvg`, a build-steps page printed before the sheets (the app draws it, not the SVG), print and JSON export buttons.
 
 ## Testing
 - Adapter: examples on seeded drawings; property: the same drawing gives the same parts, and translating every stroke does not change hints.
