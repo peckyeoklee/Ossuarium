@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sourcing": {
+      "command": "npx",
+      "args": ["tsx", "mcp/sourcing/server.ts"]
+    }
+  }
+}

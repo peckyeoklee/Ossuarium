@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+# Never ignore .kiro/ (Kiroween rule: it must be committed at the repo root)
+.audit/
