@@ -37,7 +37,9 @@ export async function solveSubPlan(ref: SubPlanRef, registry: Registry, constrai
   const target = registry[ref.pack]!;
   const fixture = target.fixtures.find((f) => f.id === ref.planId)!;
   const session = createSession(target, fixture.settings);
-  session.setParts(fixture.parts.map((p) => ({ ...p, needsConfirmation: false })));
+  session.setDissection(fixture);
+  for (const p of session.parts()) if (p.needsConfirmation) session.confirm(p.id);
+  session.setView(fixture.frame.view.value);
   const out = await session.plan(constraints);
   if (out.kind === "planned") {
     const { totals, steps } = out.plan;

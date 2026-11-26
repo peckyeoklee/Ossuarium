@@ -2,16 +2,22 @@ import { describe, expect, it } from "vitest";
 import { definePack, type Level } from "./pack";
 import type { Part, Skill } from "./types";
 import { solveSubPlan, subPlanProblems, type Registry } from "./subplan";
+import { defaultPlacement, seen, stated, WHOLE } from "./vision";
 
 const level = (n: Skill): Level => ({ level: n, label: `L${n}`, examples: ["stir"] });
 const difficulty = [level(1), level(2), level(3), level(4), level(5)] as const;
 const cents = { label: "Money", unit: "cents", format: (n: number) => `${n} cents` };
 const theme = { layout: "timeline" as const, tokens: {}, copy: {} };
+const space = { views: ["top"], sides: ["in"] };
+const frame = { view: stated("top") };
 
 const prices: Record<string, { cook: [number, number, Skill]; buy: [number, number, Skill] }> = {
   base: { cook: [50, 20, 2], buy: [300, 0, 1] },
   colour: { cook: [20, 10, 1], buy: [150, 0, 1] },
 };
+
+const inBowl = (category: string, parent: string | null) =>
+  defaultPlacement({ ...space, taxonomy: [] }, category, WHOLE, seen(parent, 1));
 
 const kitchenShape = {
   name: "Kitchen",
@@ -20,6 +26,7 @@ const kitchenShape = {
     { id: "base", label: "Base", tiers: ["cook", "buy"] as const, hints: [] },
     { id: "colour", label: "Colour", tiers: ["cook", "buy"] as const, hints: [] },
   ],
+  ...space,
   difficulty,
   objective: cents,
   async judge(part: Part<null>) {
@@ -37,9 +44,10 @@ const kitchenShape = {
       id: "fake-blood",
       title: "Fake blood",
       seeded: true as const,
+      frame: { view: seen("top", 0.2) },
       parts: [
-        { id: "syrup", category: "base", label: "syrup", confidence: 1, attrs: null },
-        { id: "dye", category: "colour", label: "dye", confidence: 0.3, attrs: null },
+        { id: "syrup", category: "base", label: "syrup", confidence: 1, attrs: null, place: inBowl("base", null) },
+        { id: "dye", category: "colour", label: "dye", confidence: 0.3, attrs: null, place: inBowl("colour", "syrup") },
       ],
       settings: null,
       minutes: 60,
@@ -62,13 +70,14 @@ const costume = (subPlans: Record<string, { pack: string; planId: string }>, uni
     name: "Costume",
     tiers: { buy: { label: "Buy" }, build: { label: "Build" } },
     taxonomy: [{ id: "wound", label: "Wound", tiers: ["buy", "build"], hints: [] }],
+    ...space,
     difficulty,
     objective: { ...cents, unit },
     judge: async () => ({ options: [], excluded: [] }),
     verdict: () => ({ ok: true, headline: "Ready", reasons: [] }),
     theme,
     fixtures: [
-      { id: "zombie", title: "Zombie", seeded: true, parts: [], settings: null, minutes: 60, skill: 3, budget: 500 },
+      { id: "zombie", title: "Zombie", seeded: true, frame, parts: [], settings: null, minutes: 60, skill: 3, budget: 500 },
     ],
     subPlans,
   });
