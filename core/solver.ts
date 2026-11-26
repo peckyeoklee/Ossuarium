@@ -75,7 +75,7 @@ export function frontier(parts: readonly SolverPart[], skill: Skill): Frontier {
   return { skill, parts, blocked, points };
 }
 
-function window(points: FrontierPoint[], limits: Limits): { lo: number; hi: number } {
+function feasibleRange(points: FrontierPoint[], limits: Limits): { lo: number; hi: number } {
   const lo = points.findIndex((p) => p.minutes <= limits.minutes);
   let hi = -1;
   while (hi + 1 < points.length && points[hi + 1]!.cost <= limits.budget) hi++;
@@ -133,12 +133,12 @@ function infeasible(f: Frontier, limits: Limits, lo: number, hi: number, format:
 }
 
 export function pick(f: Frontier, limits: Limits, format: Format = String): Result {
-  const { lo, hi } = window(f.points, limits);
+  const { lo, hi } = feasibleRange(f.points, limits);
   return lo !== -1 && lo <= hi ? feasibleAt(f, lo) : infeasible(f, limits, lo, hi, format);
 }
 
 export function fastest(f: Frontier, limits: Limits, format: Format = String): Result {
-  const { lo, hi } = window(f.points, limits);
+  const { lo, hi } = feasibleRange(f.points, limits);
   return lo !== -1 && lo <= hi ? feasibleAt(f, hi) : infeasible(f, limits, lo, hi, format);
 }
 
