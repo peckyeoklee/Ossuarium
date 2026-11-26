@@ -6,7 +6,6 @@ const front = (f: Face): Face => ({ ...f, front: true });
 
 export function boxUnfolding(w: number, h: number, d: number): Unfolding {
   return {
-    shape: "box",
     faces: [
       rect("top", d, 0, w, d),
       front(rect("front", d, d, w, h)),
@@ -40,7 +39,6 @@ export function pyramidUnfolding(base: number, height: number): Unfolding {
     return i === 0 ? front(face) : face;
   });
   return {
-    shape: "pyramid",
     faces: [square, ...triangles],
     cuts: AROUND.map((id, i) => ({ tab: side(id, 1), mate: side(AROUND[(i + 3) % 4]!, 2) })),
     attach: "base",
@@ -50,7 +48,6 @@ export function pyramidUnfolding(base: number, height: number): Unfolding {
 export function triprismUnfolding(base: number, height: number, length: number): Unfolding {
   const s = Math.hypot(height, base / 2);
   return {
-    shape: "triprism",
     faces: [
       rect("left", 0, height, s, length),
       rect("base", s, height, base, length),
@@ -76,17 +73,20 @@ const TOP_SIDE_OF_STRIP = [2, 1, 0, 5, 4, 3];
 const bottomSideOfStrip = (j: number) => (j + 3) % 6;
 const CAP_STRIP = 1;
 const FRONT_STRIP = 4;
+export const FRONT_HEX_SIDE = TOP_SIDE_OF_STRIP[FRONT_STRIP]!;
 const turn = (p: Vec2): Vec2 => vec(-p.y, p.x);
 
+export const hexagon = (width: number, depth: number): Vec2[] => [
+  vec(width / 2, 0),
+  vec(width / 4, depth / 2),
+  vec(-width / 4, depth / 2),
+  vec(-width / 2, 0),
+  vec(-width / 4, -depth / 2),
+  vec(width / 4, -depth / 2),
+];
+
 export function hexprismUnfolding(width: number, depth: number, length: number, lying: boolean): Unfolding {
-  const hex = [
-    vec(width / 2, 0),
-    vec(width / 4, depth / 2),
-    vec(-width / 4, depth / 2),
-    vec(-width / 2, 0),
-    vec(-width / 4, -depth / 2),
-    vec(width / 4, -depth / 2),
-  ];
+  const hex = hexagon(width, depth);
   const lengths = sides(hex).map(([a, b]) => distance(a, b));
   const widths = TOP_SIDE_OF_STRIP.map((k) => lengths[k]!);
   const xs = widths.map((_, j) => widths.slice(0, j).reduce((s, w) => s + w, 0));
@@ -100,7 +100,6 @@ export function hexprismUnfolding(width: number, depth: number, length: number, 
   const others = strip.map((_, j) => j).filter((j) => j !== CAP_STRIP);
   const stripId = (j: number) => `side-${j + 1}`;
   return {
-    shape: "hexprism",
     faces: lying ? faces.map((f) => ({ ...f, poly: f.poly.map(turn) })) : faces,
     cuts: [
       { tab: side(stripId(0), 3), mate: side(stripId(5), 1) },

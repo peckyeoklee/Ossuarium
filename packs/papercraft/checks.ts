@@ -18,7 +18,7 @@ export function closes(net: Net): boolean {
   const edgesOnFaces = net.edges.every(
     (e) => faceSides.filter(([a, b]) => same(e, a, b)).length === (e.kind === "fold" ? 2 : 1),
   );
-  const noOpenEdges = net.shape === "cutout" || net.edges.every((e) => e.join !== undefined);
+  const noOpenEdges = net.spec.shape === "cutout" || net.edges.every((e) => e.join !== undefined);
   const joins = byJoin(net.edges);
   const joinsClose = [...joins].every(([join, edges]) => {
     const tabs = net.tabs.filter((t) => t.join === join);

@@ -54,9 +54,17 @@ export interface Tab {
   label: string;
 }
 
+export type NetSpec =
+  | { shape: "box"; w: number; h: number; d: number }
+  | { shape: "pyramid"; base: number; height: number }
+  | { shape: "triprism"; base: number; height: number; length: number }
+  | { shape: "hexprism"; width: number; depth: number; length: number; lying: boolean }
+  | { shape: "cutout"; outline: Vec2[] };
+
 export interface Net {
   partId: string;
-  shape: Shape;
+  spec: NetSpec;
+  mmPerPx: number;
   faces: Face[];
   edges: Edge[];
   tabs: Tab[];

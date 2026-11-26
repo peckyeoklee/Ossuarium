@@ -4,7 +4,7 @@ import { vec } from "./geometry";
 import { buildNet } from "./nets";
 import type { Net } from "./types";
 
-const box = (): Net => buildNet("head-1", { shape: "box", w: 40, h: 30, d: 25 }, 10);
+const box = (): Net => buildNet("head-1", { shape: "box", w: 40, h: 30, d: 25 }, 10, 1);
 
 describe("closes", () => {
   it("fails when a cut 3D edge has no tab", () => {

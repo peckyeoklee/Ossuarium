@@ -1,5 +1,5 @@
 import { add, distance, interiorAngle, near, scale, sides, sub, unit, vec, type Vec2 } from "../geometry";
-import type { Edge, Face, Net, Shape, Tab } from "../types";
+import type { Edge, Face, Net, Tab } from "../types";
 
 export interface SideRef {
   face: string;
@@ -7,7 +7,6 @@ export interface SideRef {
 }
 
 export interface Unfolding {
-  shape: Shape;
   faces: Face[];
   cuts: { tab: SideRef; mate: SideRef }[];
   attach: string;
@@ -66,7 +65,9 @@ export function normalise(net: Omit<Net, "bbox">): Net {
   };
 }
 
-export function fromUnfolding(partId: string, u: Unfolding, tabDepth: number): Net {
+export type Pieces = Pick<Net, "faces" | "edges" | "tabs" | "attach">;
+
+export function fromUnfolding(u: Unfolding, tabDepth: number): Pieces {
   const byId = new Map(u.faces.map((f) => [f.id, f]));
   const sideOf = (r: SideRef): [Vec2, Vec2] => sides(byId.get(r.face)!.poly)[r.side]!;
   const foldEdges: Edge[] = folds(u.faces).map(([a, b], i) => ({ a, b, kind: "fold", join: `j${i + 1}` }));
@@ -81,12 +82,10 @@ export function fromUnfolding(partId: string, u: Unfolding, tabDepth: number): N
     const tab: Tab = { poly: tabPoly(u.faces, a, b, tabDepth), join, label: LETTERS[i]! };
     return { edges, tab };
   });
-  return normalise({
-    partId,
-    shape: u.shape,
+  return {
     faces: u.faces,
     edges: [...foldEdges, ...cuts.flatMap((c) => c.edges)],
     tabs: cuts.map((c) => c.tab),
     attach: { join: u.attach, label: ATTACH_LABEL },
-  });
+  };
 }

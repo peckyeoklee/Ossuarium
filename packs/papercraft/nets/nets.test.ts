@@ -2,8 +2,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { attaches, closes, overlapFree } from "../checks";
 import { convexHull, cross, signedArea, simplifyConvex, sub, vec, type Vec2 } from "../geometry";
-import type { Net } from "../types";
-import { buildNet, type NetSpec } from "./index";
+import type { Net, NetSpec } from "../types";
+import { buildNet } from "./index";
 
 const size = fc.double({ min: 6, max: 200, noNaN: true });
 const tabDepth = fc.constantFrom(12, 10, 8, 7, 6);
@@ -39,7 +39,7 @@ const convexPositive = (poly: Vec2[]) =>
   poly.every((p, i) => cross(sub(poly[(i + 1) % poly.length]!, p), sub(poly[(i + 2) % poly.length]!, p)) > -1e-9);
 
 describe.each(Object.keys(specs) as NetSpec["shape"][])("%s net", (shape) => {
-  const arb = fc.tuple(specs[shape], tabDepth).map(([spec, depth]) => buildNet("p", spec, depth));
+  const arb = fc.tuple(specs[shape], tabDepth).map(([spec, depth]) => buildNet("p", spec, depth, 1));
 
   it("closes: every 3D edge is one fold or two cuts with exactly one tab", () => {
     fc.assert(fc.property(arb, (net) => closes(net)));
@@ -86,7 +86,7 @@ describe.each(Object.keys(specs) as NetSpec["shape"][])("%s net", (shape) => {
 
 describe("box net", () => {
   it("lays out a 40 x 60 x 30 box as a cross with side and end tabs", () => {
-    const net = buildNet("p", { shape: "box", w: 40, h: 60, d: 30 }, 10);
+    const net = buildNet("p", { shape: "box", w: 40, h: 60, d: 30 }, 10, 1);
     expect(net.bbox.w).toBeCloseTo(30 + 40 + 30 + 2 * 10);
     expect(net.bbox.h).toBeCloseTo(30 + 60 + 30 + 60 + 10);
   });
@@ -95,7 +95,7 @@ describe("box net", () => {
 describe("cutout net", () => {
   it("puts its single base tab on the bottom side and attaches by it", () => {
     const square = [vec(0, 0), vec(50, 0), vec(50, 50), vec(0, 50)];
-    const net = buildNet("p", { shape: "cutout", outline: square }, 10);
+    const net = buildNet("p", { shape: "cutout", outline: square }, 10, 1);
     expect(net.tabs).toHaveLength(1);
     expect(net.attach.join).toBe(net.tabs[0]!.join);
     expect(net.bbox).toEqual({ w: 50, h: 60 });

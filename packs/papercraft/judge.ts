@@ -3,9 +3,9 @@ import type { Excluded, Judged, Option, Part, Skill } from "../../core/types";
 import { fitsSheet } from "./checks";
 import { ageBands, type AgeBand } from "./difficulty";
 import { area, distance, sides, simplifyConvex, vec, type Vec2 } from "./geometry";
-import { buildNet, type NetSpec } from "./nets";
+import { buildNet } from "./nets";
 import { kinds, type PartKind } from "./taxonomy";
-import type { Net, PaperAttrs, PaperSettings, PartTool, Payload, Shape, ShapeHint, Tier } from "./types";
+import type { Net, NetSpec, PaperAttrs, PaperSettings, PartTool, Payload, Shape, ShapeHint, Tier } from "./types";
 
 export const SMALL_FACES = "faces too small for this age; make the monster bigger";
 export const TOO_BIG = "too big for one sheet; pick a smaller monster";
@@ -38,6 +38,7 @@ function simplification(shape: Shape, best: Shape): number {
 }
 
 interface Size {
+  mmPerPx: number;
   w: number;
   h: number;
   depth: number;
@@ -50,7 +51,7 @@ function sizeOf(attrs: PaperAttrs, kind: PartKind, settings: PaperSettings): Siz
   const h = Math.max(MIN_MM, attrs.box.h * mmPerPx);
   const drawn = attrs.hull.map((p) => vec((p.x - attrs.box.x) * mmPerPx, (p.y - attrs.box.y) * mmPerPx));
   const outline = drawn.length >= 3 && area(drawn) > 0 ? drawn : [vec(0, 0), vec(w, 0), vec(w, h), vec(0, h)];
-  return { w, h, depth: kind.fold ? Math.max(MIN_MM, kind.fold.depth(w, h)) : 0, outline };
+  return { mmPerPx, w, h, depth: kind.fold ? Math.max(MIN_MM, kind.fold.depth(w, h)) : 0, outline };
 }
 
 function specFor(shape: Shape, size: Size, band: AgeBand): NetSpec {
@@ -89,7 +90,7 @@ function stepFor(part: Part<PaperAttrs>, shape: Shape, net: Net, minutes: number
 }
 
 function paperOption(part: Part<PaperAttrs>, shape: Shape, best: Shape, size: Size, band: AgeBand): Option<Tier, Payload> {
-  const net = buildNet(part.id, specFor(shape, size, band), band.tabDepth);
+  const net = buildNet(part.id, specFor(shape, size, band), band.tabDepth, size.mmPerPx);
   const minutes = estimatedMinutes(net, band);
   const fold = shape !== "cutout";
   return {

@@ -28,8 +28,14 @@ interface PaperSettings { ageBand: Skill; heightCm: 10 | 15 | 20; sheetLimit: nu
 
 type Tier = "fold" | "flat" | "skip";
 type Shape = "box" | "pyramid" | "triprism" | "hexprism" | "cutout";
+type NetSpec =                                       // the solid a net folds into, mm
+  | { shape: "box"; w: number; h: number; d: number }
+  | { shape: "pyramid"; base: number; height: number }
+  | { shape: "triprism"; base: number; height: number; length: number }
+  | { shape: "hexprism"; width: number; depth: number; length: number; lying: boolean }
+  | { shape: "cutout"; outline: Vec2[] };              // mm from the drawn box's top-left
 interface Net {                                      // Option.payload (null for skip)
-  partId: string; shape: Shape;
+  partId: string; spec: NetSpec; mmPerPx: number;    // mmPerPx: the drawing scale it was sized with
   faces: { id: string; poly: Vec2[]; front?: boolean }[];
   edges: { a: Vec2; b: Vec2; kind: "fold" | "cut"; join?: string }[]; // join = 3D edge id
   tabs: { poly: Vec2[]; join: string; label: string }[];             // label = letter pair
