@@ -1,12 +1,52 @@
 export type Skill = 1 | 2 | 3 | 4 | 5;
 export const SKILLS: readonly Skill[] = [1, 2, 3, 4, 5];
 
+export type Told = "seen" | "stated" | "assumed";
+
+export interface Claim<V> {
+  value: V;
+  told: Told;
+  confidence: number;
+}
+
+export interface Region {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  turn: number;
+}
+
+export interface Copies {
+  n: number;
+  mirror: boolean;
+}
+
+export interface Placement {
+  region: Region;
+  parent: Claim<string | null>;
+  side: Claim<string>;
+  layer: number;
+  copies: Claim<Copies>;
+  twin: string | null;
+}
+
+export interface Frame {
+  view: Claim<string>;
+}
+
 export interface DissectedPart<A> {
   id: string;
   category: string;
   label: string;
   confidence: number;
   attrs: A;
+  place: Placement;
+}
+
+export interface Dissection<A> {
+  frame: Frame;
+  parts: DissectedPart<A>[];
 }
 
 export interface Part<A> extends DissectedPart<A> {
@@ -80,12 +120,26 @@ export interface Chosen<T extends string, A, P> {
   explain: string[];
 }
 
+export interface Joint {
+  childId: string;
+  parentId: string;
+  side: string;
+}
+
+export interface Lost {
+  partId: string;
+  forced: boolean;
+}
+
 export interface Plan<T extends string, A, P> {
   packId: string;
   seeded: boolean;
+  frame: Frame;
   chosen: Chosen<T, A, P>[];
   byTier: Partial<Record<T, string[]>>;
   steps: { partId: string; text: string; skill: Skill; minutes: number }[];
+  joints: Joint[];
+  lost: Lost[];
   excluded: { partId: string; label: string; reason: string }[];
   totals: { cost: number; costLabel: string; minutes: number; maxSkill: Skill };
 }
