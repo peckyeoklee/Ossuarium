@@ -85,3 +85,8 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 6. In a front view, a `round` outline SHALL be read as a front face (a hexagonal prism whose hexagon faces the viewer). In a side view, the drawn shape is the side profile, depth comes from the category default, and parts drawn once on the near side (legs, arms, wings, horns, ears) SHALL default to 2 mirrored copies.
 7. Each part SHALL glue to its parent on its stated side, with the net's attach face facing the parent, and the build step SHALL name the parent ("glue the horn to the top of the head").
 8. The `evals/reconstruct` suite SHALL pass every case: part counts, no forced losses, every solid joined to its parent within 2 mm and not buried in it, left/right order, mirror twins equal, long axes within 15° of the drawing, front silhouette IoU ≥ 0.8, model height within 5% of the setting, and the model stands.
+
+## Requirement 10: Materials and shopping (revision 5)
+1. Each part's pointer SHALL list its materials (for example "0.4 sheet of 160 gsm A4 cardstock, glue stick"), and the plan SHALL show one combined list scaled to the class size the teacher enters.
+2. Live shopping links SHALL appear only on the teacher's plan and print views, behind the same teacher switch as the AI reader, and only material names and the country are sent. Screens a child uses SHALL NOT show shop links.
+3. With the switch off, the teacher view SHALL show seeded listings and search links only.

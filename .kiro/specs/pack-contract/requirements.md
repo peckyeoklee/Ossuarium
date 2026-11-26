@@ -51,3 +51,8 @@ Revision 2 (monster-papercraft): the first contract assumed every app shops for 
 2. A pack SHALL ship at least 8 reconstruction cases (a recorded reading plus what a correct reading contains).
 3. Conformance SHALL run the reconstruct-core Requirement 4 laws on every case and fixture of the pack.
 4. A pack SHALL NOT place solids itself. If the engine's placement is wrong for a domain, the pack changes its priors or proposes a change to reconstruct-core.
+
+## Requirement 7: Materials contract (revision 5)
+1. A pack SHALL declare its materials (id, name, search query, unit) and, for each way of making a part, a recipe that turns the part's solid into material quantities.
+2. A pack MAY declare a batch factor from its settings (papercraft: class size).
+3. Conformance SHALL check that every option of every fixture lists at least one material, that every quantity is positive, and that every material named in a recipe is declared.

@@ -97,3 +97,27 @@ Details settled while building the engine (phase 1):
 - `plan` returns `{ kind: "needsConfirmation", partIds, view }`, where `view` is true while the frame's view is below 0.6. `setView` and every place patch set the claim to `stated` with confidence 1.
 - Patching a part's parent to none makes it the root and hangs the old root from it, since a second root is never legal.
 - `judge` is re-run when the part, its parent, its children, the view or the settings change. A judge that reads other parts through `ctx.parts` is not re-run when they change.
+
+## Materials and shopping (revision 5, engine-core Req 13)
+```ts
+type Unit = "sheet" | "m2" | "m" | "ml" | "g" | "piece";
+interface Material { id: string; name: string; query: string; unit: Unit }
+interface MaterialNeed { material: string; quantity: number }            // material id, in its unit
+
+interface Pack<T, A, P, S> {
+  // existing fields, plus:
+  materials: Material[];
+  recipe(option: Option<T, P>, solid: Solid3D, settings: S): MaterialNeed[]; // per way of making
+  batch?(settings: S): number;                                            // e.g. class size, default 1
+}
+
+interface Sourcer { find(material: Material, country: string): Promise<Listing[]> } // injected by the app
+// Listing is defined in .kiro/specs/sourcing-mcp/design.md
+
+interface Plan<T, A, P> {
+  // existing fields, plus:
+  materials: { partId: string; anchor: Vec3; needs: MaterialNeed[] }[];  // anchor on the built solid
+  shopping: { material: string; quantity: number }[];                    // summed × batch
+}
+```
+Listings are attached by the app after `assemble` (or by `judge` for money packs, which cost options from them). The plan itself stays deterministic and testable without a network.

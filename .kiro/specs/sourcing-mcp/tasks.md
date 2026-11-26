@@ -1,8 +1,9 @@
-# Tasks: sourcing-mcp
+# Tasks: sourcing-mcp (revision 2)
 
-- [ ] 1. MCP server skeleton with the `price` tool and null result. _Req 1_
-- [ ] 2. Catalogue schema and ~50 captured entries (source, URL, date each). _Req 2_
-- [ ] 3. Register in `.kiro/settings/mcp.json`; call it from Kiro chat once to confirm. _Req 1_
-- [ ] 4. Optional eBay adapter with shipping split and silent fallback. _Req 3_
-- [ ] 5. Optional Open Prices adapter with the 3-prices rule. _Req 4_
-- [ ] 6. Test: every non-null result has source, URL, currency and date. _Req 1.2_
+- [ ] 1. Server skeleton with `find_listings` and the search-link source only. _Req 1, 5_
+- [ ] 2. `units.ts`: pack-size reading and price per unit, with property tests. _Req 4_
+- [ ] 3. Seeded catalogue: schema and ~50 hand-captured entries for the papercraft and costume materials. _Req 3_
+- [ ] 4. Shopify Global Catalog source with the cache rules and dev-store filter. _Req 2_
+- [ ] 5. Register in `.kiro/settings/mcp.json` in the same commit; call it once from Kiro chat. _Req 1_
+- [ ] 6. Evidence test. _Req 8_
+- [ ] 7. Optional eBay Browse source. _Req 6_

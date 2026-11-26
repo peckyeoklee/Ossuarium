@@ -8,7 +8,7 @@ Working name: **Dissect**. Rename before submission: "Ossuary", "Marrow" and "Au
 ## What the skeleton is
 Dissect is a Skeleton Crew entry for Kiroween 2026. It is a skeleton for **picture → 3D model → buildable plan** apps:
 
-Picture → **Read** (one or more readers: an AI vision model, a stroke reader, a fixture) → **Fuse** (merge the readings by confidence) → **Confirm** (the user fixes parts, view, what attaches to what) → **Reconstruct** (a 3D proxy model: one low-poly solid per part on a part tree) → **Judge** (2–4 ways to make each part) → **Solve** (exact best combination within budget, hands-on minutes and skill) → **Assemble** (ordered steps, joints, the built 3D model) → **Verdict** (the pack's one-line answer).
+Picture → **Read** (one or more readers: an AI vision model, a stroke reader, a fixture) → **Fuse** (merge the readings by confidence) → **Confirm** (the user fixes parts, view, what attaches to what) → **Reconstruct** (a 3D proxy model: one low-poly solid per part on a part tree) → **Judge** (2–4 ways to make each part) → **Solve** (exact best combination within budget, hands-on minutes and skill) → **Assemble** (ordered steps, joints, the built 3D model) → **Shop** (each part points at its raw materials with live, seeded or search links, plus one combined list) → **Verdict** (the pack's one-line answer).
 
 The engine owns every stage's data shape and rules. A pack supplies only domain knowledge: part categories, shape and depth priors, tiers, the skill scale, the objective, how to judge a part, the verdict, the theme, and test cases.
 

@@ -99,3 +99,12 @@ A review panel of three 2D→3D modellers found that every reconstruction failur
 5. No solid's centre SHALL lie inside another solid, and every non-root solid SHALL touch its parent within 2 mm.
 6. WHEN a plan is assembled THEN the engine SHALL also produce the built model: the target model with each part's solid replaced as its chosen option says (the pack's `realise`), so the user sees what will actually be made (a folded box, a flat card, a part left off).
 7. Reconstruction SHALL be a pure function of the confirmed dissection, the priors and the settings.
+
+## Requirement 13: Materials and shopping pointers (revision 5)
+**User story:** As a maker, I want each part of the 3D model to point at the raw materials it needs, with links to buy them, so that I can go from picture to shopping list without research.
+1. Each option SHALL list the materials it uses (from the pack's recipe for that way of making), each with a quantity computed from the part's solid in the 3D model (for example sheet count from net area, foam area, fabric length), multiplied by the part's copies.
+2. WHEN a plan is assembled THEN it SHALL include, for each built part, its materials and an anchor point on its solid in the built model, so the UI can draw a pointer from the part to its materials.
+3. The plan SHALL also include one combined shopping list: each material once, with quantities summed across parts and multiplied by the pack's batch factor (for example class size).
+4. Listings SHALL come only from an injected `Sourcer`; the engine makes no network calls and holds no shop logic.
+5. WHEN the pack's objective is money THEN an option's cost SHALL be the sum over its materials of quantity × the lowest known price per unit, and an option with any material lacking a usable price SHALL be excluded with "no price found" (its search links are still shown). WHEN the objective is not money THEN prices SHALL be shown but SHALL NOT change the plan.
+6. Every listing shown SHALL say whether it is live, seeded or a search link, and priced listings SHALL show their capture time.

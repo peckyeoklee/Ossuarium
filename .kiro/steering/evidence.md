@@ -14,3 +14,8 @@ inclusion: always
 - Papercraft takes drawings only. No camera, no photo or file upload, no network calls. A source-scan test enforces this.
 - Never put a child's face, name or school in fixtures, screenshots or the video. Real-build photos show the paper model only.
 - Estimated minutes are labelled **estimated**, because they come from a model of cutting speed, not a timed class.
+
+# Shopping listings
+- A listing is one of: **live** (fetched now, shows capture time), **seeded** (copied by hand, shows capture date) or **search link** (no price, says "search on <store>").
+- Keep shop attribution and tracking parameters as returned. Make no revenue or affiliate claims.
+- Never store live listings beyond the source's cache limit (Shopify: 10 minutes for price).
