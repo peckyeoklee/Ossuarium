@@ -113,3 +113,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.hero-mesh:focus:not(:focus-visible) {
+  outline: none;
+}

@@ -48,8 +48,9 @@ export function MeshView({ solids, label, still = false }: Props) {
     if (!spinning) return;
     let last = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      setView((v) => ({ ...v, yaw: v.yaw + (SPIN_PER_SECOND * (now - last)) / 1000 }));
+      const turned = (SPIN_PER_SECOND * (now - last)) / 1000;
       last = now;
+      setView((v) => ({ ...v, yaw: v.yaw + turned }));
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
