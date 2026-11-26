@@ -1,5 +1,7 @@
 # Requirements: witchs-kitchen (app 2, food)
 
+> Status (revision 4): demoted. Dish photos are a poor fit for picture → 3D (hidden ingredients, no part tree, overlapping time), so the kitchen is no longer a picture-reading app. It survives only as a provider of recipe sub-plans (fake blood, flour paste, tea-dye bath) for costume `build` options. Requirements 1, 4 and 8 below are out of scope unless this changes.
+
 ## Introduction
 Snap or upload a dish. The app breaks it into components, then shows the cheapest way to make it in the time you have, mixing what you buy ready-made, already have in the pantry, adjust, or cook from scratch. Pack id `kitchen`. It also serves recipes as sub-plans to other packs.
 

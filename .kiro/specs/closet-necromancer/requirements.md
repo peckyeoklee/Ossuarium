@@ -1,5 +1,7 @@
 # Requirements: closet-necromancer (app 1, costumes)
 
+> Status (revision 4): this is the second app that proves the skeleton. Input is a costume reference image (a character picture, never a photo of a child). It must also use the engine's AI reader, shape priors for a mannequin (wig on head, cape behind the torso, boots as mirrored copies), and ship 8+ reconstruction cases (reconstruct-core Requirement 5). Its body map is a view of the engine's 3D proxy model, not a separate drawing.
+
 ## Introduction
 Snap or upload a costume reference. The app breaks it into parts, then shows the cheapest way to have it ready by the event, mixing what you buy, already own, modify, or make. Pack id `costume`. Demo characters must be original or public domain (for example an original "lantern witch", Dracula, Frankenstein's creature). No trademarked characters or logos.
 

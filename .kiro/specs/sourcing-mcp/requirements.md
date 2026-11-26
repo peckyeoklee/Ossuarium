@@ -1,5 +1,7 @@
 # Requirements: sourcing-mcp
 
+> Status: not built. `.kiro/settings/mcp.json` does not register it until `mcp/sourcing/server.ts` exists, so Kiro does not try to start a missing server.
+
 ## Introduction
 A small MCP server (`mcp/sourcing`) that is the only place prices come from. It never invents a price. Registered in `.kiro/settings/mcp.json` so Kiro and the app use the same tool.
 

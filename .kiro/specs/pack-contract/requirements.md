@@ -45,3 +45,9 @@ Revision 2 (monster-papercraft): the first contract assumed every app shops for 
 2. A category MAY declare placement defaults (side, copies, layer) used when the adapter cannot see them; they enter as `assumed` claims.
 3. A pack MAY name its omit tier.
 4. Conformance SHALL also check, for every fixture: the parts form one tree; every claim value is legal for the pack (views and sides); every part keeps at least one option that is not the omit tier after `judge` (no forced loss at the fixture's settings); mirror twins get the same option; steps are ordered parent before child.
+
+## Requirement 6: Reconstruction contract (revision 4)
+1. A pack SHALL supply a shape prior (form, depth ratio, axis rule) for every category, reading instructions for the AI reader, a target height from its settings, and `realise(option, solid)` that returns the solid as the option would build it, or nothing when the option leaves the part off.
+2. A pack SHALL ship at least 8 reconstruction cases (a recorded reading plus what a correct reading contains).
+3. Conformance SHALL run the reconstruct-core Requirement 4 laws on every case and fixture of the pack.
+4. A pack SHALL NOT place solids itself. If the engine's placement is wrong for a domain, the pack changes its priors or proposes a change to reconstruct-core.

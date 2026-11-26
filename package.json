@@ -10,7 +10,8 @@
     "build": "vite build apps/papercraft",
     "preview": "vite preview apps/papercraft --port 4173",
     "screens": "node scripts/screens.mjs",
-    "eval:reconstruct": "npx --yes tsx evals/reconstruct/run.ts && npx --yes tsx evals/reconstruct/report.ts"
+    "eval:reconstruct": "npx --yes tsx evals/reconstruct/run.ts && npx --yes tsx evals/reconstruct/report.ts",
+    "check": "tsc --noEmit && vitest run"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

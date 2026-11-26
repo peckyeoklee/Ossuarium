@@ -1,0 +1,53 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "list-packs",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "node -e \"console.log('packs: ' + require('fs').readdirSync('packs').join(', '))\""
+      }
+    },
+    {
+      "name": "core-laws",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])core[\\\\/].*\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run core" }
+    },
+    {
+      "name": "pack-conformance",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])packs[\\\\/][^\\\\/]+[\\\\/]",
+      "action": { "type": "command", "command": "node scripts/conformance-for-file.mjs \"{{filePath}}\"" }
+    },
+    {
+      "name": "spec-sync",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[\\\\/]specs[\\\\/].*requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A requirements file just changed. Check that the same spec's design.md and tasks.md still agree with it, list any requirement with no task, and flag any wording that contradicts engine-core, pack-contract or reconstruct-core."
+      }
+    },
+    {
+      "name": "check-after-task",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm run check" }
+    },
+    {
+      "name": "typecheck-on-stop",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "npm run typecheck" }
+    },
+    {
+      "name": "price-has-evidence",
+      "trigger": "PostToolUse",
+      "matcher": "sourcing",
+      "action": {
+        "type": "agent",
+        "prompt": "A sourcing tool just returned. Reject any price that lacks a source name, URL, currency and capture date, per .kiro/steering/evidence.md."
+      }
+    }
+  ]
+}

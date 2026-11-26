@@ -20,9 +20,9 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 ## Requirement 1: Child privacy
 **User story:** As a teacher, I want to be sure no picture of a child can enter the app, so that I can use it in class without a consent form.
 1. The app SHALL take input only from its drawing canvas and from seeded sample drawings.
-2. The app SHALL NOT request camera or microphone access, SHALL NOT offer a file or photo upload, and SHALL NOT send the drawing over the network.
-3. The draw screen SHALL show the line "Drawings only. This page never uses the camera, and your drawing stays on this device."
-4. A test SHALL fail the build if app or pack source references `getUserMedia`, `capture=`, `type="file"`, `fetch(`, `XMLHttpRequest` or `WebSocket`.
+2. The app SHALL NOT request camera or microphone access and SHALL NOT offer a file or photo upload. The only network call allowed is the AI reader (engine-core 11), which is off by default, is switched on by the teacher, and sends only an image rendered from the canvas strokes (it cannot contain a photo).
+3. The draw screen SHALL show "Drawings only. This page never uses the camera." plus, depending on the switch, "Your drawing stays on this device." or "Your drawing (never a photo) is read by an AI to help build the model."
+4. A test SHALL fail the build if app or pack source references `getUserMedia`, `capture=`, `type="file"`, `XMLHttpRequest` or `WebSocket`, or references `fetch(` anywhere except the one file that implements the AI reader's model call.
 
 ## Requirement 2: Labelled drawing (the adapter)
 **User story:** As a child, I want to pick a "horn" crayon and draw horns, so that the app knows they are horns even if my drawing is wobbly.
