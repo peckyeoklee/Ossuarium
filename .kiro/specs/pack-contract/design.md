@@ -87,3 +87,13 @@ interface Category<T> { /* existing */ defaults?: { side?: string; copies?: { n:
 interface Plan<T, A, P> { /* existing */ frame: Frame; joints: { childId: string; parentId: string; side: string }[]; lost: { partId: string; forced: boolean }[] }
 ```
 Who owns what: core owns the shape, the tree check, confirm patches, twin and copies arithmetic in the solver input, parent-first step order, joints and the forced-loss rule. The pack owns the values: which views and sides exist, the category defaults, how strokes or pixels become regions and claims, and what a placement means physically (millimetres, depth, nets).
+
+Details settled while building the engine (phase 1):
+- A fixture is a dissection plus its settings: `interface Fixture<A, S> extends Dissection<A> { id; title; seeded; settings; minutes; skill; budget }`.
+- An empty dissection is one tree with no parts. `checkTree` throws `TreeError { partId, problem }`, with `partId` null when the frame's view is the problem.
+- Mirror twins pair their options by option id, so a pack names an option by what it is (`box`, `flat`), not by its part. An option only one twin has is listed as excluded, with the reason "not possible for <twin>, its mirror twin".
+- `forced` means the part's options, after `judge` and twin pairing, are all in the omit tier. An option the user's skill rules out does not make a loss forced, because that is a setting the user chose.
+- A category default enters with confidence 0.6, so it never asks on its own. The adapter lowers it when it should ask.
+- `plan` returns `{ kind: "needsConfirmation", partIds, view }`, where `view` is true while the frame's view is below 0.6. `setView` and every place patch set the claim to `stated` with confidence 1.
+- Patching a part's parent to none makes it the root and hangs the old root from it, since a second root is never legal.
+- `judge` is re-run when the part, its parent, its children, the view or the settings change. A judge that reads other parts through `ctx.parts` is not re-run when they change.
