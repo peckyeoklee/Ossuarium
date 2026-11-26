@@ -48,6 +48,7 @@ export interface SolverOption {
 }
 
 export interface SolverPart {
+  label: string;
   options: readonly SolverOption[];
 }
 
