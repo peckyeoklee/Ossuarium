@@ -8,6 +8,11 @@
 | pickle | buy, own, build | jar pickled onion (1), quick pickle (1) |
 | protein | buy, own, modify, build | buy cooked (1), roast (2) |
 | craft | buy, build | flour paste (1), tea-dye bath (1), fake blood (1) |
+| veg | _to decide_ | _to decide_ |
+| topping | _to decide_ | _to decide_ |
+| drink | _to decide_ | _to decide_ |
+
+The last three rows are required by Requirement 1.1 but were missing from this table. Their tiers and examples still need to be decided before task 1.
 
 ## Difficulty scale
 1 stir and mix · 2 basic heat and timing · 3 emulsions, dough handling · 4 multi-step timing · 5 specialist technique.

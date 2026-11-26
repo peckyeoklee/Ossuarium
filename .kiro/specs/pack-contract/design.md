@@ -1,32 +1,35 @@
 # Design: pack-contract
 
-## Interface (`core/pack.ts`)
+## Interface (`core/pack.ts`, types in `core/types.ts`)
+`core/types.ts` is the source of truth. The shape, in short:
 ```ts
-import type { Tier } from "./types";
+type Skill = 1 | 2 | 3 | 4 | 5;
 
-export interface Category { id: string; label: string; tiers: Tier[]; hints?: string[] }
-export interface Level { level: 1 | 2 | 3 | 4 | 5; label: string; examples: string[] }
-export interface Theme {
-  layout: "bodyMap" | "timeline" | "grid";
-  tokens: Record<string, string>;   // colours, radius, font
-  copy: Record<string, string>;     // headings, empty states
+interface Part<A> { id; category; label; confidence; needsConfirmation; attrs: A }
+interface Option<T extends string, P> {
+  id; partId; tier: T; label; cost: number; minutes: number; skill: Skill;
+  steps: string[]; payload: P;
 }
-export interface SubPlanRef { pack: string; planId: string }
-export interface Fixture { id: string; photo: string; parts: string[]; budget: number; minutes: number; skill: number; seeded: true }
+interface Excluded<T, P> { option: Option<T, P>; reason: string }
+interface Judged<T, P> { options: Option<T, P>[]; excluded: Excluded<T, P>[] }
 
-export interface Pack {
-  id: string;
-  name: string;
-  taxonomy: Category[];
-  difficulty: Level[];               // exactly 5
-  sources: Record<string, string[] | null>;
-  theme: Theme;
+interface Pack<T extends string, A, P, S> {
+  id: string; name: string;
+  tiers: Record<T, { label: string }>;
+  taxonomy: Category<T>[];            // order = assembly order
+  difficulty: readonly [Level, Level, Level, Level, Level];
+  objective: { label: string; unit: string; format(n: number): string };
+  judge(part: Part<A>, settings: S): Promise<Judged<T, P>>;
+  verdict(plan: Plan<T, A, P>, settings: S): Verdict;
+  theme: Theme;                       // layout: bodyMap | timeline | grid | sheets
+  fixtures: Fixture<A, S>[];          // seeded: true
   subPlans?: Record<string, SubPlanRef>;
-  fixtures: Fixture[];
 }
-
-export function definePack(p: Pack): Pack; // validates shape at load, throws with the failing field
+function definePack<T, A, P, S>(p: Pack<T, A, P, S>): Pack<T, A, P, S>; // validates, throws naming the field
 ```
+`T` is the pack's tier ids, `A` its part attributes (what its adapter sees), `P` its option payload (a priced listing, a recipe, a paper net), `S` its settings (event date, servings, age band). Core never looks inside `A`, `P` or `S`.
+
+The vision adapter is not a pack field. It belongs to the app's input (camera, upload, canvas), so each pack folder exports one next to the pack, implementing `VisionAdapter<Input, A>` from `core/vision.ts`.
 
 ## Folder layout
 ```
@@ -34,19 +37,21 @@ packs/<id>/
   index.ts        // export default definePack({...})
   taxonomy.ts
   difficulty.ts
-  sources.ts
+  judge.ts        // options per part (calls sourcing for priced packs)
+  verdict.ts
   theme.ts
-  fixtures/       // photos + seeded part lists (label "seeded" in UI)
+  adapter.ts      // VisionAdapter for this app's input
+  fixtures/       // seeded inputs (label "seeded" in UI)
 ```
 
 ## Conformance suite (`core/conformance/`)
-- `conformance.test.ts` takes a pack id from argv, loads `packs/<id>`, and runs Requirement 3 (1–6) with `fast-check`.
+- `conformance.test.ts` reads the pack id from the `PACK` env var (set by `npm run conformance -- <id>`), loads `packs/<id>`, and runs Requirement 3 (1–6) with `fast-check`.
 - Part-list generator: picks 1–40 categories from the taxonomy, builds 2–4 options per part within allowed tiers, random cost/minutes/skill.
-- Import rule (Requirement 2) is checked by a lint rule (`no-restricted-imports`) and by a test that parses each pack file's imports.
+- Import rule (Requirement 2) is checked by a test that parses each pack file's imports.
 
 ## Layering
 ```
-apps/<app>  ─► packs/<id>  ─► core (types, definePack only)
-apps/<app>  ─► core (engine, UI hero components)
+apps/<app>  ─► packs/<id>  ─► core (types, definePack, VisionAdapter only)
+apps/<app>  ─► core (engine, UI-free hero helpers)
 packs/a  ✕─►  packs/b        (only via subPlans references, resolved by core)
 ```

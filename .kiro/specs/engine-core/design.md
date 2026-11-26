@@ -2,27 +2,26 @@
 
 ## Pipeline
 ```
-photo ─► vision.dissect(photo, pack.taxonomy) ─► Part[] (+confidence)
-       ─► UI confirm (chips) ─► judge(parts, pack.difficulty, inventory) ─► Option[] per part
-       ─► source(options, pack.sources) via MCP `sourcing` ─► priced options
-       ─► solver.solve(parts, constraints) ─► Result
-       ─► assemble(result, pack.theme) ─► Plan view / JSON
+input ─► adapter.dissect(input) ─► Part[] (+confidence)            (adapter: per pack, core/vision.ts interface)
+      ─► UI confirm (chips) ─► pack.judge(part, settings) ─► options + excluded, per part
+      ─► solver.frontier(parts, skill) ─► pick(frontier, budget, minutes) ─► Result
+      ─► assemble(result) ─► Plan ─► pack.verdict(plan, settings) ─► Verdict
 ```
+Revision 2: the first design priced options in `core/source.ts`. Papercraft has no prices, so pricing moved into the judge of the packs that need it. Core knows only integer cost, minutes and skill.
 
 ## Modules (`core/`)
 | File | Responsibility |
 | --- | --- |
-| `types.ts` | `Tier`, `Option`, `Part`, `Constraints`, `Plan`, `Result`, `PricedOption` |
+| `types.ts` | `Skill`, `Part`, `Option`, `Judged`, `Constraints`, `Result`, `Plan`, `Verdict` |
 | `pack.ts` | `Pack` interface + `definePack()` (see the pack-contract spec) |
-| `vision.ts` | `dissect(image, taxonomy): Promise<DissectedPart[]>`; providers: `model` and `fixture` |
-| `judge.ts` | Builds 2–4 options per part. A model proposes the options; the pack's difficulty scale clamps skill; inventory adds `own` |
-| `source.ts` | Calls the MCP tool `sourcing.price(query, pack.sources)`; never invents prices |
-| `solver.ts` | Exact Pareto-frontier DP (from the prototype): `paretoFrontier`, `solve`, `budgetSweep`, `frontierPlans`, `explain` |
+| `vision.ts` | `VisionAdapter<I, A>`, the 15 s timeout wrapper, the `fixture` provider and the `seeded` flag |
+| `solver.ts` | Exact Pareto-frontier DP: `frontier`, `pick`, `solve`, `budgetSweep`, `explain` |
+| `engine.ts` | `createSession(pack)`: confirm gate, re-judges only changed parts, solve, assemble, verdict |
 | `subplan.ts` | Resolves cross-pack options before `solve` |
 | `assemble.ts` | Groups by tier, orders steps, computes totals and difficulty |
 
 ## Solver
-- Uses the state from the prototype (`round8/solver/solver.ts`). It processes parts in order and keeps only non-dominated (cost, minutes) points, with back-pointers to rebuild the plan.
+- The `round8` prototype is not in this repo, so `core/solver.ts` is written fresh to the same design. It processes parts in order and keeps only non-dominated (cost, minutes) points, with back-pointers to rebuild the plan.
 - `solve`: the cheapest frontier point with minutes ≤ T, after filtering options by skill.
 - `budgetSweep(maxBudget, steps)`: the fastest plan within each budget step. This drives the slider.
 - Measured on the prototype: 40 parts × 4 options at about 2–9 ms median (tradeoff data max 14 ms) on a sandbox Xeon. A browser target of under 50 ms leaves room for slower devices.
@@ -37,7 +36,8 @@ photo ─► vision.dissect(photo, pack.taxonomy) ─► Part[] (+confidence)
 | --- | --- |
 | Vision timeout or error | Offer "retry" or "use a sample photo" |
 | Part with no usable option at this skill | Infeasible, with reason "no option for <part> at skill N" |
-| Price missing | Option excluded and shown as "no price found" |
+| Price missing (priced packs) | Option excluded and shown as "no price found" |
+| Verdict not ok | Plan shown with the verdict's reasons; nothing is hidden |
 | Sub-plan infeasible | Option excluded, with the sub-plan's reason |
 
 ## Testing

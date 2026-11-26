@@ -1,0 +1,95 @@
+# Design: monster-papercraft
+
+## Pipeline in this app
+```
+canvas strokes ─► adapter.dissect(drawing) ─► Part<PaperAttrs>[] (+shape hint, confidence)
+   ─► confirm chips (fix category / shape) ─► pack.judge(part, settings) ─► fold | flat | skip options, each with a Net
+   ─► core solve (min simplification, within lesson minutes and age skill) ─► Plan
+   ─► pack.verdict(plan, settings): closure, overlap, fit, attach, pack onto A4 ─► "Glues together · needs 3 sheets of A4"
+   ─► print view (SVG per sheet, 1 unit = 1 mm)
+```
+`core/` is unchanged by this app. Everything below lives in `packs/papercraft/` and `apps/papercraft/`.
+
+## Data shapes
+```ts
+type Vec2 = { x: number; y: number };               // mm on paper, px on canvas
+type ShapeHint = "blocky" | "round" | "pointy" | "thin";
+type Tool = "body" | "head" | "horn" | "eye" | "arm" | "leg" | "wing" | "tail" | "pen";
+interface Stroke { tool: Tool; points: Vec2[] }
+interface Drawing { width: number; height: number; strokes: Stroke[] }
+
+interface PaperAttrs {                               // Part.attrs
+  box: { x: number; y: number; w: number; h: number }; // canvas px
+  hull: Vec2[];                                       // canvas px, convex, CCW
+  hint: ShapeHint;
+  art: Vec2[][];                                      // pen strokes, relative to box (0..1)
+}
+interface PaperSettings { ageBand: Skill; heightCm: 10 | 15 | 20; sheetLimit: number }
+
+type Tier = "fold" | "flat" | "skip";
+type Shape = "box" | "pyramid" | "triprism" | "hexprism" | "cutout";
+interface Net {                                      // Option.payload (null for skip)
+  partId: string; shape: Shape;
+  faces: { id: string; poly: Vec2[]; front?: boolean }[];
+  edges: { a: Vec2; b: Vec2; kind: "fold" | "cut"; join?: string }[]; // join = 3D edge id
+  tabs: { poly: Vec2[]; join: string; label: string }[];             // label = letter pair
+  attach: { join: string; label: string };                          // how it fixes to its parent
+  bbox: { w: number; h: number };
+}
+```
+
+## Size
+The body's drawn height maps to the chosen monster height. Every other part scales by the same mm-per-px. Depth is assumed: body and head depth = 0.6 × width, limbs depth = width, horns are square-based.
+
+## Shape hint (adapter)
+For each grouped part: aspect = long side / short side of its box, fill = hull area / box area.
+| Hint | Rule |
+| --- | --- |
+| thin | aspect ≥ 4, or short side < 3% of canvas diagonal |
+| pointy | fill < 0.6 |
+| round | 0.6 ≤ fill < 0.85 |
+| blocky | fill ≥ 0.85 |
+Confidence = 1 − (distance to the nearest rule boundary, normalised) penalty, clamped to [0.3, 1]. A part sitting near a boundary scores under 0.6 and needs confirming.
+
+## Options table (cost = simplification points)
+| Category | fold shapes | flat | skip | Best match |
+| --- | --- | --- | --- | --- |
+| body | box, hexprism | yes | no | by hint |
+| head | box, hexprism | yes | yes | by hint |
+| horn | pyramid, triprism | yes | yes | pointy → pyramid |
+| eye | — | yes | yes | flat |
+| arm, leg, tail | box, hexprism | yes | yes | by hint |
+| wing | triprism | yes | yes | thin → flat |
+Mismatch cost: 0 matching, 2 a 3D shape that is not the best match, 4 flat when a 3D shape matches, 10 skip. At most 4 options per part: the pack keeps the best match, its nearest alternative, flat, and skip.
+
+## Minutes (assumed, labelled "estimated")
+minutes = ceil(cut length mm / speed + tabs × tabSeconds / 60 + 1), with speed and tabSeconds per age band (5–6: 4 mm/s, 25 s per tab … adult: 15 mm/s, 6 s per tab).
+
+## Nets
+Each fold shape has one fixed hand-made unfolding (no general unfolder):
+- box: cross layout, 6 faces, 7 tabs.
+- pyramid: square base with 4 triangles, 3 tabs.
+- triprism: 3 rectangles in a strip with 2 triangle ends, 4 tabs.
+- hexprism: 6 rectangles in a strip with 2 hexagon ends, 7 tabs.
+- cutout: the drawn hull scaled to size, plus one fold-back base tab.
+Tabs are trapezoids (depth by age band: 12 mm at 5–6 down to 6 mm), placed on exactly one side of each cut join. `attach` is the face (fold) or base tab (flat) glued to the parent.
+
+## Verdict
+`verdict(plan, settings)` runs, in order: closure (Req 4.1), no self-overlap (polygon intersection, Req 4.2), fit in 190 × 277 (4.3), attachment (4.4), then shelf packing of net boxes with 90° rotation and 5 mm gutters onto A4 (4.5). Headline: `Glues together · needs N sheets of A4 · about M min`, or `Won't glue yet` plus reasons.
+
+## Theme
+`layout: "sheets"`. Night-purple and pumpkin-orange tokens, big touch targets, copy readable by a 7-year-old on the draw screen and by a teacher on the plan screen.
+
+## App screens
+1. **Draw:** canvas, part crayons (one colour each) and pen, undo, clear, three seeded monsters, privacy line.
+2. **Check parts:** a chip per part (category, shape hint, "?" when confidence < 0.6). Tap to change the hint or category.
+3. **Plan:** age band, lesson length slider, height, sheet limit; frontier chart (simplification × minutes); part list coloured by tier, tap for explain lines; the verdict headline.
+4. **Print:** A4 SVG sheets, build steps on sheet 1, print and JSON export buttons.
+
+## Testing
+- Adapter: examples on seeded drawings; property: the same drawing gives the same parts, and translating every stroke does not change hints.
+- Nets: properties over random sizes in range: closure, no overlap, one tab per cut join, bbox contains every point.
+- Packing: properties: every net inside a sheet, no two nets overlap, sheet count ≥ ceil(total box area / printable area).
+- Verdict: every seeded monster gives "Glues together"; a monster scaled to 30 cm gives "Won't glue yet" (body does not fit a sheet).
+- Privacy: the source-scan test from Requirement 1.4.
+- Conformance: `npm run conformance -- papercraft`.

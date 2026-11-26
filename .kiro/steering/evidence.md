@@ -9,3 +9,8 @@ inclusion: always
 - Demo data from fixtures is labelled **seeded** in the UI.
 - No trademarked characters, logos or brand names in UI copy, seeded photos or the video. Shops appear as text names only.
 - Never write a user count, market figure or test result into the README or UI unless it is in `docs/evidence.md` with its source.
+
+# Child privacy (papercraft)
+- Papercraft takes drawings only. No camera, no photo or file upload, no network calls. A source-scan test enforces this.
+- Never put a child's face, name or school in fixtures, screenshots or the video. Real-build photos show the paper model only.
+- Estimated minutes are labelled **estimated**, because they come from a model of cutting speed, not a timed class.

@@ -1,18 +1,19 @@
 # Requirements: engine-core
 
 ## Introduction
-The engine turns one photo into one plan. It is shared by every app and never changes per app. Money is in cents, time in minutes, skill is 1–5. These requirements are written in EARS so Kiro's Correctness (property-based testing) feature can extract properties from them.
+The engine turns one input (a photo, an upload or a drawing) into one plan. It is shared by every app and never changes per app. Cost is an integer in the pack's objective unit (cents for costume and kitchen, simplification points for papercraft), time is in minutes, skill is 1–5. These requirements are written in EARS so Kiro's Correctness (property-based testing) feature can extract properties from them.
 
 ## Glossary
 - **Part**: one component of the target (a wig, a cape, a sauce).
-- **Option**: one way to get a part: `buy`, `own`, `modify` or `build`, with `cost`, `minutes`, `skill`.
-- **Constraints**: `budget` (cents), `minutes`, `skill` (1–5).
+- **Option**: one way to get a part, in one of the pack's tiers (`buy`, `own`, `modify`, `build` for costume; `fold`, `flat`, `skip` for papercraft), with `cost`, `minutes`, `skill`.
+- **Constraints**: `budget` (objective units), `minutes`, `skill` (1–5).
+- **Verdict**: the pack's one-line answer about the assembled plan.
 - **Plan**: exactly one chosen option per part, with totals.
 - **Frontier**: every plan for which no other plan is both cheaper and faster.
 
 ## Requirement 1: Dissect
 **User story:** As a maker, I want the engine to list the parts in my photo, so that I don't have to work out what the thing is made of.
-1. WHEN a photo is submitted THEN the engine SHALL return a list of parts, each with a category from the active pack's taxonomy and a confidence between 0 and 1.
+1. WHEN an input is submitted THEN the pack's vision adapter SHALL return a list of parts, each with a category from the active pack's taxonomy and a confidence between 0 and 1.
 2. WHEN a part's confidence is below 0.6 THEN the engine SHALL mark it `needsConfirmation`.
 3. IF the vision step fails or times out after 15 seconds THEN the engine SHALL return an error that the UI can turn into "try again or pick a sample".
 4. WHILE the app runs in seeded mode THEN the engine SHALL return the fixture's part list and SHALL flag the result `seeded`.
@@ -28,12 +29,13 @@ The engine turns one photo into one plan. It is shared by every app and never ch
 2. Each option's `skill` SHALL be a level defined by the active pack's difficulty scale.
 3. WHEN the user's inventory contains an item that matches a part THEN the engine SHALL include an `own` option with cost 0.
 
-## Requirement 4: Source
+## Requirement 4: Source (priced packs only)
+Prices are fetched by a pack's `judge` through the `sourcing` MCP server, not by `core/`. Packs whose objective is money SHALL meet these:
 1. WHEN an option has a price THEN the price SHALL carry a source name, a URL, a currency and a capture date.
-2. IF no price is found THEN the option SHALL have `cost = null`, SHALL be shown as "no price found", and SHALL be excluded from solving.
+2. IF no price is found THEN the option SHALL be returned as excluded with the reason "no price found", and SHALL NOT be solved over.
 
 ## Requirement 5: Solve (properties)
-**User story:** As a maker, I want the cheapest plan I can actually do, so that I can see what I can afford.
+**User story:** As a maker, I want the lowest-cost plan I can actually do (cheapest for costume, closest to the drawing for papercraft), so that I can see my best option.
 1. The solver SHALL choose exactly one option for every part.
 2. The plan's total cost SHALL equal the sum of the chosen options' costs, and the total minutes SHALL equal the sum of their minutes.
 3. WHEN a plan exists within budget, time and skill THEN the solver SHALL return one, with `feasible = true`, and its totals SHALL NOT exceed the budget or time.
@@ -54,5 +56,11 @@ The engine turns one photo into one plan. It is shared by every app and never ch
 3. Sub-plans SHALL NOT nest more than one level deep.
 
 ## Requirement 8: Assemble
-1. WHEN a plan is assembled THEN it SHALL include parts grouped by tier, ordered steps, total cost with currency, total minutes, overall difficulty (the maximum skill used), and the source list.
+1. WHEN a plan is assembled THEN it SHALL include parts grouped by tier, ordered steps (taxonomy order), total cost formatted by the pack's objective, total minutes, overall difficulty (the maximum skill used), the excluded options with reasons, and the `seeded` flag.
 2. The assembled plan SHALL be exportable as JSON and as a printable page.
+
+## Requirement 9: Verdict
+**User story:** As a planner, I want one line that tells me whether the plan works for my kind of project, so that I don't have to read the whole plan.
+1. WHEN a plan is assembled THEN the engine SHALL call the pack's `verdict` and return `{ ok, headline, reasons }` with the plan.
+2. IF `ok` is false THEN `reasons` SHALL be non-empty.
+3. IF the solver result is infeasible THEN the engine SHALL NOT call `verdict`, and SHALL return the solver's reasons.
