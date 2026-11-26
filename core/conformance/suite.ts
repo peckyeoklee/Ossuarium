@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createSession } from "../engine";
 import type { AnyPack, Fixture } from "../pack";
 import { subPlanProblems } from "../subplan";
-import type { Option } from "../types";
-import { toParts } from "../vision";
+import type { Option, Plan } from "../types";
+import { checkTree, isUnsure, toParts } from "../vision";
 import { caseArb, packPartsArb } from "./generators";
 import { laws } from "./laws";
 
@@ -17,8 +17,13 @@ export async function loadPack(id: string): Promise<AnyPack> {
 }
 
 async function judgeFixture(pack: AnyPack, fixture: Fixture<unknown, unknown>) {
+  const parts = toParts(fixture.parts);
   return Promise.all(
-    toParts(fixture.parts).map(async (part) => ({ part, ...(await pack.judge(part, fixture.settings)) })),
+    parts.map(async (part) => {
+      const parent = parts.find((p) => p.id === part.place.parent.value) ?? null;
+      const children = parts.filter((p) => p.place.parent.value === part.id);
+      return { part, ...(await pack.judge(part, fixture.settings, { frame: fixture.frame, parent, children, parts })) };
+    }),
   );
 }
 
@@ -35,9 +40,33 @@ function optionProblems(o: Option<string, unknown>, allowed: readonly string[]):
 
 async function planFixture(pack: AnyPack, fixture: Fixture<unknown, unknown>, minutes: number) {
   const session = createSession(pack, fixture.settings);
-  session.setParts(toParts(fixture.parts), { seeded: true });
+  session.setDissection(fixture, { seeded: true });
   for (const p of session.parts()) if (p.needsConfirmation) session.confirm(p.id);
+  if (isUnsure(session.frame().view)) session.setView(fixture.frame.view.value);
   return session.plan({ budget: fixture.budget, minutes, skill: fixture.skill });
+}
+
+async function plannedFixture(pack: AnyPack, fixture: Fixture<unknown, unknown>): Promise<Plan<string, unknown, unknown>> {
+  const out = await planFixture(pack, fixture, fixture.minutes);
+  if (out.kind !== "planned") throw new Error(`${fixture.id} did not plan at its stated settings: ${out.kind}`);
+  return out.plan;
+}
+
+function stepOrderProblems(plan: Plan<string, unknown, unknown>): string[] {
+  const parentOf = new Map(plan.chosen.map((c) => [c.part.id, c.part.place.parent.value]));
+  const first = new Map<string, number>();
+  const last = new Map<string, number>();
+  plan.steps.forEach((s, k) => {
+    if (!first.has(s.partId)) first.set(s.partId, k);
+    last.set(s.partId, k);
+  });
+  return [...first].flatMap(([id, at]) => {
+    const late: string[] = [];
+    for (let up = parentOf.get(id) ?? null; up !== null; up = parentOf.get(up) ?? null) {
+      if ((last.get(up) ?? -1) > at) late.push(`${id} has a step before its ancestor ${up} is done`);
+    }
+    return late;
+  });
 }
 
 export function conformance(pack: AnyPack): void {
@@ -87,6 +116,31 @@ export function conformance(pack: AnyPack): void {
       it("3.6 is infeasible with a reason at 25% of its stated minutes", async () => {
         const out = await planFixture(pack, fixture, Math.floor(fixture.minutes * 0.25));
         expect(out).toMatchObject({ kind: "infeasible", result: { reasons: expect.arrayContaining([expect.any(String)]) } });
+      });
+
+      it("5.4 forms one tree whose views and sides are the pack's own", () => {
+        expect(() => checkTree(fixture, pack)).not.toThrow();
+      });
+
+      it("5.4 keeps an option outside the omit tier for every part, so nothing is lost by force", async () => {
+        const bare = (await judgeFixture(pack, fixture))
+          .filter((j) => !j.options.some((o) => o.tier !== pack.omitTier))
+          .map((j) => j.part.id);
+        expect(bare).toEqual([]);
+        expect((await plannedFixture(pack, fixture)).lost.filter((l) => l.forced)).toEqual([]);
+      });
+
+      it("5.4 gives mirror twins the same option", async () => {
+        const { chosen } = await plannedFixture(pack, fixture);
+        const optionOf = new Map(chosen.map((c) => [c.part.id, c.option.id]));
+        const split = chosen
+          .filter((c) => c.part.place.twin !== null && optionOf.get(c.part.place.twin) !== c.option.id)
+          .map((c) => `${c.part.id}: ${c.option.id}, twin ${c.part.place.twin}: ${optionOf.get(c.part.place.twin!)}`);
+        expect(split).toEqual([]);
+      });
+
+      it("5.4 orders steps parent before child", async () => {
+        expect(stepOrderProblems(await plannedFixture(pack, fixture))).toEqual([]);
       });
     });
 
