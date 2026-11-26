@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Part, Skill } from "../../core/types";
 import { bounds, vec } from "./geometry";
-import { judge, SMALL_FACES } from "./judge";
+import { judge, SMALL_FACES, TOO_BIG } from "./judge";
 import { taxonomy } from "./taxonomy";
 import type { PaperAttrs, PaperSettings, PartTool, ShapeHint } from "./types";
 
@@ -96,6 +96,24 @@ describe("small faces", () => {
     expect(SMALL_FACES).toBe("faces too small for this age; make the monster bigger");
     const adult = await judge(horn, settings(5));
     expect(adult.excluded).toEqual([]);
+  });
+});
+
+describe("too big for one sheet", () => {
+  it("excludes a 20 cm blocky body's fold nets with the exact reason and keeps the flat cut-out", async () => {
+    const { options, excluded } = await judge(part("body", 150, 300, "blocky"), settings(3, 20));
+    expect(excluded.map((e) => [e.option.id, e.reason])).toEqual([
+      ["body-1:box", TOO_BIG],
+      ["body-1:hexprism", TOO_BIG],
+    ]);
+    expect(TOO_BIG).toBe("too big for one sheet; pick a smaller monster");
+    expect(options.map((o) => o.id)).toEqual(["body-1:flat"]);
+  });
+
+  it("keeps the same body's box at 10 cm, where it fits", async () => {
+    const { options, excluded } = await judge(part("body", 150, 300, "blocky"), settings(3, 10));
+    expect(excluded).toEqual([]);
+    expect(options.map((o) => o.id)).toContain("body-1:box");
   });
 });
 

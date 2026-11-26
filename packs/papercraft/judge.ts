@@ -1,5 +1,6 @@
 import type { Objective } from "../../core/pack";
 import type { Excluded, Judged, Option, Part, Skill } from "../../core/types";
+import { fitsSheet } from "./checks";
 import { ageBands, type AgeBand } from "./difficulty";
 import { area, distance, sides, simplifyConvex, vec, type Vec2 } from "./geometry";
 import { buildNet, type NetSpec } from "./nets";
@@ -7,6 +8,7 @@ import { kinds, type PartKind } from "./taxonomy";
 import type { Net, PaperAttrs, PaperSettings, PartTool, Payload, Shape, ShapeHint, Tier } from "./types";
 
 export const SMALL_FACES = "faces too small for this age; make the monster bigger";
+export const TOO_BIG = "too big for one sheet; pick a smaller monster";
 
 export const objective: Objective = {
   label: "Simplification",
@@ -122,10 +124,11 @@ export async function judge(part: Part<PaperAttrs>, settings: PaperSettings): Pr
   const best = bestShape(kind, part.attrs.hint);
   const shapes: Shape[] = [...(kind.fold?.shapes ?? []), "cutout"];
   const paper = shapes.map((shape) => paperOption(part, shape, best, size, band));
-  const tooSmall = (o: Option<Tier, Payload>) => shortestFaceSide(o.payload!) < band.minEdge;
-  const excluded: Excluded<Tier, Payload>[] = paper.filter(tooSmall).map((option) => ({ option, reason: SMALL_FACES }));
+  const why = (net: Net) => (shortestFaceSide(net) < band.minEdge ? SMALL_FACES : !fitsSheet(net) ? TOO_BIG : null);
+  const judged = paper.map((option) => ({ option, reason: why(option.payload!) }));
+  const excluded = judged.flatMap(({ option, reason }): Excluded<Tier, Payload>[] => (reason ? [{ option, reason }] : []));
   return {
-    options: [...paper.filter((o) => !tooSmall(o)), ...(kind.skippable ? [skipOption(part)] : [])],
+    options: [...judged.filter((j) => j.reason === null).map((j) => j.option), ...(kind.skippable ? [skipOption(part)] : [])],
     excluded,
   };
 }

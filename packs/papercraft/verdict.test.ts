@@ -20,8 +20,9 @@ function part(id: string, category: PartTool, w: number, h: number, hint: ShapeH
 }
 
 async function pick(p: Part<PaperAttrs>, suffix: string, s = settings()): Promise<Pick> {
-  const { options } = await judge(p, s);
-  return { part: p, option: options.find((o) => o.id === `${p.id}:${suffix}`)! };
+  const { options, excluded } = await judge(p, s);
+  const all = [...options, ...excluded.map((e) => e.option)];
+  return { part: p, option: all.find((o) => o.id === `${p.id}:${suffix}`)! };
 }
 
 const HEADLINE = /^Glues together · needs (\d+) (sheet|sheets) of A4 · about (\d+) min$/;
