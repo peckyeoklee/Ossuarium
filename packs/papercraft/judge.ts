@@ -1,3 +1,4 @@
+import type { Objective } from "../../core/pack";
 import type { Excluded, Judged, Option, Part, Skill } from "../../core/types";
 import { ageBands, type AgeBand } from "./difficulty";
 import { area, distance, sides, simplifyConvex, vec, type Vec2 } from "./geometry";
@@ -6,6 +7,13 @@ import { kinds, type PartKind } from "./taxonomy";
 import type { Net, PaperAttrs, PaperSettings, PartTool, Payload, Shape, ShapeHint, Tier } from "./types";
 
 export const SMALL_FACES = "faces too small for this age; make the monster bigger";
+
+export const objective: Objective = {
+  label: "Simplification",
+  unit: "points",
+  format: (n) => `${n} ${n === 1 ? "point" : "points"}`,
+};
+
 const SKIP_COST = 10;
 const MIN_MM = 1;
 
