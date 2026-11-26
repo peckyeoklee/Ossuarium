@@ -55,3 +55,35 @@ apps/<app>  ─► packs/<id>  ─► core (types, definePack, VisionAdapter onl
 apps/<app>  ─► core (engine, UI-free hero helpers)
 packs/a  ✕─►  packs/b        (only via subPlans references, resolved by core)
 ```
+
+## Spatial contract (revision 3, engine-core Req 10)
+```ts
+type Told = "seen" | "stated" | "assumed";
+interface Claim<V> { value: V; told: Told; confidence: number }
+
+interface Region { x: number; y: number; w: number; h: number; turn: number } // 0..1 of the input, turn = long-axis angle (rad)
+interface Placement {
+  region: Region;
+  parent: Claim<string | null>;            // part id; null = root
+  side: Claim<string>;                     // one of pack.sides
+  layer: number;                           // stacking: higher draws in front
+  copies: Claim<{ n: number; mirror: boolean }>;
+  twin: string | null;                     // drawn mirror partner, solved as one decision
+}
+interface Frame { view: Claim<string> }    // one of pack.views
+
+interface DissectedPart<A> { id; category; label; confidence; attrs: A; place: Placement }
+interface Dissection<A> { frame: Frame; parts: DissectedPart<A>[] }   // VisionAdapter.dissect returns this
+
+interface Pack<T, A, P, S> {
+  // existing fields, plus:
+  views: readonly string[];
+  sides: readonly string[];
+  omitTier?: T;
+  judge(part: Part<A>, settings: S, ctx: { frame: Frame; parent: Part<A> | null; children: Part<A>[]; parts: Part<A>[] }): Promise<Judged<T, P>>;
+}
+interface Category<T> { /* existing */ defaults?: { side?: string; copies?: { n: number; mirror: boolean }; layer?: number } }
+
+interface Plan<T, A, P> { /* existing */ frame: Frame; joints: { childId: string; parentId: string; side: string }[]; lost: { partId: string; forced: boolean }[] }
+```
+Who owns what: core owns the shape, the tree check, confirm patches, twin and copies arithmetic in the solver input, parent-first step order, joints and the forced-loss rule. The pack owns the values: which views and sides exist, the category defaults, how strokes or pixels become regions and claims, and what a placement means physically (millimetres, depth, nets).
