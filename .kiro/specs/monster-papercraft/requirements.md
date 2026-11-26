@@ -65,3 +65,12 @@ Risks [H]: crude doodles reconstruct poorly; child privacy. Both are handled by 
 ## Requirement 7: Seeded monsters
 1. The pack SHALL ship at least 3 original sample drawings (no trademarked characters), each labelled "seeded" in the UI.
 2. Each sample SHALL plan to a verdict of "Glues together" at its stated settings.
+
+## Requirement 8: 3D paper preview
+**User story:** As a child, I want to see my monster as a folded paper model before we print, so that I know what I'm making and get excited to build it.
+1. WHEN a plan is shown (after Check) THEN the app SHALL show a 3D preview of the folded monster: one paper solid per chosen part, placed where the child drew it.
+2. Each solid SHALL be the shape its option folds into (box, pyramid, triangular prism, hexagonal prism, or a flat stand-up card), sized from its net, so that the solid's total face area equals the net's total face area (tabs excluded).
+3. Skipped parts SHALL NOT appear. Face art SHALL appear on the front face of its part.
+4. WHEN the lesson length, age band or height changes THEN the preview SHALL update to the new plan.
+5. The preview SHALL rotate when dragged, and turn slowly on its own unless the user prefers reduced motion.
+6. The preview SHALL be drawn on the device with no 3D library that can load files over the network (Req 1.2 still holds).

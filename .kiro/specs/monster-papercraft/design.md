@@ -94,3 +94,18 @@ Tabs are trapezoids (depth by age band: 12 mm at 5–6 down to 6 mm), placed on 
 - Verdict: every seeded monster gives "Glues together"; a monster scaled to 30 cm gives "Won't glue yet" (body does not fit a sheet).
 - Privacy: the source-scan test from Requirement 1.4.
 - Conformance: `npm run conformance -- papercraft`.
+
+## 3D preview (Requirement 8)
+Built through the skeleton's seams, with no change to `core/`:
+- **Pack (data, pure):** `packs/papercraft/preview.ts` exports `previewSolids(plan): Solid[]`.
+- **Hero (render, generic):** `apps/hero/MeshView.tsx` draws any `Solid[]`, so another pack (a costume on a mannequin, a plated dish) can reuse it by writing its own `previewSolids`.
+```ts
+type Vec3 = { x: number; y: number; z: number };   // mm, y up, z towards the viewer
+interface Solid {
+  partId: string; label: string; tint: string;      // tint from the part's crayon colour
+  faces: { poly: Vec3[]; front?: boolean }[];       // planar, outward CCW
+  art?: { face: number; strokes: Vec2[][] };        // face art in that face's 0..1 space
+}
+```
+Placement: the part's drawn box centre maps to x, y with the same mm-per-px as `judge`; z = 0 at the body's centre. Eyes and other parts drawn inside another part's box sit on that part's front face. Flat cut-outs are cards in the x-y plane, so they read like the drawing.
+Renderer: SVG, orthographic projection after yaw and pitch, painter's sort by face depth, flat shading from a fixed light, paper-white faces blended with the tint, thin dark edges. Pointer drag rotates; a slow turntable spin runs unless `prefers-reduced-motion`.

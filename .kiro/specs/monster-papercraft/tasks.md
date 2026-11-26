@@ -11,3 +11,4 @@
 - [ ] 9. Check 3+ tier changes across the lesson slider on each seeded monster. _Req 5.3_
 - [ ] 10. Real build: print one seeded monster, build it, photograph the model (no children in frame). Record time and sheet count in `docs/evidence.md`.
 - [ ] 11. Optional, off by default: an uploaded-drawing adapter through a vision model, behind a teacher-only switch, drawings only.
+- [ ] 12. 3D paper preview: `previewSolids` in the pack, `MeshView` in `apps/hero`, shown on the Plan screen and updated live. _Req 8_
