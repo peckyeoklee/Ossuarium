@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "witch-stairs",
+ "promptKey": "d3fb261465ee",
+ "at": "2026-11-26T20:26:45.525Z",
+ "usage": {
+  "promptTokens": 3434,
+  "completionTokens": 470,
+  "cost": 0.011568
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"black-dress\",\"category\":\"top\",\"label\":\"long black dress\",\"confidence\":0.85,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.25,\"w\":0.45,\"h\":0.5}},{\"id\":\"black-cape\",\"category\":\"outer\",\"label\":\"black cape with neck tie\",\"confidence\":0.9,\"parent\":\"black-dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.25,\"w\":0.52,\"h\":0.55}},{\"id\":\"black-leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.6,\"parent\":\"black-dress\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.5,\"y\":0.71,\"w\":0.12,\"h\":0.07}},{\"id\":\"black-sandals\",\"category\":\"footwear\",\"label\":\"black strappy sandals\",\"confidence\":0.85,\"parent\":\"black-leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.48,\"y\":0.77,\"w\":0.16,\"h\":0.08}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"black pointed witch hat\",\"confidence\":0.95,\"parent\":\"black-dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.06,\"w\":0.26,\"h\":0.17}}]}"
+}

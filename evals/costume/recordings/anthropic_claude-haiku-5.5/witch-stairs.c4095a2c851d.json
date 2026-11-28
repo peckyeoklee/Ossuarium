@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "witch-stairs",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:33.782Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 448,
+  "cost": 0.0005836
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"dress\",\"category\":\"top\",\"label\":\"black long dress\",\"confidence\":0.85,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.34,\"w\":0.27,\"h\":0.5}},{\"id\":\"cape\",\"category\":\"outer\",\"label\":\"black witch cape\",\"confidence\":0.9,\"parent\":\"dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.29,\"w\":0.5,\"h\":0.63}},{\"id\":\"leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.7,\"parent\":\"dress\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.5,\"y\":0.83,\"w\":0.1,\"h\":0.1}},{\"id\":\"sandals\",\"category\":\"footwear\",\"label\":\"black sandals\",\"confidence\":0.85,\"parent\":\"leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.48,\"y\":0.9,\"w\":0.15,\"h\":0.07}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"black pointed witch hat\",\"confidence\":0.95,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.07,\"w\":0.25,\"h\":0.19}}]}"
+}

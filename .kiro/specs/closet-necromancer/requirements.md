@@ -33,3 +33,22 @@ Snap or upload a costume reference. The app breaks it into parts, then shows the
 ## Requirement 7: Materials and shopping (revision 5)
 1. Each costume part's pointer on the mannequin model SHALL list its materials for the chosen way of making (for example EVA foam 5 mm and contact cement for a foam horn; a ready-made item for `buy`), with live, seeded and search links.
 2. Costume cost SHALL come from material prices per engine-core Requirement 13.5.
+
+## Requirement 8: The Necromancer's conversation (revision 6)
+**User story:** As a first-timer, I want to be talked through my costume one question at a time, so that I get a plan without filling in a form.
+1. The app SHALL be one guided conversation with a narrator, "the Necromancer", in place of the Snap → Check → Plan → Shop screens.
+2. WHEN the user sends a picture THEN the app SHALL start reading it in the background and SHALL ask the event date, the budget and the hours per evening while it reads.
+3. WHEN the reading and all three answers are in THEN the app SHALL show the dissection in the conversation: the picture with every part boxed and labelled.
+4. The app SHALL ask only about parts below the confirm threshold ("Is the pendant necklace part of your costume?"); confident parts SHALL be accepted without a question.
+5. The app SHALL ask which parts the user owns by letting them tap parts on the picture, and SHALL ask "as-is or needs changes" only for owned parts whose category allows `modify`.
+6. The plan SHALL appear as a card with the verdict, the parts grouped by tier, and the chips Cheaper, Faster, Change a part and Shopping list. Each change SHALL add a new plan card; earlier cards SHALL shrink to their verdict.
+7. Every question SHALL have tap answers. Typed messages SHALL map onto the same actions (date, budget, hours, own, remove, prefer a tier, cheaper, faster); anything else SHALL get a reply saying what the Necromancer can change.
+8. WHEN the user asks for a tier for a part ("I'd rather make the hat") THEN the pack SHALL keep only options of that tier, excluding the rest with the reason "you asked to <tier>"; IF no option of that tier is possible THEN the wish SHALL be ignored and the card SHALL say so.
+9. The conversation SHALL end with a shopping list that can be ticked off, printed or downloaded.
+
+## Requirement 9: Find it online (revision 7)
+1. The Necromancer SHALL ask which country shops must ship to, offering the browser's country first, and SHALL NOT assume one.
+2. WHEN the parts are settled THEN the app SHALL search the shops for every part in the background (crop of the part + its label, via the sourcing `find_matches` tool) while the user marks owned parts, and SHALL wait for the searches before the first plan.
+3. A `buy` option SHALL be priced from the part's first live listing when it is in the catalogue currency; otherwise it SHALL keep its placeholder price and the card SHALL say why.
+4. Each part the plan buys SHALL show its matches (photo, price, store, how alike, link). Tapping another match SHALL make it the chosen one and keep `buy` for that part.
+5. The shopping list SHALL link live items to their shop and mark them "live"; delivery time for live items SHALL be labelled an estimate.

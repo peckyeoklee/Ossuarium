@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "witch-stairs",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:50.790Z",
+ "usage": {
+  "promptTokens": 2315,
+  "completionTokens": 950,
+  "cost": 0.00529875
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"black-dress\",\"category\":\"top\",\"label\":\"black dress\",\"confidence\":0.92,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.203,\"y\":0.267,\"w\":0.487,\"h\":0.465}},{\"id\":\"black-cape\",\"category\":\"outer\",\"label\":\"black cape\",\"confidence\":0.96,\"parent\":\"black-dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.187,\"y\":0.25,\"w\":0.531,\"h\":0.545}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"pointed witch hat\",\"confidence\":0.98,\"parent\":\"black-dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.301,\"y\":0.058,\"w\":0.254,\"h\":0.168}},{\"id\":\"black-leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.88,\"parent\":\"black-dress\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.501,\"y\":0.71,\"w\":0.124,\"h\":0.063}},{\"id\":\"black-sandals\",\"category\":\"footwear\",\"label\":\"black sandals\",\"confidence\":0.9,\"parent\":\"black-leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.486,\"y\":0.768,\"w\":0.148,\"h\":0.076}}]}"
+}

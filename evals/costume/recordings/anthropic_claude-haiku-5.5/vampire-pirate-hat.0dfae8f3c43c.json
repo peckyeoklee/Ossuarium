@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "vampire-pirate-hat",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:41.090Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 765,
+  "cost": 0.0007421
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"dress\",\"category\":\"top\",\"label\":\"tattered white gray dress with lace\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.17,\"y\":0.46,\"w\":0.78,\"h\":0.54}},{\"id\":\"lace-shawl\",\"category\":\"outer\",\"label\":\"black lace shawl draped over shoulders\",\"confidence\":0.75,\"parent\":\"dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.12,\"y\":0.5,\"w\":0.76,\"h\":0.5}},{\"id\":\"hair-curls\",\"category\":\"hair\",\"label\":\"long curly red wig\",\"confidence\":0.9,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.24,\"y\":0.03,\"w\":0.6,\"h\":0.62}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"gray wide brim hat with black lace\",\"confidence\":0.9,\"parent\":\"hair-curls\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.32,\"y\":0.08,\"w\":0.52,\"h\":0.24}},{\"id\":\"face-paint\",\"category\":\"makeup\",\"label\":\"pale white face paint with dark eye makeup\",\"confidence\":0.85,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.2,\"w\":0.18,\"h\":0.19}},{\"id\":\"blue-necklace\",\"category\":\"accessory\",\"label\":\"chunky blue beaded necklace\",\"confidence\":0.85,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.46,\"y\":0.45,\"w\":0.14,\"h\":0.09}},{\"id\":\"cameo-brooch\",\"category\":\"accessory\",\"label\":\"gold cameo brooch with gray ribbon\",\"confidence\":0.7,\"parent\":\"dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.45,\"y\":0.53,\"w\":0.14,\"h\":0.1}},{\"id\":\"blue-gloves\",\"category\":\"accessory\",\"label\":\"blue velvet fingerless gloves\",\"confidence\":0.85,\"parent\":\"dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.29,\"y\":0.75,\"w\":0.38,\"h\":0.2}}]}"
+}

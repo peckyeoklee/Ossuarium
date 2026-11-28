@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "vampire-pirate-hat",
+ "promptKey": "d3fb261465ee",
+ "at": "2026-11-26T20:26:53.820Z",
+ "usage": {
+  "promptTokens": 3434,
+  "completionTokens": 833,
+  "cost": 0.015198
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"dress\",\"category\":\"top\",\"label\":\"distressed white ghostly dress\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.17,\"y\":0.43,\"w\":0.78,\"h\":0.57}},{\"id\":\"lace-shawl\",\"category\":\"outer\",\"label\":\"black spiderweb lace shawl\",\"confidence\":0.7,\"parent\":\"dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.12,\"y\":0.48,\"w\":0.8,\"h\":0.5}},{\"id\":\"wig\",\"category\":\"hair\",\"label\":\"curly auburn wig\",\"confidence\":0.9,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.25,\"y\":0.03,\"w\":0.62,\"h\":0.58}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"grey wide-brim hat with black lace\",\"confidence\":0.9,\"parent\":\"wig\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.06,\"w\":0.54,\"h\":0.27}},{\"id\":\"makeup\",\"category\":\"makeup\",\"label\":\"pale ghost face makeup with red eyes and lips\",\"confidence\":0.88,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.18,\"w\":0.2,\"h\":0.2}},{\"id\":\"necklace\",\"category\":\"accessory\",\"label\":\"blue beaded necklace\",\"confidence\":0.9,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.46,\"y\":0.4,\"w\":0.15,\"h\":0.1}},{\"id\":\"cameo\",\"category\":\"accessory\",\"label\":\"cameo brooch with grey ribbon\",\"confidence\":0.8,\"parent\":\"dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.44,\"y\":0.52,\"w\":0.14,\"h\":0.17}},{\"id\":\"belt\",\"category\":\"accessory\",\"label\":\"embroidered gold-green belt\",\"confidence\":0.75,\"parent\":\"dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.62,\"w\":0.42,\"h\":0.1}},{\"id\":\"gloves\",\"category\":\"accessory\",\"label\":\"blue velvet fingerless gloves\",\"confidence\":0.9,\"parent\":\"dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.29,\"y\":0.65,\"w\":0.38,\"h\":0.19}}]}"
+}

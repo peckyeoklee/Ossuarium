@@ -1,0 +1,37 @@
+import type { Theme } from "../../core/pack";
+
+export const theme: Theme = {
+  layout: "bodyMap",
+  tokens: {
+    parchment: "#1c1712",
+    parchmentRaised: "#2a221a",
+    parchmentLine: "#4a3d2e",
+    ink: "#f3e9d8",
+    inkMuted: "#b9a88f",
+    lantern: "#f2b544",
+    lanternInk: "#1c1712",
+    tierBuy: "#7fb2e5",
+    tierOwn: "#8fd18a",
+    tierModify: "#f2b544",
+    tierBuild: "#e58fb8",
+    unsure: "#b9a88f",
+    radius: "14px",
+  },
+  copy: {
+    title: "Closet Necromancer",
+    tagline: "Raise a costume from what you have",
+    seeded: "seeded",
+    placeholder: "placeholder price",
+    snapTitle: "Show us the look",
+    checkTitle: "Check the parts",
+    planTitle: "Best mix for your event",
+    shopTitle: "Shopping list",
+    stepsTitle: "Steps to the event",
+    eventDate: "Event date",
+    hoursPerDay: "Hours you can give each day",
+    budget: "Budget",
+    skill: "Your skill",
+    own: "I own something like this",
+    needsChanges: "It needs changes",
+  },
+};

@@ -24,3 +24,11 @@ Days left come from the event date. Each `buy` option carries `deliveryDays` fro
 
 ## Fixture
 `fixtures/lantern-witch/`: an original illustration or a photo of a real build (photo must be ours, no third-party IP). Parts and seeded prices are captured with source, URL and date per `steering/evidence.md`.
+
+## Conversation (Requirement 8)
+- `apps/closet-necromancer/src/chat/script.ts`: the conversation as a pure reducer. State is the stage, the log of messages, the reading, the answers and a queue (unsure parts, then owned parts to ask about). Events are buttons, typed messages turned into actions, and the reading finishing or failing. No fetching or waiting, so the whole flow is unit-tested.
+- `intent.ts`: typed text → the same actions as the buttons (dates like "31 Oct" or "in 3 weeks", "$80", "2 hours", "I have boots", "remove the broom", "I'd rather make the hat"). It runs in the browser; an AI intent reader can replace it behind `hear()`.
+- `Dissection.tsx`: the hero. Boxes draw in one by one under a scan line (reveal), become tappable to mark owned parts (own), and are coloured by tier on the plan card (plan). `Crop` cuts out one part for unsure questions.
+- `PlanCard.tsx`: solves with `useSolution`. Cheaper and Faster move the budget to the next frontier point that fits the time. `ShopCard.tsx` is the shopping list.
+- Stages: photo → reading → date → budget → hours → (waiting) → unsure… → owned → changes… → plan ⇄ pickPart → pickWay, plan ⇄ shop.
+- Pack: `CostumeAttrs.want` holds the asked-for tier; `judge` keeps only that tier when it is possible.

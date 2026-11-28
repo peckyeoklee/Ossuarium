@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "witch-mortar",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:05.160Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 716,
+  "cost": 0.014352
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"robe\",\"category\":\"top\",\"label\":\"black witch robe with olive sleeves\",\"confidence\":0.8,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.17,\"w\":0.55,\"h\":0.45}},{\"id\":\"cape\",\"category\":\"outer\",\"label\":\"black cape with red lining\",\"confidence\":0.6,\"parent\":\"robe\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.65,\"y\":0.19,\"w\":0.21,\"h\":0.22}},{\"id\":\"leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.7,\"parent\":\"robe\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.55,\"w\":0.3,\"h\":0.22}},{\"id\":\"shoes\",\"category\":\"footwear\",\"label\":\"black sneakers\",\"confidence\":0.5,\"parent\":\"leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.71,\"w\":0.14,\"h\":0.06}},{\"id\":\"wig\",\"category\":\"hair\",\"label\":\"long dark wavy hair\",\"confidence\":0.45,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.17,\"w\":0.3,\"h\":0.28}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"black witch hat\",\"confidence\":0.95,\"parent\":\"wig\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.04,\"w\":0.39,\"h\":0.18}},{\"id\":\"paddle\",\"category\":\"prop\",\"label\":\"paddle held across lap\",\"confidence\":0.6,\"parent\":\"robe\",\"side\":\"left\",\"copies\":1,\"box\":{\"x\":0,\"y\":0.43,\"w\":0.9,\"h\":0.06}},{\"id\":\"cardboard-mortar\",\"category\":\"prop\",\"label\":\"cardboard witch's mortar\",\"confidence\":0.85,\"parent\":\"robe\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.13,\"y\":0.52,\"w\":0.59,\"h\":0.47}}]}"
+}

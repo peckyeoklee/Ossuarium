@@ -9,8 +9,12 @@
     "dev": "vite apps/papercraft",
     "build": "vite build apps/papercraft",
     "preview": "vite preview apps/papercraft --port 4173",
+    "dev:costume": "vite apps/closet-necromancer",
+    "build:costume": "vite build apps/closet-necromancer",
+    "preview:costume": "vite preview apps/closet-necromancer",
     "screens": "node scripts/screens.mjs",
     "eval:reconstruct": "npx --yes tsx evals/reconstruct/run.ts && npx --yes tsx evals/reconstruct/report.ts",
+    "eval:costume": "npx --yes tsx evals/costume/run.ts",
     "check": "tsc --noEmit && vitest run"
   },
   "devDependencies": {

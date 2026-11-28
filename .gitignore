@@ -6,3 +6,5 @@ coverage/
 # Never ignore .kiro/ (Kiroween rule: it must be committed at the repo root)
 .audit/
 evals/reconstruct/out/
+!.env.example
+evals/costume/out/

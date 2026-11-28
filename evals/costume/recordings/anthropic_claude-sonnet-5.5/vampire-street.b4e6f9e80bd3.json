@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "vampire-street",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:30:02.896Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 984,
+  "cost": 0.017032
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"shirt\",\"category\":\"top\",\"label\":\"torn burgundy satin shirt\",\"confidence\":0.85,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.34,\"w\":0.31,\"h\":0.2}},{\"id\":\"jacket\",\"category\":\"outer\",\"label\":\"black embroidered studded jacket\",\"confidence\":0.88,\"parent\":\"shirt\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.32,\"y\":0.18,\"w\":0.43,\"h\":0.35}},{\"id\":\"cape\",\"category\":\"outer\",\"label\":\"blue lace cape\",\"confidence\":0.85,\"parent\":\"shirt\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.18,\"w\":0.43,\"h\":0.68}},{\"id\":\"jabot\",\"category\":\"accessory\",\"label\":\"white lace jabot\",\"confidence\":0.85,\"parent\":\"shirt\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.41,\"y\":0.17,\"w\":0.18,\"h\":0.18}},{\"id\":\"cuffs\",\"category\":\"accessory\",\"label\":\"white lace cuffs\",\"confidence\":0.7,\"parent\":\"jacket\",\"side\":\"front\",\"copies\":2,\"box\":{\"x\":0.3,\"y\":0.49,\"w\":0.43,\"h\":0.1}},{\"id\":\"trousers\",\"category\":\"bottom\",\"label\":\"paisley flared trousers\",\"confidence\":0.9,\"parent\":\"shirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.37,\"y\":0.44,\"w\":0.28,\"h\":0.48}},{\"id\":\"shoes\",\"category\":\"footwear\",\"label\":\"black flat shoes\",\"confidence\":0.8,\"parent\":\"trousers\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.39,\"y\":0.91,\"w\":0.23,\"h\":0.05}},{\"id\":\"hair\",\"category\":\"hair\",\"label\":\"long blonde hair\",\"confidence\":0.5,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.37,\"y\":0.08,\"w\":0.28,\"h\":0.24}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"grey top hat\",\"confidence\":0.92,\"parent\":\"hair\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.46,\"y\":0.01,\"w\":0.2,\"h\":0.1}},{\"id\":\"glasses\",\"category\":\"accessory\",\"label\":\"round dark glasses\",\"confidence\":0.88,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.49,\"y\":0.095,\"w\":0.13,\"h\":0.02}},{\"id\":\"makeup\",\"category\":\"makeup\",\"label\":\"pale vampire makeup with fangs\",\"confidence\":0.85,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.5,\"y\":0.09,\"w\":0.12,\"h\":0.09}}]}"
+}

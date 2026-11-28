@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "steampunk-goggles",
+ "promptKey": "d3fb261465ee",
+ "at": "2026-11-26T20:26:48.092Z",
+ "usage": {
+  "promptTokens": 3749,
+  "completionTokens": 928,
+  "cost": 0.016778
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"cream off-shoulder blouse with gear trim and tassel\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.13,\"y\":0.5,\"w\":0.68,\"h\":0.45}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"black brocade corset bodice\",\"confidence\":0.88,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.62,\"w\":0.53,\"h\":0.35}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"black skirt\",\"confidence\":0.55,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.32,\"y\":0.82,\"w\":0.52,\"h\":0.18}},{\"id\":\"top-hat\",\"category\":\"headwear\",\"label\":\"black felt top hat with spikes\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.1,\"w\":0.48,\"h\":0.2}},{\"id\":\"goggles\",\"category\":\"accessory\",\"label\":\"brass steampunk goggles on hat\",\"confidence\":0.9,\"parent\":\"top-hat\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.28,\"y\":0.12,\"w\":0.37,\"h\":0.14}},{\"id\":\"sunglasses\",\"category\":\"accessory\",\"label\":\"round blue-lens sunglasses\",\"confidence\":0.88,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.29,\"w\":0.32,\"h\":0.08}},{\"id\":\"choker\",\"category\":\"accessory\",\"label\":\"brown leather collar choker\",\"confidence\":0.8,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.42,\"w\":0.21,\"h\":0.07}},{\"id\":\"chain\",\"category\":\"accessory\",\"label\":\"gold chain with gear charms and clock pendant\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.55,\"w\":0.57,\"h\":0.17}},{\"id\":\"pouch\",\"category\":\"accessory\",\"label\":\"brown leather belt pouch with vials\",\"confidence\":0.82,\"parent\":\"corset\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.52,\"y\":0.84,\"w\":0.27,\"h\":0.14}},{\"id\":\"belt\",\"category\":\"accessory\",\"label\":\"brown leather belt\",\"confidence\":0.6,\"parent\":\"corset\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.82,\"w\":0.4,\"h\":0.1}}]}"
+}

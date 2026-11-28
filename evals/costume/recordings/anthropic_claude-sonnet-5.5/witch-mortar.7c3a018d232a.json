@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "witch-mortar",
+ "promptKey": "d3fb261465ee",
+ "at": "2026-11-26T20:26:47.239Z",
+ "usage": {
+  "promptTokens": 3434,
+  "completionTokens": 811,
+  "cost": 0.014978
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"robe\",\"category\":\"top\",\"label\":\"black witch robe with flared sleeves\",\"confidence\":0.85,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.17,\"w\":0.55,\"h\":0.45}},{\"id\":\"undershirt\",\"category\":\"top\",\"label\":\"olive green long-sleeve undershirt\",\"confidence\":0.6,\"parent\":\"robe\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.43,\"w\":0.31,\"h\":0.12}},{\"id\":\"cape\",\"category\":\"outer\",\"label\":\"black cape with red lining\",\"confidence\":0.7,\"parent\":\"robe\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.69,\"y\":0.2,\"w\":0.17,\"h\":0.25}},{\"id\":\"leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.8,\"parent\":\"robe\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.35,\"y\":0.57,\"w\":0.3,\"h\":0.22}},{\"id\":\"shoes\",\"category\":\"footwear\",\"label\":\"black lace-up shoes\",\"confidence\":0.6,\"parent\":\"leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.71,\"w\":0.14,\"h\":0.07}},{\"id\":\"wig\",\"category\":\"hair\",\"label\":\"long dark wavy hair\",\"confidence\":0.5,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.17,\"w\":0.31,\"h\":0.28}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"black wide-brim witch hat\",\"confidence\":0.95,\"parent\":\"wig\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.04,\"w\":0.39,\"h\":0.18}},{\"id\":\"tie\",\"category\":\"accessory\",\"label\":\"red ribbon tie at neck\",\"confidence\":0.65,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.52,\"y\":0.22,\"w\":0.07,\"h\":0.21}},{\"id\":\"paddle\",\"category\":\"prop\",\"label\":\"wooden paddle used as broom\",\"confidence\":0.5,\"parent\":\"robe\",\"side\":\"left\",\"copies\":1,\"box\":{\"x\":0,\"y\":0.44,\"w\":0.9,\"h\":0.05}}]}"
+}

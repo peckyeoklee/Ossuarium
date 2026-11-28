@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["core", "packs", "apps", "scripts", "fixtures", "evals"]
+  "include": ["core", "packs", "apps", "scripts", "fixtures", "evals", "mcp"]
 }

@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "witch-mortar",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:57.067Z",
+ "usage": {
+  "promptTokens": 2288,
+  "completionTokens": 1227,
+  "cost": 0.00631725
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"black-dress\",\"category\":\"top\",\"label\":\"black witch dress\",\"confidence\":0.92,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.19,\"w\":0.52,\"h\":0.42}},{\"id\":\"green-undershirt\",\"category\":\"top\",\"label\":\"olive green undershirt\",\"confidence\":0.75,\"parent\":\"black-dress\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.21,\"w\":0.38,\"h\":0.33}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"black witch hat\",\"confidence\":0.98,\"parent\":\"black-dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.04,\"w\":0.39,\"h\":0.18}},{\"id\":\"black-leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.95,\"parent\":\"black-dress\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.35,\"y\":0.55,\"w\":0.3,\"h\":0.2}},{\"id\":\"black-shoes\",\"category\":\"footwear\",\"label\":\"black shoes\",\"confidence\":0.8,\"parent\":\"black-leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.7,\"w\":0.12,\"h\":0.07}},{\"id\":\"cardboard-mortar\",\"category\":\"prop\",\"label\":\"cardboard witch mortar\",\"confidence\":0.95,\"parent\":\"black-dress\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.12,\"y\":0.51,\"w\":0.59,\"h\":0.48}},{\"id\":\"paddle-staff\",\"category\":\"prop\",\"label\":\"paddle staff\",\"confidence\":0.75,\"parent\":\"black-dress\",\"side\":\"left\",\"copies\":1,\"box\":{\"x\":0.0,\"y\":0.43,\"w\":0.9,\"h\":0.06}}]}"
+}

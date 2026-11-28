@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "steampunk-london",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:30:10.289Z",
+ "usage": {
+  "promptTokens": 3386,
+  "completionTokens": 898,
+  "cost": 0.0007876
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"white ruffled blouse with high collar\",\"confidence\":0.8,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.31,\"w\":0.22,\"h\":0.3}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"black steampunk corset bodice\",\"confidence\":0.8,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.36,\"w\":0.15,\"h\":0.25}},{\"id\":\"jacket\",\"category\":\"outer\",\"label\":\"short black jacket\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.28,\"y\":0.3,\"w\":0.2,\"h\":0.27}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"long black bustle skirt\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.17,\"y\":0.55,\"w\":0.37,\"h\":0.45}},{\"id\":\"boots\",\"category\":\"footwear\",\"label\":\"black boots\",\"confidence\":0.5,\"parent\":\"skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.18,\"y\":0.96,\"w\":0.1,\"h\":0.04}},{\"id\":\"hair-style\",\"category\":\"hair\",\"label\":\"red styled updo curls\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.25,\"w\":0.18,\"h\":0.14}},{\"id\":\"top-hat\",\"category\":\"headwear\",\"label\":\"grey top hat with gears\",\"confidence\":0.9,\"parent\":\"hair-style\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.35,\"y\":0.18,\"w\":0.15,\"h\":0.08}},{\"id\":\"belt\",\"category\":\"accessory\",\"label\":\"black and white belt\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.49,\"w\":0.08,\"h\":0.03}},{\"id\":\"gold-gun\",\"category\":\"prop\",\"label\":\"gold steampunk prop gun\",\"confidence\":0.8,\"parent\":\"blouse\",\"side\":\"right\",\"copies\":1,\"box\":{\"x\":0.56,\"y\":0.46,\"w\":0.08,\"h\":0.09}},{\"id\":\"gloves\",\"category\":\"accessory\",\"label\":\"white lace gloves\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.48,\"y\":0.46,\"w\":0.1,\"h\":0.12}}]}"
+}

@@ -1,3 +1,11 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "sourcing": {
+      "command": "npx",
+      "args": ["--yes", "tsx", "mcp/sourcing/server.ts"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
 }

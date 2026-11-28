@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "steampunk-goggles",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:10.996Z",
+ "usage": {
+  "promptTokens": 3911,
+  "completionTokens": 932,
+  "cost": 0.017142
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"cream off-shoulder blouse with gear trim\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.13,\"y\":0.5,\"w\":0.68,\"h\":0.4}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"black brocade corset\",\"confidence\":0.88,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.62,\"w\":0.5,\"h\":0.33}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"black skirt\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.82,\"w\":0.55,\"h\":0.18}},{\"id\":\"top-hat\",\"category\":\"headwear\",\"label\":\"black felt top hat with spikes\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.1,\"w\":0.48,\"h\":0.2}},{\"id\":\"hat-goggles\",\"category\":\"accessory\",\"label\":\"brass steampunk goggles on hat\",\"confidence\":0.9,\"parent\":\"top-hat\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.28,\"y\":0.12,\"w\":0.37,\"h\":0.15}},{\"id\":\"sunglasses\",\"category\":\"accessory\",\"label\":\"round blue-lens sunglasses\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.29,\"w\":0.31,\"h\":0.07}},{\"id\":\"choker\",\"category\":\"accessory\",\"label\":\"brown leather choker collar\",\"confidence\":0.8,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.42,\"w\":0.21,\"h\":0.07}},{\"id\":\"chain-necklace\",\"category\":\"accessory\",\"label\":\"gold chain with clock pendant and gears\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.19,\"y\":0.52,\"w\":0.58,\"h\":0.2}},{\"id\":\"tassel\",\"category\":\"accessory\",\"label\":\"cream tassel charm\",\"confidence\":0.55,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.28,\"y\":0.67,\"w\":0.08,\"h\":0.12}},{\"id\":\"belt-pouch\",\"category\":\"accessory\",\"label\":\"brown leather belt pouch with vials\",\"confidence\":0.85,\"parent\":\"corset\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.5,\"y\":0.83,\"w\":0.28,\"h\":0.14}}]}"
+}

@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "steampunk-goggles",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:37.588Z",
+ "usage": {
+  "promptTokens": 3911,
+  "completionTokens": 853,
+  "cost": 0.0008176
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"off-shoulder cream blouse with gold trim\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.13,\"y\":0.55,\"w\":0.66,\"h\":0.42}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"black lace corset bodice\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.69,\"w\":0.44,\"h\":0.31}},{\"id\":\"hair-style\",\"category\":\"hair\",\"label\":\"shoulder-length straight brown hair\",\"confidence\":0.3,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.27,\"w\":0.42,\"h\":0.38}},{\"id\":\"top-hat\",\"category\":\"headwear\",\"label\":\"black top hat\",\"confidence\":0.95,\"parent\":\"hair-style\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.11,\"w\":0.48,\"h\":0.23}},{\"id\":\"goggles\",\"category\":\"accessory\",\"label\":\"brass steampunk goggles\",\"confidence\":0.9,\"parent\":\"top-hat\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.29,\"y\":0.13,\"w\":0.34,\"h\":0.12}},{\"id\":\"round-sunglasses\",\"category\":\"accessory\",\"label\":\"round dark blue tinted glasses\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.33,\"w\":0.31,\"h\":0.1}},{\"id\":\"leather-choker\",\"category\":\"accessory\",\"label\":\"brown leather steampunk choker\",\"confidence\":0.75,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.46,\"w\":0.2,\"h\":0.1}},{\"id\":\"gear-chain-necklace\",\"category\":\"accessory\",\"label\":\"gold chain with gear charm necklace\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.6,\"w\":0.56,\"h\":0.2}},{\"id\":\"hip-pouch\",\"category\":\"accessory\",\"label\":\"brown leather pouch belt with gauges\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.52,\"y\":0.93,\"w\":0.26,\"h\":0.07}}]}"
+}

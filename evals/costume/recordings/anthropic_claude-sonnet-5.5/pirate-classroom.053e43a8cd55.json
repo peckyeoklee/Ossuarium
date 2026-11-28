@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "pirate-classroom",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:16.904Z",
+ "usage": {
+  "promptTokens": 3386,
+  "completionTokens": 638,
+  "cost": 0.013152
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"shirt\",\"category\":\"top\",\"label\":\"white button-up shirt\",\"confidence\":0.95,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.24,\"y\":0.27,\"w\":0.36,\"h\":0.31}},{\"id\":\"wig\",\"category\":\"hair\",\"label\":\"long black wig\",\"confidence\":0.85,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.23,\"y\":0.2,\"w\":0.25,\"h\":0.38}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"pirate tricorn hat with feather trim and skull emblem\",\"confidence\":0.95,\"parent\":\"wig\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.09,\"w\":0.34,\"h\":0.17}},{\"id\":\"eyepatch\",\"category\":\"accessory\",\"label\":\"black eye patch\",\"confidence\":0.9,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.18,\"w\":0.11,\"h\":0.06}},{\"id\":\"necklace\",\"category\":\"accessory\",\"label\":\"thin gold necklace\",\"confidence\":0.5,\"parent\":\"shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.41,\"y\":0.27,\"w\":0.07,\"h\":0.07}},{\"id\":\"trousers\",\"category\":\"bottom\",\"label\":\"black trousers\",\"confidence\":0.93,\"parent\":\"shirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.52,\"w\":0.25,\"h\":0.3}},{\"id\":\"boots\",\"category\":\"footwear\",\"label\":\"black knee-high boots\",\"confidence\":0.9,\"parent\":\"trousers\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.78,\"w\":0.22,\"h\":0.17}}]}"
+}

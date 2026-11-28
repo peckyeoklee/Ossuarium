@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "pirate-classroom",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:29:08.641Z",
+ "usage": {
+  "promptTokens": 2272,
+  "completionTokens": 588,
+  "cost": 0.003909
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.98,\"parts\":[{\"id\":\"white-shirt\",\"category\":\"top\",\"label\":\"white button-up shirt\",\"confidence\":0.95,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.236,\"y\":266,\"w\":0.354,\"h\":0.316}},{\"id\":\"black-trousers\",\"category\":\"bottom\",\"label\":\"black trousers\",\"confidence\":0.95,\"parent\":\"white-shirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.297,\"y\":518,\"w\":0.245,\"h\":0.297}},{\"id\":\"black-boots\",\"category\":\"footwear\",\"label\":\"black boots\",\"confidence\":0.95,\"parent\":\"black-trousers\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.313,\"y\":795,\"w\":0.209,\"h\":0.155}},{\"id\":\"black-wig\",\"category\":\"hair\",\"label\":\"long black wig\",\"confidence\":0.9,\"parent\":\"white-shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.222,\"y\":206,\"w\":0.187,\"h\":0.385}},{\"id\":\"pirate-hat\",\"category\":\"headwear\",\"label\":\"pirate hat with white trim\",\"confidence\":0.98,\"parent\":\"black-wig\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":83,\"w\":0.334,\"h\":0.18}},{\"id\":\"eye-patch\",\"category\":\"accessory\",\"label\":\"black eye patch\",\"confidence\":0.95,\"parent\":\"white-shirt\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.392,\"y\":176,\"w\":0.098,\"h\":0.061}}]}"
+}

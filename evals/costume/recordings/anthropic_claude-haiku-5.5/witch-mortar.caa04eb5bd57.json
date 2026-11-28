@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "witch-mortar",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:36.055Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 932,
+  "cost": 0.0008256
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.9,\"parts\":[{\"id\":\"robe\",\"category\":\"top\",\"label\":\"black witch robe\",\"confidence\":0.85,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.32,\"y\":0.26,\"w\":0.5,\"h\":0.5}},{\"id\":\"green-undershirt\",\"category\":\"top\",\"label\":\"olive green long-sleeve top under robe\",\"confidence\":0.55,\"parent\":\"robe\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.37,\"y\":0.26,\"w\":0.33,\"h\":0.3}},{\"id\":\"black-leggings\",\"category\":\"bottom\",\"label\":\"black leggings\",\"confidence\":0.7,\"parent\":\"robe\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.6,\"w\":0.3,\"h\":0.33}},{\"id\":\"black-cape\",\"category\":\"outer\",\"label\":\"black cape over shoulders\",\"confidence\":0.55,\"parent\":\"robe\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.7,\"y\":0.23,\"w\":0.17,\"h\":0.35}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"black wide-brim witch hat\",\"confidence\":0.95,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.04,\"w\":0.39,\"h\":0.22}},{\"id\":\"long-wig\",\"category\":\"hair\",\"label\":\"long dark wavy wig\",\"confidence\":0.4,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.18,\"w\":0.3,\"h\":0.3}},{\"id\":\"red-ribbon-choker\",\"category\":\"accessory\",\"label\":\"red ribbon tie at neck\",\"confidence\":0.6,\"parent\":\"robe\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.5,\"y\":0.25,\"w\":0.07,\"h\":0.2}},{\"id\":\"black-boots\",\"category\":\"footwear\",\"label\":\"black lace-up shoes\",\"confidence\":0.6,\"parent\":\"black-leggings\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.85,\"w\":0.14,\"h\":0.07}},{\"id\":\"cardboard-mortar\",\"category\":\"prop\",\"label\":\"cardboard mortar boat labeled as witch's mortar\",\"confidence\":0.75,\"parent\":\"robe\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.13,\"y\":0.6,\"w\":0.6,\"h\":0.4}},{\"id\":\"broom-stick\",\"category\":\"prop\",\"label\":\"long wooden broom handle\",\"confidence\":0.6,\"parent\":\"robe\",\"side\":\"left\",\"copies\":1,\"box\":{\"x\":0.0,\"y\":0.26,\"w\":0.88,\"h\":0.24}}]}"
+}

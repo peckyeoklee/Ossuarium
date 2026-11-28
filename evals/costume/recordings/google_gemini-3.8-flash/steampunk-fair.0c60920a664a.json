@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "steampunk-fair",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:29:03.794Z",
+ "usage": {
+  "promptTokens": 2288,
+  "completionTokens": 928,
+  "cost": 0.005196
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"cream ruffled pirate blouse\",\"confidence\":0.95,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.292,\"y\":308,\"w\":0.373,\"h\":0.203}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"brown striped underbust corset\",\"confidence\":0.95,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.392,\"y\":0.413,\"w\":0.218,\"h\":0.138}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"brown ruffled bustle skirt\",\"confidence\":0.95,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.301,\"y\":0.531,\"w\":0.366,\"h\":0.293}},{\"id\":\"petticoat\",\"category\":\"bottom\",\"label\":\"white tulle petticoat\",\"confidence\":0.95,\"parent\":\"skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.294,\"y\":0.609,\"w\":0.375,\"h\":0.151}},{\"id\":\"boots\",\"category\":\"footwear\",\"label\":\"brown lace-up leather boots\",\"confidence\":0.95,\"parent\":\"petticoat\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.419,\"y\":0.748,\"w\":0.177,\"h\":0.201}},{\"id\":\"goggles\",\"category\":\"accessory\",\"label\":\"steampunk goggles\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.404,\"y\":0.248,\"w\":0.104,\"h\":0.041}},{\"id\":\"necklace\",\"category\":\"accessory\",\"label\":\"steampunk gear necklace\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.48,\"y\":0.36,\"w\":0.057,\"h\":0.032}},{\"id\":\"belt-pouches\",\"category\":\"accessory\",\"label\":\"leather belt with pouches and chains\",\"confidence\":0.92,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.306,\"y\":0.485,\"w\":0.323,\"h\":0.116}},{\"id\":\"cotton-candy\",\"category\":\"prop\",\"label\":\"cotton candy on a stick\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"right\",\"copies\":1,\"box\":{\"x\":0.537,\"y\":0.296,\"w\":0.147,\"h\":0.118}}]}"
+}

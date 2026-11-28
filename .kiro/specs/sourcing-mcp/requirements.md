@@ -46,3 +46,12 @@ Revision 2 is based on research done on 2026-11-26 (sources in `design.md`): the
 
 ## Requirement 8: Evidence test
 1. A test SHALL check that every priced listing has source, URL, amount, currency and capture time, that no search link has a price, and that no `*.myshopify.com` URL is returned.
+
+## Requirement 9: Visual matches (revision 3, 2026-11-27)
+**User story:** As a cosplayer, I want the shop listings that look like the piece in my picture, so that "buy it" means a real item I can click, not a placeholder.
+1. The server SHALL expose `find_matches(label, country, imagePath? | imageBase64?)` and return at most 3 live listings, each with title, store, URL, image, amount in minor units, currency and capture time.
+2. WHEN a crop is given THEN the server SHALL search the Shopify Global Catalog with the crop in `catalog.like` and the label as `catalog.query` together (image-only search was tested and returns unrelated products).
+3. WHEN a crop is given and a vision model is configured THEN a visual check SHALL score each candidate 0–1 against the crop and drop those under 0.45. The first listing SHALL be the cheapest within 0.1 of the best score.
+4. IF the visual check fails THEN the server SHALL return the catalog's own order and say so in `note`, with `ranking: "catalog"`.
+5. Results SHALL be cached for at most 10 minutes. Crops SHALL NOT be stored.
+6. Google Lens through scraping resellers, Bing Visual Search (retired) and Amazon (no image search API) SHALL NOT be used. eBay Browse `search_by_image` MAY be added as a second source when keys are configured.

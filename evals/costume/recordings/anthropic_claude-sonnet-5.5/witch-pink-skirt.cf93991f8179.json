@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "witch-pink-skirt",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:05.567Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 771,
+  "cost": 0.014902
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"black-top\",\"category\":\"top\",\"label\":\"black blouse with collar\",\"confidence\":0.8,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.34,\"y\":0.3,\"w\":0.16,\"h\":0.2}},{\"id\":\"velvet-cloak\",\"category\":\"outer\",\"label\":\"black velvet hooded cloak\",\"confidence\":0.92,\"parent\":\"black-top\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.27,\"w\":0.55,\"h\":0.69}},{\"id\":\"pink-skirt\",\"category\":\"bottom\",\"label\":\"magenta skirt with black tattered overlay\",\"confidence\":0.88,\"parent\":\"black-top\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.49,\"w\":0.29,\"h\":0.38}},{\"id\":\"skirt-sash\",\"category\":\"accessory\",\"label\":\"black tie sash\",\"confidence\":0.5,\"parent\":\"pink-skirt\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.49,\"w\":0.1,\"h\":0.22}},{\"id\":\"lace-up-shoes\",\"category\":\"footwear\",\"label\":\"black lace-up shoes with striped laced socks\",\"confidence\":0.7,\"parent\":\"pink-skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.35,\"y\":0.82,\"w\":0.2,\"h\":0.15}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"tall black witch hat with feather trim and web\",\"confidence\":0.93,\"parent\":\"black-top\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.1,\"w\":0.42,\"h\":0.18}},{\"id\":\"glasses\",\"category\":\"accessory\",\"label\":\"purple-framed glasses\",\"confidence\":0.85,\"parent\":\"black-top\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.38,\"y\":0.22,\"w\":0.09,\"h\":0.025}},{\"id\":\"lipstick\",\"category\":\"makeup\",\"label\":\"dark pink lipstick\",\"confidence\":0.5,\"parent\":\"black-top\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.25,\"w\":0.04,\"h\":0.01}}]}"
+}

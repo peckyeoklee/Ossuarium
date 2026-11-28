@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "steampunk-goggles",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:29:04.111Z",
+ "usage": {
+  "promptTokens": 2308,
+  "completionTokens": 1667,
+  "cost": 0.00798225
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"cream-blouse\",\"category\":\"top\",\"label\":\"cream off-shoulder blouse\",\"confidence\":0.95,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.128,\"y\":0.485,\"w\":0.686,\"h\":0.412}},{\"id\":\"black-corset\",\"category\":\"top\",\"label\":\"black underbust corset\",\"confidence\":0.95,\"parent\":\"cream-blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.344,\"y\":0.562,\"w\":0.495,\"h\":0.435}},{\"id\":\"black-skirt\",\"category\":\"bottom\",\"label\":\"black skirt\",\"confidence\":0.75,\"parent\":\"cream-blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.319,\"y\":0.841,\"w\":0.498,\"h\":0.158}},{\"id\":\"top-hat\",\"category\":\"headwear\",\"label\":\"black top hat\",\"confidence\":0.98,\"parent\":\"cream-blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.269,\"y\":0.096,\"w\":0.481,\"h\":0.207}},{\"id\":\"hat-goggles\",\"category\":\"accessory\",\"label\":\"steampunk hat goggles\",\"confidence\":0.95,\"parent\":\"top-hat\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.285,\"y\":0.111,\"w\":0.364,\"h\":0.141}},{\"id\":\"round-sunglasses\",\"category\":\"accessory\",\"label\":\"round sunglasses\",\"confidence\":0.95,\"parent\":\"cream-blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.395,\"y\":0.294,\"w\":0.316,\"h\":0.075}},{\"id\":\"leather-choker\",\"category\":\"accessory\",\"label\":\"brown leather choker\",\"confidence\":0.9,\"parent\":\"cream-blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.413,\"y\":0.411,\"w\":0.21,\"h\":0.082}},{\"id\":\"shoulder-chain-jewelry\",\"category\":\"accessory\",\"label\":\"gear shoulder jewelry and chains\",\"confidence\":0.9,\"parent\":\"cream-blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.191,\"y\":0.54,\"w\":0.584,\"h\":0.245}},{\"id\":\"waist-pouch-belt\",\"category\":\"accessory\",\"label\":\"belt pouch with vials\",\"confidence\":0.9,\"parent\":\"cream-blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.496,\"y\":0.822,\"w\":0.306,\"h\":0.156}}]}"
+}

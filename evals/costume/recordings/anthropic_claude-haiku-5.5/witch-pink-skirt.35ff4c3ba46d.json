@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "witch-pink-skirt",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:34.923Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 655,
+  "cost": 0.0006871
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"black long-sleeve top\",\"confidence\":0.8,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.35,\"w\":0.3,\"h\":0.2}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"pink and black sheer layered skirt\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.27,\"y\":0.56,\"w\":0.34,\"h\":0.36}},{\"id\":\"cape\",\"category\":\"outer\",\"label\":\"long black velvet hooded cape\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.32,\"w\":0.56,\"h\":0.63}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"black witch hat with feather brim\",\"confidence\":0.92,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.2,\"y\":0.11,\"w\":0.42,\"h\":0.21}},{\"id\":\"boots\",\"category\":\"footwear\",\"label\":\"black lace-up boots\",\"confidence\":0.85,\"parent\":\"skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.35,\"y\":0.93,\"w\":0.23,\"h\":0.07}},{\"id\":\"glasses\",\"category\":\"accessory\",\"label\":\"purple tinted glasses\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.25,\"w\":0.11,\"h\":0.04}},{\"id\":\"neck-ribbon\",\"category\":\"accessory\",\"label\":\"black ribbon tie at neck\",\"confidence\":0.5,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.41,\"y\":0.36,\"w\":0.05,\"h\":0.1}}]}"
+}

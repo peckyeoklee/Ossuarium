@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "case": "steampunk-fair",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:39.685Z",
+ "usage": {
+  "promptTokens": 3596,
+  "completionTokens": 850,
+  "cost": 0.0007846
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"blouse\",\"category\":\"top\",\"label\":\"cream ruffled blouse with long puffed sleeves\",\"confidence\":0.95,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.29,\"y\":0.3,\"w\":0.37,\"h\":0.3}},{\"id\":\"corset\",\"category\":\"top\",\"label\":\"brown striped steampunk corset\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.39,\"y\":0.42,\"w\":0.2,\"h\":0.23}},{\"id\":\"skirt\",\"category\":\"bottom\",\"label\":\"brown satin overskirt with bustle and white tulle underskirt\",\"confidence\":0.9,\"parent\":\"blouse\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.29,\"y\":0.6,\"w\":0.38,\"h\":0.28}},{\"id\":\"boots\",\"category\":\"footwear\",\"label\":\"brown lace-up leather boots\",\"confidence\":0.92,\"parent\":\"skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.84,\"w\":0.2,\"h\":0.16}},{\"id\":\"hair-style\",\"category\":\"hair\",\"label\":\"long wavy red hair\",\"confidence\":0.6,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.4,\"y\":0.27,\"w\":0.16,\"h\":0.23}},{\"id\":\"goggles\",\"category\":\"headwear\",\"label\":\"brass steampunk goggles on head\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.42,\"y\":0.25,\"w\":0.1,\"h\":0.05}},{\"id\":\"necklace\",\"category\":\"accessory\",\"label\":\"layered metal chain necklace\",\"confidence\":0.7,\"parent\":\"blouse\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.47,\"y\":0.35,\"w\":0.09,\"h\":0.07}},{\"id\":\"pouch-belt\",\"category\":\"accessory\",\"label\":\"leather belt with pouches and keys\",\"confidence\":0.8,\"parent\":\"blouse\",\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.3,\"y\":0.48,\"w\":0.3,\"h\":0.2}},{\"id\":\"cotton-candy\",\"category\":\"prop\",\"label\":\"cotton candy\",\"confidence\":0.85,\"parent\":\"blouse\",\"side\":\"right\",\"copies\":1,\"box\":{\"x\":0.54,\"y\":0.33,\"w\":0.14,\"h\":0.14}}]}"
+}

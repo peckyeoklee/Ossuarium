@@ -1,0 +1,12 @@
+{
+ "model": "google/gemini-3.8-flash",
+ "case": "witch-pink-skirt",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:28:52.830Z",
+ "usage": {
+  "promptTokens": 2315,
+  "completionTokens": 1132,
+  "cost": 0.00598125
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"black-top\",\"category\":\"top\",\"label\":\"black top\",\"confidence\":0.9,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.357,\"y\":0.305,\"w\":0.13,\"h\":0.19}},{\"id\":\"witch-hat\",\"category\":\"headwear\",\"label\":\"feathered witch hat\",\"confidence\":0.95,\"parent\":\"black-top\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.204,\"y\":0.095,\"w\":0.419,\"h\":0.175}},{\"id\":\"black-cloak\",\"category\":\"outer\",\"label\":\"black velvet cloak\",\"confidence\":0.95,\"parent\":\"black-top\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.205,\"y\":0.273,\"w\":0.546,\"h\":0.687}},{\"id\":\"eyeglasses\",\"category\":\"accessory\",\"label\":\"eyeglasses\",\"confidence\":0.85,\"parent\":\"black-top\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.36,\"y\":0.216,\"w\":0.107,\"h\":0.027}},{\"id\":\"tattered-skirt\",\"category\":\"bottom\",\"label\":\"magenta tattered skirt\",\"confidence\":0.92,\"parent\":\"black-top\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.265,\"y\":0.492,\"w\":0.316,\"h\":0.354}},{\"id\":\"lace-up-boots\",\"category\":\"footwear\",\"label\":\"lace-up boots\",\"confidence\":0.9,\"parent\":\"tattered-skirt\",\"side\":\"bottom\",\"copies\":1,\"box\":{\"x\":0.351,\"y\":0.814,\"w\":0.202,\"h\":0.155}}]}"
+}

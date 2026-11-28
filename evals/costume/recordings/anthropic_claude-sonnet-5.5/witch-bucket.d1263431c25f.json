@@ -1,0 +1,12 @@
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "case": "witch-bucket",
+ "promptKey": "3127eca9c769",
+ "at": "2026-11-26T20:29:56.239Z",
+ "usage": {
+  "promptTokens": 3456,
+  "completionTokens": 377,
+  "cost": 0.010682
+ },
+ "text": "{\"view\":\"front\",\"viewConfidence\":0.95,\"parts\":[{\"id\":\"dress\",\"category\":\"top\",\"label\":\"black dress with lace neckline\",\"confidence\":0.6,\"parent\":null,\"side\":\"front\",\"copies\":1,\"box\":{\"x\":0.33,\"y\":0.45,\"w\":0.45,\"h\":0.55}},{\"id\":\"jacket\",\"category\":\"outer\",\"label\":\"black leather jacket\",\"confidence\":0.85,\"parent\":\"dress\",\"side\":\"back\",\"copies\":1,\"box\":{\"x\":0.31,\"y\":0.43,\"w\":0.5,\"h\":0.46}},{\"id\":\"hat\",\"category\":\"headwear\",\"label\":\"black witch hat with red ribbon lacing\",\"confidence\":0.95,\"parent\":\"dress\",\"side\":\"top\",\"copies\":1,\"box\":{\"x\":0.28,\"y\":0.08,\"w\":0.46,\"h\":0.3}},{\"id\":\"bucket\",\"category\":\"prop\",\"label\":\"purple pumpkin candy bucket\",\"confidence\":0.92,\"parent\":\"dress\",\"side\":\"left\",\"copies\":1,\"box\":{\"x\":0.04,\"y\":0.6,\"w\":0.28,\"h\":0.3}}]}"
+}
