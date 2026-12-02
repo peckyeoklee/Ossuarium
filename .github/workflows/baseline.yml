@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # code branch 1 and code branch 2 (see .kiro/specs/skeleton/design.md, Code locations)
       matrix:
         ref: [skeleton-papercraft, closet-necromancer]
     steps:
