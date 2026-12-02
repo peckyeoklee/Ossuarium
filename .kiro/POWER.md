@@ -1,13 +1,14 @@
-# Power outline: packsmith (optional)
+# Power outline: packsmith (optional, not built)
 
-A Kiro power in the Agent Plugins format. Steering is not part of a power, so pack rules ship as a skill.
+An outline only. It counts as a deliverable only if a real power directory with `plugin.json` and `skills/new-pack/SKILL.md` installs in a fresh workspace. Until then, do not claim it. Steering is not part of a power, so the pack steps ship as a skill.
 
 ```
 power-packsmith/
-  plugin.json     // name, description, activation keywords: pack, dissect, skeleton
+  plugin.json           // name, description, activation keywords: pack, ossuarium, skeleton
   skills/
-    new-pack/SKILL.md   // the /new-pack steps (same as steering/new-pack.md)
-  mcp.json        // points at the sourcing server
+    new-pack/SKILL.md   // generated from .kiro/steering/new-pack.md
 ```
 
-Install from GitHub into a fresh workspace and show "create a third pack" in under a minute in the video.
+`skills/new-pack/SKILL.md` duplicates `steering/new-pack.md`. Generate one from the other so they cannot drift; the steering file is the source.
+
+No `mcp.json` is included: the sourcing server is not built on this branch.
