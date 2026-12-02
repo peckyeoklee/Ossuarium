@@ -1,37 +1,26 @@
-# Design: sourcing-mcp (revision 2)
+# Design: sourcing-mcp (trimmed to the skeleton)
 
 ```
 mcp/sourcing/
   server.ts            // MCP stdio server, tool: find_listings
-  sources/
-    shopify.ts         // Shopify Global Catalog (MCP endpoint https://catalog.shopify.com/api/ucp/mcp), live, no key
-    catalogue.ts       // fixtures/catalogue.json, seeded
-    ebay.ts            // optional, eBay Browse API, needs keys
-    searchLinks.ts     // Amazon / eBay / Etsy search URLs per country, no price
-  units.ts             // read pack size from titles and variants, price per unit
-  cache.ts             // 10 min price cache, 24 h metadata cache, in memory only
-catalogue.schema.json
+  catalogue.ts         // fixtures/catalogue.json, seeded
+  searchLinks.ts       // Amazon / eBay / Etsy search URLs per country, no price
 ```
 
 ```ts
-type Unit = "sheet" | "m2" | "m" | "ml" | "g" | "piece";
 interface Listing {
   title: string; url: string; source: string;
   kind: "priced" | "search";
-  price?: { amount: number; currency: string; capturedAt: string; live: boolean; seeded: boolean;
-            pack: { quantity: number; unit: Unit } | null; perUnit: number | null; shipping?: number };
+  price?: { cents: number; currency: string; capturedAt: string; live: boolean; seeded: boolean };
 }
 ```
 
-The engine never imports this server. Apps and Kiro reach it over MCP; the engine receives an injected `Sourcer` (see engine-core Requirement 13) that an app implements by calling the tool.
+Core never imports this server. An app calls the tool and passes the result to the engine as `ctx.price` and to the pack's `links` module. Money is integer cents.
 
-## Research behind revision 2 (checked 2026-11-26)
-| Source | Status | Reference |
-| --- | --- | --- |
-| Shopify Global Catalog / Shop MCP | Works, no key, country filter; price cache ≤ 10 min, no standing database | shop.dev/docs/catalog-api, shopify.dev/docs/agents/catalog |
-| eBay Browse API | Keys needed; production access for Buy APIs may need an eBay Partner Network application (unverified until tried) | developer.ebay.com/api-docs/buy/static/buy-requirements.html |
-| Amazon PA-API 5 | Retired | webservices.amazon.com/paapi5/documentation |
-| Amazon Creators API | Needs an Associates account with 10 qualifying sales in 30 days | affiliate-program.amazon.com/creatorsapi/docs |
-| Google Content API for Shopping | Shut down 2026-08-18; Merchant API is for merchants only | developers.google.com/shopping-content/guides/deprecation-and-sunset |
-| OpenAI commerce protocol | Merchants upload feeds; no search API for other developers | developers.openai.com/commerce |
-| Etsy Open API v3 | Key plus manual approval; forbids use for AI training without consent | etsy.com/legal/api |
+The sourcing server is registered in `.kiro/settings/mcp.json` only in the commit that adds it (today the file is `{ "mcpServers": {} }`).
+
+## Optional, later
+`shopify.ts` (live catalogue, price cache at most 10 minutes, titles at most 24 hours, drop `*.myshopify.com`), `units.ts`, `cache.ts`, `ebay.ts`, `find_matches` and `openrouter.ts`. On `origin/closet-necromancer`: `mcp/sourcing/{find.ts,openrouter.ts,server.ts,shopify.ts,sourcing.test.ts}`, unverified.
+
+## Research note (checked 2026-11-26, not re-checked)
+Amazon PA-API is retired; the Amazon Creators API needs qualifying sales; Google's Content API for Shopping shut down 2026-08-18; OpenAI's commerce protocol has no search API for third parties; Etsy needs a key plus approval. These are the reasons the skeleton uses seeded data and search links first. Sources are listed in the previous revision's design (`git show origin/closet-necromancer:.kiro/specs/sourcing-mcp/design.md`).
