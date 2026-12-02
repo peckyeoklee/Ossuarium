@@ -1,11 +1,11 @@
 # Requirements: skeleton (engine name: Skeleton Key, product: Ossuarium)
 
 ## Introduction
-The skeleton is a generic engine: picture in, plan out, on any pack. The pipeline is Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. This spec merges and replaces engine-core, pack-contract and reconstruct-core. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
+The skeleton is a generic engine: picture in, plan out, on any pack. The pipeline is Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
 
 Status of the code: some of it exists on `origin/skeleton-papercraft` and `origin/closet-necromancer`, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
 
-Scope cuts, deliberate: the Pareto solver and the minutes dimension, sub-plans (kept as a typed extension point only), multi-reader fusion, and the removed `witchs-kitchen` spec.
+Scope cuts, deliberate: the exact multi-objective solver and the hands-on time dimension, sub-plans (kept as a typed extension point only), multi-reader fusion, and the removed `witchs-kitchen` spec.
 
 ## Glossary
 - **Part**: one component of the thing in the picture, with a category from the pack, a confidence from 0 to 1, and a parent in the part tree (one root).
@@ -90,10 +90,10 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 
 ## Not built
 - Sub-plans across packs: designed, not built (the old "remaining time" rule was circular and it has no demo value). One stretch task only.
-- Multi-reader fusion (`core/fuse.ts`), the AI reader's schema work beyond the injected function, and recorded-reading accuracy evals: later.
+- Merging the output of several readers, the AI reader's schema work beyond the injected function, and recorded-reading accuracy evals: later.
 - Live YouTube or Shopify results beyond replay: the demo uses seeded and replayed data.
 - `covers`, if it is dropped at the freeze: R6.4 and its test go with it.
-- Export as JSON or printable page (old engine-core 8.2): later, app level.
+- Export as JSON or printable page: later, app level.
 
 ## Later
 Apps are built later on top; see their specs (`monster-papercraft`, `closet-necromancer`).
