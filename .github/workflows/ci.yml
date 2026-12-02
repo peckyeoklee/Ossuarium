@@ -1,5 +1,9 @@
 name: ci
 
+# A green run on this branch proves almost nothing: vitest has passWithNoTests
+# and scripts/conformance.mjs is a stub that exits 0. It only shows that
+# dependencies install and configs parse, until tasks T-2 and T-3 land.
+
 on:
   push:
   pull_request:

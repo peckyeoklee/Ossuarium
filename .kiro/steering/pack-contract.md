@@ -13,4 +13,3 @@ The contract is listed once, in `.kiro/specs/skeleton/requirements.md` (R8) and 
 - A pack must not import from another pack's folder, and from `core/` only types, `definePack` and the reader interface.
 - A pack must not modify `core/`. If the contract seems insufficient, stop and propose a change to the skeleton spec instead.
 - After any change, `npm run conformance -- <pack-id>` must pass.
-#[[file:core/pack.ts]]
