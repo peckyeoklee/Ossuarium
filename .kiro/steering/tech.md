@@ -15,7 +15,7 @@ inclusion: always
 - Key-name rule: the reader's key is one generic reader key, read only by a server-side proxy or an eval, never by `core/` and never shipped to the browser. `OPENROUTER_API_KEY` in `.env` is the template used (see `.env.example`). Never commit a key.
 
 ## Honest claims
-- Never claim "live prices", "cheapest in the market", "child-safe" or "COPPA compliant", or any Crew status.
+- Never claim "live prices", "cheapest in the market", any compliance or safety certification claim, or any Crew status.
 - A new pack is "a day of work", not "one minute".
 - Proof that the engine is generic: an empty `git diff --stat core/` after adding a pack, plus conformance going red on a deliberately broken pack and green when fixed.
 - Test, eval and accuracy numbers come only from real committed output. Write "not run" when not run.

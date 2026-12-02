@@ -13,7 +13,7 @@ Use this as a checklist before writing the README, UI copy, the video script or 
 ## Forbidden
 - "Live prices" for seeded or replayed data.
 - "Cheapest in the market" or any claim about the whole market.
-- "Child-safe", "COPPA compliant" or any compliance claim.
+- Any compliance or safety certification claim.
 - Any Crew or hackathon status claim.
 - "One minute" for a new pack.
 - User counts, savings, accuracy or test numbers with no committed output behind them.

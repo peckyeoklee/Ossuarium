@@ -1,22 +1,22 @@
 # Tasks: skeleton
 
-Nothing is ticked: a box is ticked only when its verifying test is green, and nothing has been run green. Deadline Fri 4 Dec 2026 2:00 pm Pacific. "code exists on origin/skeleton-papercraft, unverified" means the file is on that branch and not on this one.
+Nothing is ticked: a box is ticked only when its verifying test is green, and nothing has been run green. Deadline Fri 4 Dec 2026 2:00 pm Pacific. "code exists on code branch 1, unverified" means the file is on that branch and not on this one.
 
 ## 1 Gate
-- [ ] T-1.1 Run `baseline.yml` on `skeleton-papercraft` and `closet-necromancer` and record pass or fail per step. _Requirements: R11.1_
+- [ ] T-1.1 Run `baseline.yml` on code branch 1 and code branch 2 and record pass or fail per step. _Requirements: R11.1_
   - Test: the `$GITHUB_STEP_SUMMARY` of the run. Status: not run.
 - [ ] T-1.2 Merge both code branches into main with a green baseline. _Requirements: R11.1_
-  - Test: `npm run typecheck`, `npm test`, `npm run conformance` on main. Status: not run; code on origin/skeleton-papercraft and origin/closet-necromancer.
+  - Test: `npm run typecheck`, `npm test`, `npm run conformance` on main. Status: not run; code on code branch 1 and code branch 2.
 
 ## 2 Pack contract, decision rule, model, evidence
 - [ ] T-2.1 Rewrite `core/types.ts` and `core/pack.ts` to the contract table (KEEP/REWRITE/DELETE in design.md). _Requirements: R8.1, R8.2, R8.3, R8.4, R8.7, R8.8_
-  - Test: `definepack-requires-fields`, `definepack-optional-defaults`, `definepack-recipes-required-for-recipe`, `definepack-names-field`, `subplans-field-typed`, `objective-default-and-override` in core/pack.test.ts. Status: code exists on origin/skeleton-papercraft, unverified (old contract).
+  - Test: `definepack-requires-fields`, `definepack-optional-defaults`, `definepack-recipes-required-for-recipe`, `definepack-names-field`, `subplans-field-typed`, `objective-default-and-override` in core/pack.test.ts. Status: code exists on code branch 1, unverified (old contract).
 - [ ] T-2.2 Money and validation: integer cents, RangeError naming the field. _Requirements: R9.1, R9.3_
   - Test: `money-is-integer-cents`, `validation-rangeerror-names-field` in core/rules.test.ts. Status: not started.
 - [ ] T-2.3 Price evidence check in `definePack` and a conformance law, plus the `cost` equals `price.cents` pairing check. _Requirements: R9.2, R9.4, R10.1_
   - Test: `rule-h-price-has-evidence`, `evidence-labels-and-no-estimates` in core/rules.test.ts, `option-cost-matches-price` in core/pack.test.ts. Status: not started.
 - [ ] T-2.4 Reader interface, replay label and default reader (rewrite `core/vision.ts`). _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5_
-  - Test: `read-returns-parts`, `read-failure-is-error`, `replay-is-labelled`, `default-reader-confirms-all` in core/read.test.ts; `core-has-no-sdk-import`. Status: code exists on origin/skeleton-papercraft, unverified.
+  - Test: `read-returns-parts`, `read-failure-is-error`, `replay-is-labelled`, `default-reader-confirms-all` in core/read.test.ts; `core-has-no-sdk-import`. Status: code exists on code branch 1, unverified.
 - [ ] T-2.5 Confirm: needsConfirm below 0.6, edits replan. _Requirements: R2.1, R2.2_
   - Test: `rule-a-needs-confirm-below-0.6` in core/rules.test.ts; `confirm-edits-replan` in core/engine.test.ts. Status: not started.
 - [ ] T-2.6 Write `core/model.ts` (at most 120 lines) with the tree check. _Requirements: R2.3, R3.1, R3.2, R3.3, R3.4, R3.5, R3.6_
@@ -34,21 +34,21 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
 - [ ] T-2.12 Decide, maxMakes pass with a visible default of unlimited. _Requirements: R5.9, R5.10_
   - Test: `rule-maxmakes-limits-recipes`, `maxmakes-default-unlimited`. Status: not started.
 - [ ] T-2.13 Assemble: shopping list, shared materials, `sharedSavings`, default search links, `covers`. _Requirements: R6.1, R6.2, R6.3, R6.4_
-  - Test: `assemble-has-list-totals-links`, `rule-i-shared-material-counted-once`, `default-links-are-search-only`, `covers-counted-once`. Status: code exists on origin/skeleton-papercraft (`assemble.ts`), unverified, needs rewrite.
+  - Test: `assemble-has-list-totals-links`, `rule-i-shared-material-counted-once`, `default-links-are-search-only`, `covers-counted-once`. Status: code exists on code branch 1 (`assemble.ts`), unverified, needs rewrite.
 - [ ] T-2.14 Verdict call after assemble. _Requirements: R7.1_
-  - Test: `verdict-called-on-plan` in core/engine.test.ts. Status: code exists on origin/skeleton-papercraft, unverified.
+  - Test: `verdict-called-on-plan` in core/engine.test.ts. Status: code exists on code branch 1, unverified.
 - [ ] T-2.15 Delete `core/solver.ts`, `core/subplan.ts`, their tests and `apps/hero/FrontierChart.tsx`. _Requirements: R5.2_
   - Test: `npm run typecheck` has no reference to the deleted files. Status: not started.
 - [ ] T-2.16 Sourcing evidence test on `mcp/sourcing`, and trim to `find_listings`, seeded catalogue and search links. _Requirements: R10.2_
-  - Test: `sourcing-evidence` in mcp/sourcing/sourcing.test.ts. Status: code exists on origin/closet-necromancer, unverified.
+  - Test: `sourcing-evidence` in mcp/sourcing/sourcing.test.ts. Status: code exists on code branch 2, unverified.
 
 ## 3 Conformance
 - [ ] T-3.1 Rewrite `core/conformance/laws.ts`, `suite.ts`, `generators.ts` and the example pack for rules a to k and maxMakes. _Requirements: R5.1, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.8, R5.9_
-  - Test: `npm run conformance -- example` runs every rule law. Status: code exists on origin/skeleton-papercraft, unverified (old solver laws).
+  - Test: `npm run conformance -- example` runs every rule law. Status: code exists on code branch 1, unverified (old solver laws).
 - [ ] T-3.2 Model laws: touches parent, no centre inside, height, mirror, invariance. _Requirements: R3.7, R3.8, R3.9_
   - Test: `law-touches-parent-no-centre-inside`, `law-height-and-mirror`, `law-translation-scale-invariance`. Status: not started.
 - [ ] T-3.3 Keep and extend the pack import rule test. _Requirements: R8.5_
-  - Test: `pack-import-rule` in core/conformance/imports.test.ts. Status: code exists on origin/skeleton-papercraft, unverified.
+  - Test: `pack-import-rule` in core/conformance/imports.test.ts. Status: code exists on code branch 1, unverified.
 - [ ] T-3.4 Genericity proof: add a second pack, `git diff --stat core/` is empty, conformance is red on a broken pack and green when fixed. _Requirements: R8.6_
   - Test: manual, the `genericity-proof` checklist in docs/HONESTY.md. Status: not started.
 

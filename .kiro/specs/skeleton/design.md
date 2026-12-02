@@ -1,6 +1,12 @@
 # Design: skeleton
 
-Pipeline: Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. Existing code is read from `git show origin/skeleton-papercraft:core/<file>`. Nothing below has been run green.
+Pipeline: Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. Existing code is read from code branch 1 (see Code locations): `git show <code branch 1>:core/<file>`. Nothing below has been run green.
+
+## Code locations
+| Name | Branch | Holds |
+|---|---|---|
+| code branch 1 | `origin/skeleton-papercraft` | engine core code, from which the keep/rewrite/delete table is read |
+| code branch 2 | `origin/closet-necromancer` | adds the sourcing server and the reader module |
 
 ## Pipeline data shapes
 ```ts
@@ -50,7 +56,7 @@ Rules: a pack imports nothing from another pack; from core it imports only types
 Folder: `packs/<id>/{index.ts, categories.ts, shapes.ts, skill.ts, options.ts, verdict.ts, samples/}`.
 
 ## core/model.ts (budget: at most 120 lines)
-Written fresh. Moving papercraft's `packs/papercraft/model.ts` into core was rejected: only about 60 lines of it are generic.
+Written fresh. Moving an existing pack's placement code into core was rejected: only about 60 lines of it are generic.
 ```ts
 export function buildModel(parts: Part[], priors: Shapes, s: { heightMm: number } // Settings.heightMm): Model;
 ```
@@ -72,7 +78,7 @@ Laws (conformance, in `core/conformance/laws.ts`): every part copy has one solid
 
 Passes 3 and 4 interact: choosing which recipes to keep uses per-part savings, then pass 4 reprices with sharing. This is a greedy order, not an optimum. Say so in the code comment and in the docs.
 
-## KEEP / REWRITE / DELETE (from `origin/skeleton-papercraft`)
+## KEEP / REWRITE / DELETE (from code branch 1)
 | File | Lines | Decision | Why |
 | --- | --- | --- | --- |
 | `core/types.ts` | 151 | REWRITE | drop `minutes`, `Constraints.minutes`, `SolverOption/Part`, `FrontierPoint`, frontier `Result`; add `kind`, null cost, `Price`, `covers`, `Settings`, `PartResult` |
@@ -97,7 +103,7 @@ Passes 3 and 4 interact: choosing which recipes to keep uses per-part savings, t
 | `core/vision.test.ts` | 201 | REWRITE | reader, replay label, timeout |
 | `apps/hero/FrontierChart.tsx` | | DELETE | the frontier is gone; a maxMakes slider replaces the budget sweep view |
 | `apps/hero/ExplainPanel.tsx`, `MeshView.tsx`, `mesh.ts`, tests | | KEEP (app level) | not touched by the skeleton work; revisit when apps return |
-Not in the table because they are not core: `packs/papercraft/*` and `apps/*` are pack and app code and are out of scope here. Files for picture-to-model and for merging several readers do not exist on either branch; `core/readers/ai.ts` exists only on `origin/closet-necromancer`.
+Not in the table because they are not core: `packs/*` and `apps/*` are pack and app code and are out of scope here. Files for picture-to-model and for merging several readers do not exist on either branch; `core/readers/ai.ts` exists only on code branch 2.
 
 ## Resolved contradictions
 | # | Old spec (file) | Conflict | Now |
@@ -118,5 +124,5 @@ Not in the table because they are not core: `packs/papercraft/*` and `apps/*` ar
 | 14 | engine-core 5.9 | 40 parts by 4 options under 50 ms | dropped with the Pareto solver |
 | 15 | engine-core 11, reconstruct-core R3 | multi-reader fusion | one injected reader; fusion in `## Not built` |
 | 16 | reconstruct-core R4.5, R4.6, R6.2 | axis within 15 degrees, IoU 0.8, accuracy 90% | dropped; numbers only from real output (honest claims) |
-| 17 | sourcing-mcp tasks 4 and 8 | ticked `[x]` | unticked, code on origin/closet-necromancer |
+| 17 | sourcing-mcp tasks 4 and 8 | ticked `[x]` | unticked, code on code branch 2 |
 | 18 | engine-core 8.2 | JSON and print export | later, app level |

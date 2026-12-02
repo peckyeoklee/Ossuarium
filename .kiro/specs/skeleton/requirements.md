@@ -3,9 +3,9 @@
 ## Introduction
 The skeleton is a generic engine: picture in, plan out, on any pack. The pipeline is Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
 
-Status of the code: some of it exists on `origin/skeleton-papercraft` and `origin/closet-necromancer`, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
+Status of the code: some of it exists on code branch 1 and code branch 2, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
 
-Scope cuts, deliberate: the exact multi-objective solver and the hands-on time dimension, sub-plans (kept as a typed extension point only), multi-reader fusion, and the removed `witchs-kitchen` spec.
+Scope cuts, deliberate: the exact multi-objective solver and the hands-on time dimension, sub-plans (kept as a typed extension point only), multi-reader fusion.
 
 ## Glossary
 - **Part**: one component of the thing in the picture, with a category from the pack, a confidence from 0 to 1, and a parent in the part tree (one root).
@@ -102,4 +102,4 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 - Export as JSON or printable page: later, app level.
 
 ## Later
-Apps are built later on top; see their specs (`monster-papercraft`, `closet-necromancer`).
+Apps are built later on top of the skeleton as packs and are specified separately.
