@@ -3,33 +3,34 @@ inclusion: always
 ---
 # Product
 
-Working name: **Dissect**. Rename before submission: "Ossuary", "Marrow" and "Autopsy" are already used by Kiroween 2026 repos, and this repo is named `ossuary-`.
+Product name: **Ossuarium**. Engine name: **Skeleton Key**. Pitch: **Picture in, plan out, on any pack.**
 
 ## What the skeleton is
-Dissect is a Skeleton Crew entry for Kiroween 2026. It is a skeleton for **picture → 3D model → buildable plan** apps:
+Skeleton Key is a generic engine. A picture goes in and a priced, buildable plan comes out. Domain knowledge lives in packs; the engine owns every stage's data shape and rules.
 
-Picture → **Read** (one or more readers: an AI vision model, a stroke reader, a fixture) → **Fuse** (merge the readings by confidence) → **Confirm** (the user fixes parts, view, what attaches to what) → **Reconstruct** (a 3D proxy model: one low-poly solid per part on a part tree) → **Judge** (2–4 ways to make each part) → **Solve** (exact best combination within budget, hands-on minutes and skill) → **Assemble** (ordered steps, joints, the built 3D model) → **Shop** (each part points at its raw materials with live, seeded or search links, plus one combined list) → **Verdict** (the pack's one-line answer).
+Pipeline (use exactly these names): **Read → Confirm → Model → Enumerate → Decide → Assemble → Verdict**.
 
-The engine owns every stage's data shape and rules. A pack supplies only domain knowledge: part categories, shape and depth priors, tiers, the skill scale, the objective, how to judge a part, the verdict, the theme, and test cases.
+1. **Read**: an injected reader turns a picture into parts, each with a confidence from 0 to 1. Any vision model works; core holds no SDK or key. A fixture or replay reader makes tests and demos deterministic, labelled "replayed".
+2. **Confirm**: a part with confidence strictly below 0.6 is `needsConfirm` and stays out of totals until confirmed (exactly 0.6 passes). The user can add, remove and rename parts.
+3. **Model**: a deterministic low-poly model built from the part tree and the pack's shape priors. If modelling fails, the plan still prices and shows "model unavailable".
+4. **Enumerate**: the pack's `options(part, ctx)` returns options. Prices arrive as `ctx.price`; a pack never fetches.
+5. **Decide**: per part, the best objective option within the user's skill and optional `maxMakes`.
+6. **Assemble**: shopping list (each real pack purchase counted once), totals, links, `sharedSavings`.
+7. **Verdict**: the pack's one-line answer.
 
-## What it is good at (fit criteria)
+A pack supplies only domain knowledge: categories, shape priors, the skill scale, options, the objective, the verdict and samples. The full contract is in `.kiro/specs/skeleton/requirements.md` (R8).
+
+## Fit criteria
 A domain fits when all of these hold:
-1. **One picture shows the parts.** The thing is made of visible, separable parts (a costume's wig, cape and boots; a monster's head, horns and legs).
-2. **The parts form a tree.** Each part attaches to one other part on a known side (horns on top of the head, cape behind the shoulders).
-3. **Low-poly is the right look.** A proxy of boxes, cylinders, cones, prisms, extruded outlines and flat cards is a faithful enough 3D reading for planning.
-4. **Each part has 2–4 ways to get it** (buy, own, modify, build; fold, flat, skip).
-5. **Costs and hands-on minutes add up across parts**, and one objective (money, or how far the result drifts from the picture) is worth minimising.
+1. One picture shows separable parts.
+2. The parts form a tree: each attaches to one parent, with one root.
+3. A low-poly model (boxes by default) is a faithful enough reading for planning.
+4. Each part has one or more ways to get it (buy, make, or already own).
+5. Costs add up across parts, and one objective (default: integer cents, lower is better) is worth minimising.
 
-Good fits: cosplay and costumes, papercraft and craft models, cardboard or foam props, model kits, party and yard decorations.
-Poor fits: dish photos (most ingredients are hidden, parts do not form a tree, and cooking time overlaps), photo-real 3D scanning, anything priced by live inventory.
+Poor fits: photo-real 3D scanning, things whose parts are mostly hidden, anything priced by live inventory.
 
-## Apps (the two that prove the skeleton)
-- **Monster Papercraft** (`apps/papercraft`): a child draws a monster on an in-app canvas; a teacher or parent gets a 3D paper preview, printable A4 nets with fold lines and glue tabs, and the verdict "Glues together · needs 3 sheets of A4". Drawings only, never photos of children.
-- **Closet Necromancer** (`apps/closet-necromancer`): a costume reference image → a 3D proxy on a mannequin → a buy/own/modify/build plan against an event deadline.
-- **Witch's Kitchen** is demoted to a recipe provider: costume `build` options may be kitchen sub-plans (fake blood, flour paste, tea-dye bath). It is not a picture-reading app.
+## Non-goals
+Accounts, payments, a mobile app, photo-real meshes, a live Amazon or Google Shopping integration, affiliate revenue claims, a time dimension (see the `maxMakes` limitation in the skeleton requirements).
 
-## Audience
-Papercraft: a teacher or parent planning a lesson, and a child aged 5 and up doing the building. Costume: someone making their first costume, with one event, a fixed budget and a deadline. The product is global: never assume a country, currency or store.
-
-## Non-goals for the hackathon
-Accounts, payments, a mobile app, photo-real meshes, a live Amazon or Google Shopping integration, affiliate revenue claims.
+Apps are built later on top; see their specs.
