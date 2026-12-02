@@ -3,7 +3,7 @@
 ## Introduction
 A small MCP server, `sourcing`, is the only place shopping listings come from. It turns a material and a country into listings with links, and it never invents a price. The skeleton needs only `find_listings`, a seeded catalogue, search links and an evidence test. `find_matches` and eBay are optional and later. The skeleton's `ctx.price` and `links` module (see `.kiro/specs/skeleton`) are fed from this server by an app; core never imports it.
 
-Trimmed on 2 Dec 2026 from revision 2. Removed from the skeleton scope: the visual-match requirement (old Req 9, `find_matches`), the UCP profile task, and `search_by_image`. The code for them stays on `origin/closet-necromancer`.
+Trimmed on 2 Dec 2026 from revision 2. Removed from the skeleton scope: the visual-match requirement (old Req 9, `find_matches`), the UCP profile task, and `search_by_image`. The code for them stays on code branch 2.
 
 ## Glossary
 - **Material**: a raw material with a search query and a unit (`sheet`, `m2`, `m`, `ml`, `g`, `piece`).
@@ -33,7 +33,7 @@ Trimmed on 2 Dec 2026 from revision 2. Removed from the skeleton scope: the visu
 2. The UI SHALL make no revenue or affiliate claims.
 
 ## Optional, later (not part of the skeleton)
-- Live Shopify Global Catalog source (no key, country filter, price cache at most 10 minutes). Code exists on origin/closet-necromancer, unverified.
+- Live Shopify Global Catalog source (no key, country filter, price cache at most 10 minutes). Code exists on code branch 2, unverified.
 - Pack size and price per unit reading from titles.
 - eBay Browse source (needs keys).
 - `find_matches` (visual matches through a vision model; the key is the reader's key, read only by this server, with `OPENROUTER_API_KEY` as the template used).

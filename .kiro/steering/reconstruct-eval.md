@@ -3,7 +3,7 @@ inclusion: manual
 ---
 # /reconstruct-eval
 
-Manual check of the Read and Model stages on real cases. The script `npm run eval:reconstruct` is not in `package.json` on this branch and its baseline is unverified: it comes from `origin/skeleton-papercraft` and has not been run here. If the script is missing, write "not run" and stop.
+Manual check of the Read and Model stages on real cases. The script `npm run eval:reconstruct` is not in `package.json` on this branch and its baseline is unverified: it comes from code branch 1 and has not been run here. If the script is missing, write "not run" and stop.
 
 1. Run `npm run eval:reconstruct`. Copy the `PASS` line.
 2. Run `npm run eval:reconstruct -- --strict`. It must exit 0 before any model task is marked done.

@@ -9,7 +9,7 @@ Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict.
 All in `.kiro/specs/`:
 - `skeleton/`: requirements, design, tasks for the engine and the pack contract.
 - `sourcing-mcp/`: seeded and live listings, search links, evidence test.
-- `monster-papercraft/`, `closet-necromancer/`: app specs, not part of the skeleton.
+- Apps are specified separately and built later on top of the skeleton.
 
 Rules for the AI live in `.kiro/steering/`; hooks in `.kiro/hooks/skeleton.json`, explained in `.kiro/HOOKS.md`.
 
