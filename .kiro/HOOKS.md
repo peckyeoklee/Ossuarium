@@ -1,6 +1,6 @@
 # Hooks
 
-The hooks live in `.kiro/hooks/skeleton.json` (Kiro v1 hook schema: `version`, `hooks[].trigger`, `matcher`, `action`). Trigger ids were checked on 2 Dec 2026 against [the Kiro v1 hooks page](https://kiro.dev/docs/ide/whats-new-v1/hooks/): `SessionStart`, `Stop`, `PostToolUse`, `PostFileSave` and `PostTaskExec` all appear there as written. Which surfaces run each trigger comes from [the hook types page](https://kiro.dev/docs/hooks/types/).
+The hooks live in `.kiro/hooks/skeleton.json` (Kiro v1 hook schema: `version`, `hooks[].trigger`, `matcher`, `action`). Trigger ids were re-fetched on 2 Dec 2026 from [the Kiro v1 hooks page](https://kiro.dev/docs/ide/whats-new-v1/hooks/) (page dated 21 August 2026). Its trigger table lists `SessionStart`, `Stop`, `UserPromptSubmit`, `PreTaskExec`, `PostTaskExec`, `PreToolUse`, `PostToolUse`, `PostFileCreate`, `PostFileSave` and `PostFileDelete`, and the legacy mapping shows `postTaskExecution` becoming `PostTaskExec` and `fileEdited` becoming `PostFileSave`. So all five ids used here appear as written. That page does not say which surfaces run each trigger. Which surfaces run each trigger comes from [the hook types page](https://kiro.dev/docs/hooks/types/).
 
 Every hook has an npm script of the same purpose. The scripts `laws`, `evidence` and `spec-sync` are not in `package.json` yet; they are task T-4.1 in `.kiro/specs/skeleton/tasks.md`. Until that task is done, the hooks that call them (`core-laws`) will fail. Nothing here has been run.
 
