@@ -14,7 +14,7 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
 - [ ] T-2.2 Money and validation: integer cents, RangeError naming the field. _Requirements: R9.1, R9.3_
   - Test: `money-is-integer-cents`, `validation-rangeerror-names-field` in core/rules.test.ts. Status: not started.
 - [ ] T-2.3 Price evidence check in `definePack` and a conformance law, plus the `cost` equals `price.cents` pairing check. _Requirements: R9.2, R9.4, R10.1_
-  - Test: `rule-h-price-has-evidence`, `evidence-labels-and-no-estimates` in core/rules.test.ts. Status: not started.
+  - Test: `rule-h-price-has-evidence`, `evidence-labels-and-no-estimates` in core/rules.test.ts, `option-cost-matches-price` in core/pack.test.ts. Status: not started.
 - [ ] T-2.4 Reader interface, replay label and default reader (rewrite `core/vision.ts`). _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5_
   - Test: `read-returns-parts`, `read-failure-is-error`, `replay-is-labelled`, `default-reader-confirms-all` in core/read.test.ts; `core-has-no-sdk-import`. Status: code exists on origin/skeleton-papercraft, unverified.
 - [ ] T-2.5 Confirm: needsConfirm below 0.6, edits replan. _Requirements: R2.1, R2.2_
