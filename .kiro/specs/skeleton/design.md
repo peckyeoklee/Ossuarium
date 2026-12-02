@@ -14,7 +14,7 @@ interface Option { id: string; partId: string; kind: "purchase" | "recipe" | "fr
   skill: Skill; cost: number | null;           // integer cents, null = unpriced
   price?: Price; covers?: string[]; materials?: MaterialNeed[] }
 interface Excluded { option: Option; reason: string }     // "needs skill 4", "no price found"
-interface Settings { skill: Skill; budget?: number; maxMakes?: number; own?: string[] } // own = declared part ids
+interface Settings { skill: Skill; heightMm: number; budget?: number; maxMakes?: number; own?: string[] } // own = declared part ids
 type PartResult =
   | { partId: string; status: "chosen"; option: Option; excluded: Excluded[] }
   | { partId: string; status: "blocked"; lowestSkillNeeded: Skill; excluded: Excluded[] }
@@ -52,7 +52,7 @@ Folder: `packs/<id>/{index.ts, categories.ts, shapes.ts, skill.ts, options.ts, v
 ## core/model.ts (budget: at most 120 lines)
 Written fresh. Moving papercraft's `packs/papercraft/model.ts` into core was rejected: only about 60 lines of it are generic.
 ```ts
-export function buildModel(parts: Part[], priors: Shapes, s: { heightMm: number }): Model;
+export function buildModel(parts: Part[], priors: Shapes, s: { heightMm: number } // Settings.heightMm): Model;
 ```
 1. `checkTree(parts)`: exactly one root, every parent exists, no cycle; the error names the part (about 15 lines).
 2. Scale: mm per unit = target height divided by the whole tree's extent.
@@ -102,7 +102,7 @@ Not in the table because they are not core: `packs/papercraft/*` and `apps/*` ar
 ## Resolved contradictions
 | # | Old spec (file) | Conflict | Now |
 | --- | --- | --- | --- |
-| 1 | engine-core 3.1 vs pack-contract 3.2 | 2 to 4 options "returned" vs "in total (available plus excluded)" | No count rule; at least one option per part in total. Assumption, see findings. |
+| 1 | engine-core 3.1 vs pack-contract 3.2 | 2 to 4 options "returned" vs "in total (available plus excluded)" | No count rule; at least one option per part in total. Assumption (no source document): a part with no option at all is a pack error, so the pack must return at least one option per part, and `definePack` or conformance reports it. |
 | 2 | engine-core 5.5 | tie-break by fewest minutes | lower skill, then lower option id (rule c) |
 | 3 | engine-core 5.6 | "closest plan" plus `suggestions` | no infeasible state: `blocked`, `unpriced`, overage (rules e, g, k) |
 | 4 | engine-core 7.1, pack-contract R4 | sub-plan solved "with the remaining time", circular | cut; typed stub only |

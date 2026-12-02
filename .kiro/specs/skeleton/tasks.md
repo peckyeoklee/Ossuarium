@@ -3,9 +3,9 @@
 Nothing is ticked: a box is ticked only when its verifying test is green, and nothing has been run green. Deadline Fri 4 Dec 2026 2:00 pm Pacific. "code exists on origin/skeleton-papercraft, unverified" means the file is on that branch and not on this one.
 
 ## 1 Gate
-- [ ] T-1.1 Run `baseline.yml` on `skeleton-papercraft` and `closet-necromancer` and record pass or fail per step. _Requirements: R8.6_
+- [ ] T-1.1 Run `baseline.yml` on `skeleton-papercraft` and `closet-necromancer` and record pass or fail per step. _Requirements: R11.1_
   - Test: the `$GITHUB_STEP_SUMMARY` of the run. Status: not run.
-- [ ] T-1.2 Merge both code branches into main with a green baseline. _Requirements: R8.6_
+- [ ] T-1.2 Merge both code branches into main with a green baseline. _Requirements: R11.1_
   - Test: `npm run typecheck`, `npm test`, `npm run conformance` on main. Status: not run; code on origin/skeleton-papercraft and origin/closet-necromancer.
 
 ## 2 Pack contract, decision rule, model, evidence
@@ -13,7 +13,7 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
   - Test: `definepack-requires-fields`, `definepack-optional-defaults`, `definepack-recipes-required-for-recipe`, `definepack-names-field`, `subplans-field-typed`, `objective-default-and-override` in core/pack.test.ts. Status: code exists on origin/skeleton-papercraft, unverified (old contract).
 - [ ] T-2.2 Money and validation: integer cents, RangeError naming the field. _Requirements: R9.1, R9.3_
   - Test: `money-is-integer-cents`, `validation-rangeerror-names-field` in core/rules.test.ts. Status: not started.
-- [ ] T-2.3 Price evidence check in `definePack` and a conformance law. _Requirements: R9.2, R10.1_
+- [ ] T-2.3 Price evidence check in `definePack` and a conformance law, plus the `cost` equals `price.cents` pairing check. _Requirements: R9.2, R9.4, R10.1_
   - Test: `rule-h-price-has-evidence`, `evidence-labels-and-no-estimates` in core/rules.test.ts. Status: not started.
 - [ ] T-2.4 Reader interface, replay label and default reader (rewrite `core/vision.ts`). _Requirements: R1.1, R1.2, R1.3, R1.4, R1.5_
   - Test: `read-returns-parts`, `read-failure-is-error`, `replay-is-labelled`, `default-reader-confirms-all` in core/read.test.ts; `core-has-no-sdk-import`. Status: code exists on origin/skeleton-papercraft, unverified.
@@ -50,7 +50,7 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
 - [ ] T-3.3 Keep and extend the pack import rule test. _Requirements: R8.5_
   - Test: `pack-import-rule` in core/conformance/imports.test.ts. Status: code exists on origin/skeleton-papercraft, unverified.
 - [ ] T-3.4 Genericity proof: add a second pack, `git diff --stat core/` is empty, conformance is red on a broken pack and green when fixed. _Requirements: R8.6_
-  - Test: `genericity-proof` checklist in docs/HONESTY.md. Status: not started.
+  - Test: manual, the `genericity-proof` checklist in docs/HONESTY.md. Status: not started.
 
 ## 4 Docs, scripts, release
 - [ ] T-4.1 Add npm scripts for every hook: `laws` (`vitest run core`), `conformance -- <id>`, `evidence`, `spec-sync`, with `check` and `typecheck` kept. _Requirements: R10.3_
@@ -59,9 +59,9 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
   - Test: `npm run evidence` scan. Status: not started.
 - [ ] T-4.3 Feature freeze Fri 4 Dec 2026 6:00 am Pacific. Cut `covers` and `shape: null` first if either is red. _Requirements: R6.4, R3.4_
   - Test: `npm run check` and `npm run conformance` green at the freeze. Status: not started.
-- [ ] T-4.4 Tagged commit after the freeze. _Requirements: R8.6_
+- [ ] T-4.4 Tagged commit after the freeze. _Requirements: R11.2_
   - Test: `git tag --points-at HEAD` shows the tag. Status: not started.
-- [ ] T-4.5 Test a fresh clone with the README commands. _Requirements: R8.6_
+- [ ] T-4.5 Test a fresh clone with the README commands. _Requirements: R11.2_
   - Test: a clean clone runs the README commands to green. Status: not started.
 - [ ] T-4.6 Stretch: implement `subPlans` resolution. _Requirements: R8.7_
   - Test: `subplans-field-typed` stays green, plus a new test if built. Status: stretch, not started.
