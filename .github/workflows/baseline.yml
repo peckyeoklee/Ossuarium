@@ -1,0 +1,55 @@
+name: baseline
+
+# Manual run that measures the two code branches. Failures do not stop the run;
+# the summary shows pass/fail and the last 40 lines of each log.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [skeleton-papercraft, closet-necromancer]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Both branches have package-lock.json.
+      - run: npm ci
+      - id: typecheck
+        continue-on-error: true
+        run: npm run typecheck 2>&1 | tee typecheck.log; exit "${PIPESTATUS[0]}"
+      - id: test
+        continue-on-error: true
+        run: npm test 2>&1 | tee test.log; exit "${PIPESTATUS[0]}"
+      - id: conformance
+        continue-on-error: true
+        run: npm run conformance 2>&1 | tee conformance.log; exit "${PIPESTATUS[0]}"
+      - name: Write summary
+        if: always()
+        shell: bash
+        env:
+          REF: ${{ matrix.ref }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          CONFORMANCE: ${{ steps.conformance.outcome }}
+        run: |
+          {
+            echo "## Baseline for ref: ${REF}"
+            for pair in "typecheck:${TYPECHECK}" "test:${TEST}" "conformance:${CONFORMANCE}"; do
+              name="${pair%%:*}"
+              outcome="${pair#*:}"
+              echo "### npm run ${name}: ${outcome}"
+              echo '```'
+              if [ -f "${name}.log" ]; then tail -n 40 "${name}.log"; else echo "no log"; fi
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
