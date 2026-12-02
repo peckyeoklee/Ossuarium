@@ -1,20 +1,22 @@
 # Hooks
 
-The hooks live in `.kiro/hooks/skeleton.json` (Kiro v1 hook schema: `version`, `hooks[].trigger`, `matcher`, `action`). Trigger names follow https://kiro.dev/docs/ide/whats-new-v1/hooks/.
+The hooks live in `.kiro/hooks/skeleton.json` (Kiro v1 hook schema: `version`, `hooks[].trigger`, `matcher`, `action`). Trigger ids were checked on 2 Dec 2026 against [the Kiro v1 hooks page](https://kiro.dev/docs/ide/whats-new-v1/hooks/): `SessionStart`, `Stop`, `PostToolUse`, `PostFileSave` and `PostTaskExec` all appear there as written. Which surfaces run each trigger comes from [the hook types page](https://kiro.dev/docs/hooks/types/).
 
-| Name | Trigger | Matcher | Action | Why |
-| --- | --- | --- | --- | --- |
-| list-packs | SessionStart | — | prints the packs | Kiro knows which packs exist |
-| core-laws | PostFileSave | `core/*.ts` | `npx vitest run core` | engine edits cannot silently break the solver, tree or reconstruction laws |
-| pack-conformance | PostFileSave | `packs/<id>/…` | `npm run conformance -- <id>` via `scripts/conformance-for-file.mjs` | every pack edit is checked against the contract (demo: red → green) |
-| spec-sync | PostFileSave | `.kiro/specs/*/requirements.md` | agent prompt | design and tasks stay in step with requirements |
-| check-after-task | PostTaskExec | — | `npm run check` (typecheck + tests) | spec tasks keep the repo green |
-| typecheck-on-stop | Stop | — | `npm run typecheck` | the repo is green between sessions |
-| price-has-evidence | PostToolUse | `sourcing` | agent prompt | enforces `steering/evidence.md` once the sourcing server exists |
+Every hook has an npm script of the same purpose. The scripts `laws`, `evidence` and `spec-sync` are not in `package.json` yet; they are task T-4.1 in `.kiro/specs/skeleton/tasks.md`. Until that task is done, the hooks that call them (`core-laws`) will fail. Nothing here has been run.
 
-Manual command: `.kiro/steering/reconstruct-eval.md` runs as `/reconstruct-eval`.
+| Name | Trigger | Matcher | Action | npm script | Why |
+| --- | --- | --- | --- | --- | --- |
+| core-laws | PostFileSave | `core/**/*.ts` | `npm run laws` (`vitest run core`) | `laws` | an engine edit cannot silently break the decision rule, tree or model laws |
+| pack-conformance | PostFileSave | `packs/<id>/...` | `npm run conformance` (all packs) | `conformance -- <id>` for one pack | every pack edit is checked against the contract (demo: red, then green) |
+| spec-sync | PostFileSave | `core/**/*.ts`, `packs/**/*.ts` | agent prompt: update the matching task's Status, tick only with a green test | `spec-sync` | tasks stay in step with code, and nothing is ticked without a green test |
+| check-after-task | PostTaskExec | none | `npm run check` (typecheck + tests) | `check` | spec tasks keep the repo green |
+| typecheck-on-stop | Stop | none | `npm run typecheck` | `typecheck` | the repo is green between sessions |
+| price-has-evidence | PostToolUse | `sourcing` | agent prompt | `evidence` | kept because rules (g) and (h) are enforced in code and conformance (`definePack` and a law reject a priced option without source and date); the hook catches a bad tool result earlier |
 
-Caveats:
-- File triggers fire when the agent saves a file. Test whether a human save triggers them before filming.
-- `PostFileSave` and `PostTaskExec` work in the IDE and CLI V3, not Kiro Web.
-- The sourcing MCP server is not built, so `.kiro/settings/mcp.json` registers no server yet.
+Surfaces:
+- File-save and task hooks (`PostFileSave`, `PostTaskExec`) fire in the IDE and CLI V3, not in Kiro Web.
+- Kiro Web runs Prompt Submit, Agent Stop, Session Start, Pre Tool Use and Post Tool Use only. There, `core-laws`, `pack-conformance`, `spec-sync` and `check-after-task` do not fire; run the npm scripts by hand.
+- `price-has-evidence` needs the sourcing server, which is not registered on this branch (`.kiro/settings/mcp.json` has no server), so it never fires yet.
+- The file triggers are documented as firing on saves by the agent. Test whether a human save triggers them before filming.
+
+Manual command: `.kiro/steering/reconstruct-eval.md` runs as `/reconstruct-eval` (baseline unverified).
