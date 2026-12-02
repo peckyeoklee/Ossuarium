@@ -34,7 +34,7 @@ Scope cuts, deliberate: the exact multi-objective solver and the hands-on time d
 5. WHEN an option has kind `recipe` THEN the engine SHALL derive its material quantities from the part's solid (area or volume times the recipe factor). _Verified by: `recipe-quantity-from-solid` in core/model.test.ts_
 6. The model SHALL be a pure function of the confirmed parts, the priors and the settings. _Verified by: `model-is-deterministic` in core/model.test.ts_
 7. The model SHALL place every non-root solid within 2 mm of its parent, with no solid's centre inside another solid. _Verified by: `law-touches-parent-no-centre-inside` in core/conformance/laws.ts_
-8. The model's overall height SHALL be within 1% of the target height, and mirror copies SHALL be symmetric within 1 mm. _Verified by: `law-height-and-mirror` in core/conformance/laws.ts_
+8. The model's overall height SHALL be within 1% of the target height (`Settings.heightMm`, supplied by the app), and mirror copies SHALL be symmetric within 1 mm. _Verified by: `law-height-and-mirror` in core/conformance/laws.ts_
 9. The model SHALL be unchanged when the picture is translated or uniformly scaled. _Verified by: `law-translation-scale-invariance` in core/conformance/laws.ts_
 
 ## R4 Enumerate
@@ -74,7 +74,7 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 3. WHERE any option has kind `recipe` THEN the pack SHALL supply `recipes`. _Verified by: `definepack-recipes-required-for-recipe` in core/pack.test.ts_
 4. IF `definePack` finds an invalid pack THEN it SHALL throw an error naming the field. _Verified by: `definepack-names-field` in core/pack.test.ts_
 5. A pack SHALL NOT import from another pack, SHALL import from core only types, `definePack` and the reader interface, and SHALL NOT modify core. _Verified by: `pack-import-rule` in core/conformance/imports.test.ts_
-6. WHEN a pack is added THEN `git diff --stat core/` SHALL be empty, and conformance SHALL go red on a deliberately broken pack and green when it is fixed. _Verified by: `genericity-proof` in docs/HONESTY.md checklist plus `npm run conformance -- <id>`_
+6. WHEN a pack is added THEN `git diff --stat core/` SHALL be empty, and conformance SHALL go red on a deliberately broken pack and green when it is fixed. _Verified by: manual. The `genericity-proof` checklist in docs/HONESTY.md plus `npm run conformance -- <id>` output; no script checks the empty diff_
 7. The `subPlans?` field SHALL exist typed as an extension point and is designed, not built. _Verified by: `subplans-field-typed` in core/pack.test.ts_
 8. The pack contract's `objective` SHALL default to integer cents, lower is better, and a pack MAY override unit, format and comparison. _Verified by: `objective-default-and-override` in core/pack.test.ts_
 
@@ -83,10 +83,16 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 2. A price SHALL carry cents, currency, source name, URL, capture date and kind (`live`, `seeded` or `replayed`), `definePack` and a conformance law SHALL reject any priced option without source and date (a runtime check), and no estimated price SHALL exist. Rule (h). _Verified by: `rule-h-price-has-evidence` in core/rules.test.ts_
 3. IF cents are non-integer or negative, copies are below 1, or a value is NaN THEN the engine SHALL throw a RangeError naming the field. _Verified by: `validation-rangeerror-names-field` in core/rules.test.ts_
 
+4. WHERE an option has both `cost` and `price` THEN `definePack` SHALL require `cost` to equal `price.cents`, and SHALL require `price` to be absent when `cost` is null. _Verified by: `option-cost-matches-price` in core/pack.test.ts_
+
 ## R10 Evidence
 1. The engine SHALL label every price `live`, `seeded` or `replayed` and SHALL show "no price found" instead of an estimate. _Verified by: `evidence-labels-and-no-estimates` in core/rules.test.ts_
 2. The sourcing server SHALL return every priced listing with source, URL, amount, currency, capture time and kind, SHALL return no price on a search link, and SHALL return no `*.myshopify.com` URL. _Verified by: `sourcing-evidence` in mcp/sourcing/sourcing.test.ts_
 3. The docs and UI SHALL NOT state a number (users, savings, accuracy, test results) unless it comes from a committed output. _Verified by: `npm run evidence` scan of README and docs_
+
+## R11 Release gate
+1. WHEN the code branches are merged THEN typecheck, tests and conformance SHALL be green on main before any pack or app work. _Verified by: manual. `baseline.yml` run summary, then the same three commands on main_
+2. WHEN the feature freeze passes THEN a tagged commit SHALL exist and a fresh clone SHALL run the README commands to green. _Verified by: manual. `git tag --points-at HEAD` and a clean-clone run_
 
 ## Not built
 - Sub-plans across packs: designed, not built (the old "remaining time" rule was circular and it has no demo value). One stretch task only.

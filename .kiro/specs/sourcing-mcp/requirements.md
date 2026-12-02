@@ -7,12 +7,12 @@ Trimmed on 2 Dec 2026 from revision 2. Removed from the skeleton scope: the visu
 
 ## Glossary
 - **Material**: a raw material with a search query and a unit (`sheet`, `m2`, `m`, `ml`, `g`, `piece`).
-- **Listing**: one way to buy it: title, URL, source, kind (`priced` or `search`), and for priced listings the amount, currency, capture time and kind (`live` or `seeded`).
+- **Listing**: one way to buy it: title, URL, source, kind (`priced` or `search`), and for priced listings the amount, currency, capture time and kind (`live` or `seeded`). The `replayed` price kind is set by the core replay reader, never by this server.
 - **Search link**: a plain link to a store's search page. It carries no price.
 
 ## Requirement 1: Tool `find_listings`
 1. The server SHALL expose `find_listings(query: string, unit: string, country: string, max?: number)`.
-2. It SHALL return priced listings first (cheapest price per unit first), then search links, drawing on the seeded catalogue and, when available, the live Shopify source.
+2. It SHALL return priced listings first (cheapest listed price first; ordering by price per unit needs the optional pack-size reading, task 6), then search links, drawing on the seeded catalogue and, when available, the live Shopify source.
 3. Every priced listing SHALL carry source name, URL, amount in integer cents, currency, capture time and a kind that is `live` or `seeded`.
 4. IF no source returns a priced listing THEN the tool SHALL still return search links, and SHALL NOT return an estimated price.
 5. The server SHALL require a country (ISO 3166-1 alpha-2) and SHALL NOT assume one.
