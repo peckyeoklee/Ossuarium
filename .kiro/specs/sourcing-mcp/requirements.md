@@ -13,20 +13,20 @@ Trimmed on 2 Dec 2026 from revision 2. Removed from the skeleton scope: the visu
 ## Requirement 1: Tool `find_listings`
 1. The server SHALL expose `find_listings(query: string, unit: string, country: string, max?: number)`.
 2. It SHALL return priced listings first (cheapest price per unit first), then search links, drawing on the seeded catalogue and, when available, the live Shopify source.
-3. Every priced listing SHALL carry source name, URL, amount in minor units, currency, capture time and whether it is `live` or `seeded`.
+3. Every priced listing SHALL carry source name, URL, amount in integer cents, currency, capture time and a kind that is `live` or `seeded`.
 4. IF no source returns a priced listing THEN the tool SHALL still return search links, and SHALL NOT return an estimated price.
 5. The server SHALL require a country (ISO 3166-1 alpha-2) and SHALL NOT assume one.
 
 ## Requirement 2: Seeded catalogue (always available)
 1. The server SHALL read `fixtures/catalogue.json`: entries copied by a person from a public shop page, each with amount, currency, source, URL, pack size, unit and capture date. Nothing in it is fetched by code.
-2. Seeded listings SHALL carry `seeded: true`, and any UI SHALL show "seeded" and the capture date.
+2. Seeded listings SHALL carry kind `seeded`, and any UI SHALL show "seeded" and the capture date.
 
 ## Requirement 3: Search links (no price)
 1. The server SHALL build search links for Amazon, eBay and Etsy using the store's site for the country when it has one, and SHALL omit a store that has none.
 2. A search link SHALL be labelled "search on <store>" and SHALL never show a price.
 
 ## Requirement 4: Evidence test
-1. A test SHALL check that every priced listing has source, URL, amount, currency and capture time, that no search link has a price, and that no `*.myshopify.com` URL is returned.
+1. A test SHALL check that every priced listing has source, URL, amount, currency, capture time and kind, that no search link has a price, and that no `*.myshopify.com` URL is returned.
 
 ## Requirement 5: Excluded sources
 1. The server SHALL NOT call Amazon or Google Shopping APIs, SHALL NOT use resellers that scrape search engines, and SHALL NOT scrape any site.

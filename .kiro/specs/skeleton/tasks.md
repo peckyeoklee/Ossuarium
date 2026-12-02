@@ -44,7 +44,7 @@ Nothing is ticked: a box is ticked only when its verifying test is green, and no
 
 ## 3 Conformance
 - [ ] T-3.1 Rewrite `core/conformance/laws.ts`, `suite.ts`, `generators.ts` and the example pack for rules a to k and maxMakes. _Requirements: R5.1, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.8, R5.9_
-  - Test: `npm run conformance -- example` runs every rule law. Status: code exists on origin/skeleton-papercraft, unverified (old Pareto laws).
+  - Test: `npm run conformance -- example` runs every rule law. Status: code exists on origin/skeleton-papercraft, unverified (old solver laws).
 - [ ] T-3.2 Model laws: touches parent, no centre inside, height, mirror, invariance. _Requirements: R3.7, R3.8, R3.9_
   - Test: `law-touches-parent-no-centre-inside`, `law-height-and-mirror`, `law-translation-scale-invariance`. Status: not started.
 - [ ] T-3.3 Keep and extend the pack import rule test. _Requirements: R8.5_

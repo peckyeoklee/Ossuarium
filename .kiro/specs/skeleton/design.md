@@ -60,7 +60,7 @@ export function buildModel(parts: Part[], priors: Shapes, s: { heightMm: number 
 4. Copies: copy 2 mirrors across the parent's mid-plane.
 5. Contact: slide a child along its joint normal until it touches the parent within 2 mm.
 6. `shape: null` parts get no solid (glue, finish).
-Laws (conformance, in `core/conformance/laws.ts`): every part copy has one solid; every non-root solid touches its parent within 2 mm; no centre inside another solid; height within 1% of target; mirror copies symmetric within 1 mm; translation and scale invariance; tree check. Dropped from the old reconstruct-core laws: long-axis within 15 degrees and projection IoU 0.8 (they need outlines and axis rules, not in the skeleton).
+Laws (conformance, in `core/conformance/laws.ts`): every part copy has one solid; every non-root solid touches its parent within 2 mm; no centre inside another solid; height within 1% of target; mirror copies symmetric within 1 mm; translation and scale invariance; tree check. Dropped from the old picture-to-model laws: long-axis within 15 degrees and projection IoU 0.8 (they need outlines and axis rules, not in the skeleton).
 `shape: null` and `covers` are in scope but low confidence: they are the first things to cut at the freeze.
 
 ## Decision passes (`core/decide.ts`, replaces `solver.ts`)
@@ -97,7 +97,7 @@ Passes 3 and 4 interact: choosing which recipes to keep uses per-part savings, t
 | `core/vision.test.ts` | 201 | REWRITE | reader, replay label, timeout |
 | `apps/hero/FrontierChart.tsx` | | DELETE | the frontier is gone; a maxMakes slider replaces the budget sweep view |
 | `apps/hero/ExplainPanel.tsx`, `MeshView.tsx`, `mesh.ts`, tests | | KEEP (app level) | not touched by the skeleton work; revisit when apps return |
-Not in the table because they are not core: `packs/papercraft/*` and `apps/*` are pack and app code and are out of scope here. `core/reconstruct.ts`, `core/fuse.ts` do not exist on either branch; `core/readers/ai.ts` exists only on `origin/closet-necromancer`.
+Not in the table because they are not core: `packs/papercraft/*` and `apps/*` are pack and app code and are out of scope here. Files for picture-to-model and for merging several readers do not exist on either branch; `core/readers/ai.ts` exists only on `origin/closet-necromancer`.
 
 ## Resolved contradictions
 | # | Old spec (file) | Conflict | Now |

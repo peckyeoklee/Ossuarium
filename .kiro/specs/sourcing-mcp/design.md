@@ -11,7 +11,7 @@ mcp/sourcing/
 interface Listing {
   title: string; url: string; source: string;
   kind: "priced" | "search";
-  price?: { cents: number; currency: string; capturedAt: string; live: boolean; seeded: boolean };
+  price?: { cents: number; currency: string; capturedAt: string; kind: "live" | "seeded" };
 }
 ```
 
