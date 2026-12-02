@@ -1,0 +1,27 @@
+# Tasks: engine-core
+
+- [ ] 1. Write `core/solver.ts` (the `round8` prototype is not in this repo) with property tests
+  - Brute-force cross-checks up to 6 parts, tie-heavy generators.
+  - _Requirements: 5.1–5.8_
+- [ ] 2. Add a performance test: 40 parts × 4 options under 50 ms
+  - _Requirements: 5.9_
+- [ ] 3. Implement `explain` output for every part and option
+  - _Requirements: 6.1_
+- [ ] 4. Define `types.ts` and the `vision.ts` interface with `fixture` and `model` providers
+  - Include a 15 s timeout and the `seeded` flag.
+  - _Requirements: 1.1–1.4_
+- [ ] 5. Implement `judge.ts`: model-proposed options clamped to the pack's difficulty scale; inventory adds `own` at cost 0
+  - _Requirements: 3.1–3.3_
+- [ ] 6. Moved: pricing is done in each priced pack's `judge` through the `sourcing` MCP tool (costume, kitchen)
+  - _Requirements: 4.1–4.2_
+- [ ] 7. Implement `subplan.ts`: resolve one level deep, carry the infeasible reason
+  - Property: an option's cost equals its solved sub-plan's cost.
+  - _Requirements: 7.1–7.3_
+- [ ] 8. Implement `assemble.ts`, plus JSON and print export
+  - _Requirements: 8.1–8.2_
+- [ ] 9. Implement the confirm-step re-run: only changed parts are re-judged
+  - _Requirements: 2.1–2.2_
+- [ ] 10. Hero screen components shared by the apps: frontier chart, slider, explain panel
+  - _Requirements: 5.7, 6.1_
+- [ ] 11. Call the pack's `verdict` from the session after assemble
+  - _Requirements: 9.1–9.3_
