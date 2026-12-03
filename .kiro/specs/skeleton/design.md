@@ -81,17 +81,17 @@ Passes 3 and 4 interact: choosing which recipes to keep uses per-part savings, t
 ## KEEP / REWRITE / DELETE (from code branch 1)
 | File | Lines | Decision | Why |
 | --- | --- | --- | --- |
-| `core/types.ts` | 151 | REWRITE | drop `minutes`, `Constraints.minutes`, `SolverOption/Part`, `FrontierPoint`, frontier `Result`; add `kind`, null cost, `Price`, `covers`, `Settings`, `PartResult` |
-| `core/pack.ts` | 123 | REWRITE | one contract table above; `options(part, ctx)`, `skillScale`, `shapes`, `samples`; drop `tiers`, `taxonomy`, `difficulty`, `judge` as required, `Fixture.budget/minutes/skill` |
+| `core/types.ts` | 151 | REWRITE | drop any duration field, `SolverOption/Part`, `FrontierPoint`, frontier `Result`; add `kind`, null cost, `Price`, `covers`, `Settings`, `PartResult` |
+| `core/pack.ts` | 123 | REWRITE | one contract table above; `options(part, ctx)`, `skillScale`, `shapes`, `samples`; drop `tiers`, `taxonomy`, `difficulty`, `judge` as required, `Fixture.budget/skill` and any duration |
 | `core/solver.ts` | 234 | DELETE | replaced by `core/decide.ts` |
 | `core/engine.ts` | 189 | REWRITE | keep the session shape and the changed-parts re-run; remove frontier and `pick` |
-| `core/assemble.ts` | 128 | REWRITE | keep step ordering and `Joint`; add shopping list, `sharedSavings`, links; remove minutes totals |
+| `core/assemble.ts` | 128 | REWRITE | keep step ordering and `Joint`; add shopping list, `sharedSavings`, links; remove duration totals |
 | `core/subplan.ts` | 50 | DELETE | sub-plans cut; keep a typed `subPlans?` field in `pack.ts` |
 | `core/vision.ts` | 134 | REWRITE | becomes the injected reader plus replay; keep the timeout wrapper and the seeded label |
 | `core/model.ts` | none | NEW | at most 120 lines |
-| `core/conformance/laws.ts` | 205 | REWRITE | verified: laws 5.1 to 5.8 and the frontier law assert Pareto, `minutes` and `closest`; replace with rules a to k, maxMakes and the model laws |
-| `core/conformance/suite.ts` | 153 | REWRITE | keep the shape; replace 3.2 (2 to 4 options), 3.6 (25% minutes); keep tree and ordering checks |
-| `core/conformance/generators.ts` | 75 | REWRITE | generate priced/null/own/recipe options and `covers`, not minutes |
+| `core/conformance/laws.ts` | 205 | REWRITE | verified: laws 5.1 to 5.8 and the frontier law assert Pareto and `closest`; replace with rules a to k, maxMakes and the model laws |
+| `core/conformance/suite.ts` | 153 | REWRITE | keep the shape; replace 3.2 (2 to 4 options), 3.6 (duration share); keep tree and ordering checks |
+| `core/conformance/generators.ts` | 75 | REWRITE | generate priced/null/own/recipe options and `covers`, not durations |
 | `core/conformance/imports.ts`, `imports.test.ts` | 31, 49 | KEEP | pack import rule is unchanged; add no-SDK check |
 | `core/conformance/conformance.test.ts`, `example.test.ts` | 12, 4 | KEEP | thin runners |
 | `core/conformance/__fixtures__/example-pack.ts` | 135 | REWRITE | must match the new contract |
@@ -109,11 +109,11 @@ Not in the table because they are not core: `packs/*` and `apps/*` are pack and 
 | # | Old spec (file) | Conflict | Now |
 | --- | --- | --- | --- |
 | 1 | engine-core 3.1 vs pack-contract 3.2 | 2 to 4 options "returned" vs "in total (available plus excluded)" | No count rule; at least one option per part in total. Assumption (no source document): a part with no option at all is a pack error, so the pack must return at least one option per part, and `definePack` or conformance reports it. |
-| 2 | engine-core 5.5 | tie-break by fewest minutes | lower skill, then lower option id (rule c) |
+| 2 | engine-core 5.5 | tie-break by shortest duration | lower skill, then lower option id (rule c) |
 | 3 | engine-core 5.6 | "closest plan" plus `suggestions` | no infeasible state: `blocked`, `unpriced`, overage (rules e, g, k) |
-| 4 | engine-core 7.1, pack-contract R4 | sub-plan solved "with the remaining time", circular | cut; typed stub only |
+| 4 | engine-core 7.1, pack-contract R4 | sub-plan solved "against a leftover budget", circular | cut; typed stub only |
 | 5 | pack-contract R1, design rev 3 to 5, reconstruct-core design | Pack listed three times, `judge` with two signatures | one table, one `options(part, ctx)` |
-| 6 | pack-contract `Fixture` | fixtures required `budget`, `minutes`, `skill` | `samples`; budget optional |
+| 6 | pack-contract `Fixture` | fixtures required `budget`, `skill`, a duration | `samples`; budget optional |
 | 7 | engine-core R4 and task 6 vs R13.5 | pricing in the pack's `judge` via MCP vs cost from a `Sourcer` | injected `ctx.price` only |
 | 8 | reconstruct-core design vs sourcing-mcp tasks | `ANTHROPIC_API_KEY` vs OpenRouter | one generic reader key, read only by a server-side proxy or eval; `OPENROUTER_API_KEY` is the template used |
 | 9 | engine-core 4.2 | no price: excluded, never solved over | shown, not chosen while priced exists, "$X + N unpriced" (rule g) |

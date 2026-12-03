@@ -31,6 +31,6 @@ A domain fits when all of these hold:
 Poor fits: photo-real 3D scanning, things whose parts are mostly hidden, anything priced by live inventory.
 
 ## Non-goals
-Accounts, payments, a mobile app, photo-real meshes, a live Amazon or Google Shopping integration, affiliate revenue claims, a time dimension (see the `maxMakes` limitation in the skeleton requirements).
+Accounts, payments, a mobile app, photo-real meshes, a live Amazon or Google Shopping integration, affiliate revenue claims, any time dimension. `maxMakes` is a count cap on make-yourself picks, see the skeleton requirements.
 
 Apps are built later on top; see their specs.
