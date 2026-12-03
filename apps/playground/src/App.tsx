@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { confirm, confirmAllReader, createSession, formatDollars, type Part, type PartResult, type Plan, type Price, type Skill } from "../../../core/index";
+import { aiReader, buildPrompt, confirm, confirmAllReader, createSession, read as readPicture, replayReader, formatDollars, type Part, type PartResult, type Plan, type Price, type Skill } from "../../../core/index";
 import pack from "../../../packs/example";
+import { ReaderBox } from "./ReaderBox";
+import { fileToDataUrl, proxyTransport, type ProxyStatus } from "./readerClient";
 import {
   EXAMPLE_PARTS_JSON,
   addPart,
@@ -85,6 +87,11 @@ export function App() {
   const [pictureUrl, setPictureUrl] = useState("");
   const [pictureNote, setPictureNote] = useState("");
   const [ownReadNote, setOwnReadNote] = useState("");
+  const [pictureData, setPictureData] = useState("");
+  const [proxy, setProxy] = useState<ProxyStatus>({ up: false });
+  const [reading, setReading] = useState(false);
+  const [readMsg, setReadMsg] = useState("");
+  const [shown, setShown] = useState<{ label: string; parts: Part[] } | null>(null);
   const [priceDrafts, setPriceDrafts] = useState<Record<string, PriceDraft>>({});
   const [keys, setKeys] = useState<string[]>([]);
   const keysRef = useRef(new Set<string>());
@@ -139,13 +146,44 @@ export function App() {
     if (pictureUrl) URL.revokeObjectURL(pictureUrl);
     setPictureUrl("");
     setPictureNote("");
+    setPictureData("");
     if (!file) return;
     if (file.type !== "image/png" && file.type !== "image/jpeg") {
       setPictureNote("Use a png or jpg file.");
       return;
     }
     setPictureUrl(URL.createObjectURL(file));
-    setPictureNote(`${file.name} (shown only; nothing reads it)`);
+    setPictureNote(`${file.name} (read only when you click "Read picture")`);
+    fileToDataUrl(file).then(setPictureData, () => setPictureNote("Could not read that file."));
+  }
+
+  const canRead = proxy.up && proxy.hasKey && pictureData !== "";
+  function showParts(label: string, got: Part[]) {
+    setDrafts(got.map(partToDraft));
+    setConfirmed(new Set());
+    setShown({ label, parts: got });
+  }
+  async function readLive() {
+    setReading(true);
+    setReadMsg("");
+    try {
+      const reader = aiReader({ transport: proxyTransport(), prompt: buildPrompt(pack), categories: categoryIds });
+      const r = await readPicture(reader, pictureData, 35_000);
+      showParts("live reading (model output)", r.parts);
+    } catch (e) {
+      setReadMsg(e instanceof Error ? e.message : "the read failed; try again or use a sample");
+    } finally {
+      setReading(false);
+    }
+  }
+  async function readSample() {
+    setReadMsg("");
+    try {
+      const r = await readPicture(replayReader(pack.samples[0]!.reading), null);
+      showParts(r.label ?? "replayed", r.parts);
+    } catch (e) {
+      setReadMsg(e instanceof Error ? e.message : "the sample failed");
+    }
   }
 
   function applyJson() {
@@ -222,13 +260,35 @@ export function App() {
       <div className="steps">
         {own_ ? (
           <Panel n={1} title="Read" input="Parts you type or paste, and an optional picture (png or jpg, shown only)." output="Your parts, run through the default confirm-all reader.">
-            <p className="error">No vision reader connected: add the parts yourself</p>
+            <ReaderBox onStatus={setProxy} />
+            {!(proxy.up && proxy.hasKey) && <p className="error">No vision reader connected: add the parts yourself</p>}
             {ownReadNote && <p>{ownReadNote}</p>}
             <label>
               Picture (display only)
               <input type="file" accept="image/png,image/jpeg" onChange={(e) => changePicture(e.target.files?.[0])} />
             </label>
             {pictureNote && <p>{pictureNote}</p>}
+            <button disabled={!canRead || reading} onClick={() => void readLive()}>
+              {reading ? "Reading..." : "Read picture"}
+            </button>{" "}
+            <button onClick={() => void readSample()}>Use the replayed sample reading</button>
+            {!canRead && <small> Read picture needs the local server, a saved key and a picture.</small>}
+            {readMsg && <p className="error">{readMsg}</p>}
+            {shown && (
+              <div>
+                <p>
+                  <i>{shown.label}</i>
+                </p>
+                <ul className="parts">
+                  {shown.parts.map((p) => (
+                    <li key={p.id} className={p.confidence < 0.6 ? "faded" : ""}>
+                      {p.confidence < 0.6 && <b>? </b>}
+                      {p.label} ({p.category}), confidence {p.confidence}, parent {p.parent ?? "none"}, copies {p.copies}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {pictureUrl && <img src={pictureUrl} alt="your upload" style={{ maxWidth: "100%", maxHeight: 160 }} />}
             <table>
               <thead>

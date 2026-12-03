@@ -14,5 +14,5 @@
     "allowJs": false,
     "types": ["vite/client"]
   },
-  "include": ["core", "packs", "apps", "mcp", "evals", "fixtures", "scripts", "*.ts"]
+  "include": ["core", "server", "packs", "apps", "mcp", "evals", "fixtures", "scripts", "*.ts"]
 }
