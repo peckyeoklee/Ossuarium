@@ -28,3 +28,4 @@ export async function runPipeline(args: {
   for (const id of args.confirmed ?? []) session.confirmPart(id);
   return { plan: session.plan(), parts: session.parts() };
 }
+export { aiReader, buildPrompt, parseParts } from "./readers/ai";

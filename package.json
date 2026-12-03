@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "conformance": "node scripts/conformance.mjs",
+    "reader:server": "node server/reader-proxy.ts",
     "check": "npm run typecheck && npm run test"
   },
   "devDependencies": {
