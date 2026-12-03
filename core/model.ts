@@ -1,4 +1,5 @@
 // Model: a deterministic box model from the part tree and the pack's shape priors (max 120 lines).
+// shortcut: a row of children wider than their parent overhangs it and the touch law reports it; wrap rows when a pack needs that.
 // Children sit on the parent's top face, side by side along x. Copies lie side by side along z, centred on the
 // parent's mid-plane, so mirror copies are symmetric. Contact is exact by construction (gap 0, law allows 2 mm).
 import type { Model, Part, Shape, Shapes, Solid } from "./types";

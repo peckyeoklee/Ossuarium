@@ -1,10 +1,10 @@
-// Stub for `npm run conformance [-- <pack-id>]`.
-// The real suite (core/conformance/, run with vitest and PACK=<id>) is pack-contract task 4.
+// `npm run conformance [-- <pack-id>]`: runs the conformance suite (core/conformance/) for one pack or every pack.
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 
 const id = process.argv[2];
 const packs = existsSync("packs")
-  ? readdirSync("packs", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+  ? readdirSync("packs", { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(`packs/${d.name}/index.ts`)).map((d) => d.name)
   : [];
 
 if (id && !packs.includes(id)) {
@@ -12,5 +12,10 @@ if (id && !packs.includes(id)) {
   process.exit(1);
 }
 
-const targets = id ? [id] : packs;
-console.log(`conformance: stub, nothing checked yet (pack-contract task 4). Packs: ${targets.join(", ") || "none"}`);
+let status = 0;
+for (const target of id ? [id] : packs) {
+  console.log(`conformance: ${target}`);
+  const r = spawnSync("npx", ["vitest", "run", "core/conformance/conformance.test.ts"], { stdio: "inherit", env: { ...process.env, PACK: target } });
+  status ||= r.status ?? 1;
+}
+process.exit(status);
