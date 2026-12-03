@@ -1,0 +1,182 @@
+// Skeleton Key data shapes. Money is integer cents everywhere in core. No time dimension.
+
+export type Skill = 1 | 2 | 3 | 4 | 5;
+export type PriceKind = "live" | "seeded" | "replayed";
+
+/** A box prior in relative units (the model scales the whole tree to the target height). null = no solid. */
+export interface Shape {
+  w: number;
+  h: number;
+  d: number;
+}
+export type Shapes = Record<string, Shape | null>;
+
+export interface Part {
+  id: string;
+  category: string;
+  label: string;
+  confidence: number; // 0..1
+  parent: string | null;
+  copies: number;
+  /** undefined = use the pack's prior for the category; null = no solid (glue, finish). */
+  shape?: Shape | null;
+  needsConfirm: boolean;
+}
+
+export interface Price {
+  cents: number;
+  currency: string;
+  source: string;
+  url: string;
+  capturedAt: string;
+  kind: PriceKind;
+}
+
+export interface MaterialNeed {
+  material: string;
+  qty: number; // in the recipe's unit, for one copy of the part
+}
+
+/** What a pack returns from options(). A recipe lists material ids; the engine fills qty and cost. */
+export interface RawOption {
+  id: string;
+  kind: "purchase" | "recipe" | "free";
+  tier: string;
+  skill: Skill;
+  cost?: number | null;
+  price?: Price;
+  covers?: string[];
+  materials?: string[];
+}
+
+/** cost is integer cents for ONE copy of the part (null = unpriced). */
+export interface Option {
+  id: string;
+  partId: string;
+  kind: "purchase" | "recipe" | "free";
+  tier: string;
+  skill: Skill;
+  cost: number | null;
+  price?: Price;
+  covers?: string[];
+  materials?: MaterialNeed[];
+}
+
+export interface Excluded {
+  option: Option;
+  reason: string;
+}
+
+export interface Settings {
+  skill: Skill;
+  heightMm: number;
+  budget?: number; // integer cents; 0 = free options only; absent = unbounded
+  maxMakes?: number; // absent = unlimited
+  own?: string[]; // declared part ids
+}
+
+export interface Solid {
+  partId: string;
+  copy: number;
+  center: [number, number, number]; // mm
+  size: [number, number, number]; // mm
+}
+export interface Model {
+  solids: Solid[];
+  heightMm: number;
+  mmPerUnit: number;
+}
+
+export interface Recipe {
+  name: string;
+  unit: string;
+  per: "area" | "volume";
+  /** multiplies the solid's mm² (area) or mm³ (volume) into `unit`. */
+  factor: number;
+  /** one purchasable pack holds this much `unit`. */
+  packSize: number;
+}
+
+export type PartResult =
+  | { partId: string; status: "chosen"; option: Option; excluded: Excluded[]; coveredBy?: string }
+  | { partId: string; status: "blocked"; lowestSkillNeeded: Skill; excluded: Excluded[] }
+  | { partId: string; status: "unpriced"; excluded: Excluded[] }
+  | { partId: string; status: "notFree"; gapCents: number; excluded: Excluded[] }
+  | { partId: string; status: "needsConfirm" };
+
+export interface ShoppingLine {
+  key: string;
+  label: string;
+  qty: number;
+  cents: number;
+  partIds: string[];
+  price: Price;
+}
+export interface Link {
+  label: string;
+  url: string;
+}
+
+export interface Plan {
+  parts: PartResult[];
+  shopping: ShoppingLine[];
+  totalCents: number;
+  unpriced: number;
+  sharedSavings: number;
+  overage?: number;
+  gap?: number;
+  ranked?: string[];
+  links: Link[];
+  model: Model | "model unavailable";
+  readerLabel?: "replayed";
+  verdict: string;
+}
+
+export interface Objective {
+  unit: string;
+  format(value: number): string;
+  /** negative when a is better than b. */
+  compare(a: number, b: number): number;
+}
+
+export const CONFIRM_BELOW = 0.6;
+
+export function formatDollars(cents: number): string {
+  const abs = Math.abs(cents);
+  return `${cents < 0 ? "-" : ""}$${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+}
+
+export const isSkill = (n: unknown): n is Skill => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5;
+
+export function assertCents(value: unknown, field: string): asserts value is number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new RangeError(`${field}: ${String(value)} is not a non-negative integer number of cents`);
+  }
+}
+
+export function assertPart(p: Part): void {
+  const f = (name: string) => `part "${p.id}" ${name}`;
+  if (typeof p.confidence !== "number" || !(p.confidence >= 0 && p.confidence <= 1)) {
+    throw new RangeError(`${f("confidence")}: ${String(p.confidence)} is not between 0 and 1`);
+  }
+  if (!Number.isInteger(p.copies) || p.copies < 1) throw new RangeError(`${f("copies")}: ${String(p.copies)} is not a whole number from 1`);
+}
+
+export function assertSettings(s: Settings): void {
+  if (!isSkill(s.skill)) throw new RangeError(`settings.skill: ${String(s.skill)} is not 1 to 5`);
+  if (!(typeof s.heightMm === "number" && s.heightMm > 0 && Number.isFinite(s.heightMm))) {
+    throw new RangeError(`settings.heightMm: ${String(s.heightMm)} is not a positive number`);
+  }
+  if (s.budget !== undefined) assertCents(s.budget, "settings.budget");
+  if (s.maxMakes !== undefined && (!Number.isInteger(s.maxMakes) || s.maxMakes < 0)) {
+    throw new RangeError(`settings.maxMakes: ${String(s.maxMakes)} is not a whole number from 0`);
+  }
+}
+
+export function assertPrice(p: Price, field: string): void {
+  assertCents(p.cents, `${field}.cents`);
+  for (const k of ["currency", "source", "url", "capturedAt"] as const) {
+    if (typeof p[k] !== "string" || p[k].trim() === "") throw new RangeError(`${field}.${k}: missing (a price needs source and date)`);
+  }
+  if (!["live", "seeded", "replayed"].includes(p.kind)) throw new RangeError(`${field}.kind: ${String(p.kind)} is not live, seeded or replayed`);
+}
