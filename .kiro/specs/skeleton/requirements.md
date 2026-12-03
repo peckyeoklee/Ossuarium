@@ -5,7 +5,7 @@ The skeleton is a generic engine: picture in, plan out, on any pack. The pipelin
 
 Status of the code: some of it exists on code branch 1 and code branch 2, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
 
-Scope cuts, deliberate: the exact multi-objective solver and the hands-on time dimension, sub-plans (kept as a typed extension point only), multi-reader fusion.
+Scope cuts, deliberate: the exact multi-objective solver, sub-plans (kept as a typed extension point only), multi-reader fusion.
 
 ## Glossary
 - **Part**: one component of the thing in the picture, with a category from the pack, a confidence from 0 to 1, and a parent in the part tree (one root).
@@ -54,7 +54,7 @@ Scope cuts, deliberate: the exact multi-objective solver and the hands-on time d
 9. WHERE the user sets `maxMakes` THEN Decide SHALL allow at most that many `recipe` selections (a `covers` group counts as one), choosing which parts to make by greatest cents saved against the next-cheapest option, with ties in the deterministic order, and shared materials SHALL affect cost only, not the count. Rule maxMakes. _Verified by: `rule-maxmakes-limits-recipes` in core/rules.test.ts_
 10. WHERE `maxMakes` is not set THEN the engine SHALL apply no limit (default unlimited). _Verified by: `maxmakes-default-unlimited` in core/rules.test.ts_
 
-Known limitation: the plan has no time dimension. Without `maxMakes`, a skilled user's plan becomes "make everything", because making is cheapest. That is why `maxMakes` exists, with a visible slider in any app.
+Known limitation: without `maxMakes`, a skilled user's plan becomes "make everything" whenever making is the cheapest option. `maxMakes` is a count cap on `recipe` selections and exists for that case, with a visible slider in any app.
 
 ## R6 Assemble
 1. WHEN a plan is assembled THEN the engine SHALL produce a shopping list, totals, links and `sharedSavings`. _Verified by: `assemble-has-list-totals-links` in core/assemble.test.ts_
@@ -95,7 +95,7 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 2. WHEN the feature freeze passes THEN a tagged commit SHALL exist and a fresh clone SHALL run the README commands to green. _Verified by: manual. `git tag --points-at HEAD` and a clean-clone run_
 
 ## Not built
-- Sub-plans across packs: designed, not built (the old "remaining time" rule was circular and it has no demo value). One stretch task only.
+- Sub-plans across packs: designed, not built (the old "remaining budget" rule was circular and it has no demo value). One stretch task only.
 - Merging the output of several readers, the AI reader's schema work beyond the injected function, and recorded-reading accuracy evals: later.
 - Live YouTube or Shopify results beyond replay: the demo uses seeded and replayed data.
 - `covers`, if it is dropped at the freeze: R6.4 and its test go with it.
