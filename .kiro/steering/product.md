@@ -3,12 +3,12 @@ inclusion: always
 ---
 # Product
 
-Product name: **Ossuarium**. Engine name: **Skeleton Key**. Pitch: **Picture in, plan out, on any pack.**
+Name: **Skeleton Key** (engine and library). Pitch: **Turn a picture of something complex into a flat-pack instruction manual.** Apps: Closet Necromancer (costumes) and Paper Haunt (paper decorations). `north-star.md` overrides this file where they differ.
 
 ## What the skeleton is
 Skeleton Key is a generic engine. A picture goes in and a priced, buildable plan comes out. Domain knowledge lives in packs; the engine owns every stage's data shape and rules.
 
-Pipeline (use exactly these names): **Read → Confirm → Model → Enumerate → Decide → Assemble → Verdict**.
+Pipeline (use exactly these names): **Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict**. Instruct (the flat-pack manual) is specified in `north-star.md`.
 
 1. **Read**: an injected reader turns a picture into parts, each with a confidence from 0 to 1. Any vision model works; core holds no SDK or key. A fixture or replay reader makes tests and demos deterministic, labelled "replayed".
 2. **Confirm**: a part with confidence strictly below 0.6 is `needsConfirm` and stays out of totals until confirmed (exactly 0.6 passes). The user can add, remove and rename parts.
