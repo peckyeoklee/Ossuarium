@@ -2,6 +2,8 @@
 
 Ossuarium is a product, Skeleton Key is its engine: **picture in, plan out, on any pack**. The engine is generic. Domain knowledge lives in packs under `packs/<id>/`. Apps come later and sit on top.
 
+![How the skeleton works: apps sit on the engine, a pack plugs into its steps](skeleton.svg)
+
 ## Pipeline
 Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict.
 
