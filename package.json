@@ -11,7 +11,8 @@
     "test": "vitest run",
     "conformance": "node scripts/conformance.mjs",
     "reader:server": "node server/reader-proxy.ts",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "demo": "node scripts/demo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
