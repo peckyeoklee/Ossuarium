@@ -41,7 +41,31 @@ Build it against a hand-written fixture Manual in ui/fixtures.ts so it doesn't w
 Done = typecheck and lint pass, plus a screenshot of the preview, screen and print.
 ```
 
-## Phase 2: three sessions in parallel (after 1A and 1B are merged)
+### 1C: Real shapes and placement (Spec, name it `shapes`). Run after Phase 0, before Phase 2.
+```
+Spec for the "Shapes and placement contract" section of #north-star.md.
+
+The problem: every part is a box, and core/model.ts stacks every child on its parent's top face. A pumpkin renders as a cube, a witch hat as two boxes, and with the real engine the bat's wings stick up out of its head instead of out of its sides. The bat in ui/fixtures.ts only looks right because it was placed by hand.
+
+Requirements:
+1. Shape gains the optional kind, axis, outline, anchor, at and mirror fields exactly as in north-star. Existing packs must pass conformance with no changes.
+2. core/model.ts places children on their anchor face at the `at` position. Mirrored copies go to opposite faces. Put primitive geometry in a new core/shapes.ts and keep model.ts at 120 lines or fewer.
+3. measure() in core/pack.ts uses each primitive's real area and volume.
+4. ui/iso.ts and ui/IsoDiagram.tsx draw all 7 primitives as low-poly line art in the current style (sorted back to front, bold silhouette, light inner edges), and the explode arrow still works. Small parts get a minimum drawn size so eyes and fangs stay visible.
+5. The 4 new laws in north-star, as fast-check properties in core/conformance/laws.ts.
+6. Update the shape priors so the samples look like what they are:
+   - packs/example: a birdhouse with a pyramid roof and a cylinder perch.
+   - packs/costume: hat = cone crown on a thin cylinder brim, cape = cutout on the back anchor, wand = thin cylinder.
+   - packs/papercraft: head and body may be sphere or cylinder, horns = cone, wings = cutout on left/right with mirror, tail = cone on the back.
+   Map engine primitives to the papercraft nets that already exist: cone→pyramid, wedge→triprism, cylinder and sphere→hexprism, cutout→cutout.
+7. Replace the hand-placed solids in ui/fixtures.ts with real engine output (run the pipeline on a sample) so the preview shows the actual engine: a bat with side wings, a round jack-o'-lantern with a stem, and a ghost (a cutout body with a sphere head).
+
+Design: write the anchor maths as a small table (face normal, the in-plane axes for `at`, and the opposite face for mirror) and add one test per anchor.
+Done = npm run typecheck, lint, test and conformance -- example / costume / papercraft all pass, plus new Playwright screenshots in ui/screenshots of the bat, the pumpkin and the witch hat manuals.
+Commit: "feat(core,ui): real primitives and anchored placement for the manual".
+```
+
+## Phase 2: three sessions in parallel (after 1A, 1B and 1C are merged)
 
 ### 2A: Closet Necromancer (Spec, name it `closet-manual`)
 ```
