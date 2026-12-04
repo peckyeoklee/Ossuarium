@@ -7,7 +7,7 @@ $ npm run conformance -- papercraft
 
 conformance: papercraft
 
- RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+ RUN  v5.1.2 <repo>
 
 
  Test Files  1 passed (1)
@@ -19,7 +19,7 @@ exit status: 0
 
 $ PACK=papercraft npx vitest run core/conformance/conformance.test.ts --reporter=verbose
 
- RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+ RUN  v5.1.2 <repo>
 
  ✓ core/conformance/conformance.test.ts > conformance: papercraft > pack has samples with at least one part below and one at or above 0.6 1ms
  ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-a-needs-confirm-below-0.6 18ms

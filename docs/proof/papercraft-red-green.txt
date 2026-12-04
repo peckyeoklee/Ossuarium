@@ -14,7 +14,7 @@ $ npm run conformance -- papercraft-broken
 
 conformance: papercraft-broken
 
- RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+ RUN  v5.1.2 <repo>
 
  ❯ core/conformance/conformance.test.ts (17 tests | 1 failed) 121ms
    ❯ conformance: papercraft-broken (17)
@@ -76,7 +76,7 @@ $ npm run conformance -- papercraft-broken
 
 conformance: papercraft-broken
 
- RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+ RUN  v5.1.2 <repo>
 
 
  Test Files  1 passed (1)

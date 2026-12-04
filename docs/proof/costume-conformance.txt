@@ -4,7 +4,7 @@
 
 conformance: costume
 
- RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-costume
+ RUN  v5.1.2 <repo>
 
 
  Test Files  1 passed (1)
