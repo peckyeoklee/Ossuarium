@@ -12,7 +12,7 @@ export interface AssembleInput {
   readerLabel?: "replayed";
 }
 
-export function assemble(input: AssembleInput): Omit<Plan, "verdict"> {
+export function assemble(input: AssembleInput): Omit<Plan, "verdict" | "manual"> {
   const { parts, results, settings, pack, price } = input;
   const byId = new Map(parts.map((p) => [p.id, p]));
   const shopping: ShoppingLine[] = [];
@@ -46,7 +46,7 @@ export function assemble(input: AssembleInput): Omit<Plan, "verdict"> {
 
   const totalCents = shopping.reduce((s, l) => s + l.cents, 0);
   const unpriced = results.filter((r) => r.status === "unpriced").length;
-  const plan: Omit<Plan, "verdict"> = { parts: results, shopping, totalCents, unpriced, sharedSavings: perPart - totalCents, links: [], model: input.model };
+  const plan: Omit<Plan, "verdict" | "manual"> = { parts: results, shopping, totalCents, unpriced, sharedSavings: perPart - totalCents, links: [], model: input.model };
   if (input.readerLabel) plan.readerLabel = input.readerLabel;
   if (settings.budget === 0) plan.gap = results.reduce((s, r) => s + (r.status === "notFree" ? r.gapCents : 0), 0);
   if (settings.budget !== undefined && settings.budget > 0 && totalCents > settings.budget) {

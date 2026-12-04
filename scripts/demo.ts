@@ -1,13 +1,13 @@
 // Step-by-step demo of the Skeleton Key engine on the example pack. Each step prints a box:
 // what the input should be, the real input, what the output should be, the real output.
-import { assemble, confirm, decideParts, enumerate, formatDollars, model, verdict, read, type Option, type Part, type PartResult, type Plan, type Price, type Settings, type Skill } from "../core/index";
+import { assemble, confirm, decideParts, enumerate, formatDollars, instruct, model, verdict, read, type Option, type Part, type PartResult, type Plan, type Price, type Settings, type Skill } from "../core/index";
 import type { Pack } from "../core/index";
 import pack, { prices } from "../packs/example";
 
 // No @types/node in this repo; the demo only reads argv.
 declare const process: { argv: string[] };
 
-const STEPS = ["read", "confirm", "model", "enumerate", "decide", "assemble", "verdict"] as const;
+const STEPS = ["read", "confirm", "model", "enumerate", "decide", "assemble", "instruct", "verdict"] as const;
 type Step = (typeof STEPS)[number];
 
 function flag(name: string): string | undefined {
@@ -83,7 +83,7 @@ async function run(settings: Settings, only?: Step): Promise<void> {
   // 1 Read
   const reading = await read(pack.reader, picture);
   if (show("read"))
-    box("STEP 1 of 7: READ", [
+    box("STEP 1 of 8: READ", [
       ["INPUT SHOULD BE", ["a picture (any value) and an injected Reader: (picture) => Promise<{ parts: Part[]; label?: 'replayed' }>", "The reader turns the picture into parts, each with a confidence from 0 to 1."]],
       ["ACTUAL INPUT", [`picture: "${picture}"`, `reader: pack fixture reader (no model call; output is labelled "replayed")`]],
       ["OUTPUT SHOULD BE", ["Reading { parts: Part[]; label }. Each part has id, category, label, confidence, parent, copies, needsConfirm.", "needsConfirm is true when confidence is strictly below 0.6."]],
@@ -95,7 +95,7 @@ async function run(settings: Settings, only?: Step): Promise<void> {
   const confirmedIds = held.filter((p) => p.needsConfirm).map((p) => p.id);
   const after = confirm(reading.parts, confirmedIds);
   if (show("confirm"))
-    box("STEP 2 of 7: CONFIRM", [
+    box("STEP 2 of 8: CONFIRM", [
       ["INPUT SHOULD BE", ["parts: Part[] and the ids the user confirmed: confirm(parts, confirmedIds)", "A part below 0.6 stays out of totals until the user confirms it. Exactly 0.6 passes."]],
       ["ACTUAL INPUT", [...reading.parts.map(partLine), `user confirms: ${confirmedIds.length ? confirmedIds.join(", ") : "(nothing to confirm)"}`]],
       ["OUTPUT SHOULD BE", ["Part[] with needsConfirm set. Before confirming, held parts are flagged. After, none."]],
@@ -109,7 +109,7 @@ async function run(settings: Settings, only?: Step): Promise<void> {
 
   // 3 Model
   if (show("model"))
-    box("STEP 3 of 7: MODEL", [
+    box("STEP 3 of 8: MODEL", [
       ["INPUT SHOULD BE", ["pack, parts: Part[], settings { heightMm }: model(pack, parts, settings)", "A low-poly box model built from the part tree and the pack's shape priors."]],
       ["ACTUAL INPUT", [`${parts.length} parts, ${settingsText}`]],
       ["OUTPUT SHOULD BE", ["Model { solids: { partId, copy, center[x,y,z] mm, size[w,h,d] mm }[]; heightMm; mmPerUnit } or 'model unavailable'."]],
@@ -122,7 +122,7 @@ async function run(settings: Settings, only?: Step): Promise<void> {
   const options = new Map<string, Option[]>();
   for (const p of parts) options.set(p.id, enumerate(pack, p, parts, m, settings, priceOf));
   if (show("enumerate"))
-    box("STEP 4 of 7: ENUMERATE", [
+    box("STEP 4 of 8: ENUMERATE", [
       ["INPUT SHOULD BE", ["per part: enumerate(pack, part, parts, model, settings, price)", "The pack's options(part, ctx) lists ways to get the part. Prices come in through ctx.price; the pack never fetches."]],
       ["ACTUAL INPUT", [`${parts.length} parts; price function reads the pack's seeded catalogue (${Object.keys(prices).length} entries; eye-screw has none)`, ...Object.entries(prices).map(([k, p]) => `${k.padEnd(11)} ${dollars(p)}`)]],
       ["OUTPUT SHOULD BE", ["Option[] per part: { id, kind purchase|recipe|free, tier, skill 1-5, cost cents|null, price?, materials? }."]],
@@ -132,7 +132,7 @@ async function run(settings: Settings, only?: Step): Promise<void> {
   // 5 Decide
   const results = decideParts(pack, parts, options, settings);
   if (show("decide"))
-    box("STEP 5 of 7: DECIDE", [
+    box("STEP 5 of 8: DECIDE", [
       ["INPUT SHOULD BE", ["decideParts(pack, parts, options, settings). Per part: the best objective (lowest cents) within the user's skill.", "Ties go to the lower skill, then the lower option id. maxMakes caps recipes."]],
       ["ACTUAL INPUT", [settingsText, `options for ${parts.length} parts from step 4`]],
       ["OUTPUT SHOULD BE", ["PartResult[]: chosen (with excluded options and reasons), blocked, unpriced, notFree or needsConfirm."]],
@@ -140,19 +140,33 @@ async function run(settings: Settings, only?: Step): Promise<void> {
     ]);
 
   // 6 Assemble
-  const base = assemble({ parts, results, settings, pack, price: priceOf, model: m, readerLabel: "replayed" });
+  const assembled = assemble({ parts, results, settings, pack, price: priceOf, model: m, readerLabel: "replayed" });
   if (show("assemble"))
-    box("STEP 6 of 7: ASSEMBLE", [
+    box("STEP 6 of 8: ASSEMBLE", [
       ["INPUT SHOULD BE", ["assemble({ parts, results, settings, pack, price, model })", "Builds the shopping list. A material shared by several recipes is bought once, by whole packs."]],
       ["ACTUAL INPUT", [`${results.filter((r) => r.status === "chosen").length} chosen parts, ${results.filter((r) => r.status !== "chosen").length} not chosen`]],
       ["OUTPUT SHOULD BE", ["Plan without verdict: shopping ShoppingLine[], totalCents, unpriced, sharedSavings, links, overage?, gap?."]],
-      ["ACTUAL OUTPUT", planLines({ ...base, verdict: "" })],
+      ["ACTUAL OUTPUT", planLines({ ...assembled, manual: { title: "", inTheBox: [], materials: [], steps: [] }, verdict: "" })],
     ]);
 
-  // 7 Verdict
+  // 7 Instruct
+  const base = { ...assembled, manual: instruct({ parts, results, model: m, pack, shopping: assembled.shopping }) };
+  if (show("instruct"))
+    box("STEP 7 of 8: INSTRUCT", [
+      ["INPUT SHOULD BE", ["instruct({ parts, results, model, pack, shopping }). Root first, then depth first; siblings by the pack's category order, then id."]],
+      ["ACTUAL INPUT", [`${parts.filter((p) => !p.needsConfirm).length} included parts, model ${m === "model unavailable" ? "unavailable" : "built"}`]],
+      ["OUTPUT SHOULD BE", ["Manual { title, inTheBox BoxLine[] (one per included part), materials (the shopping list), steps ManualStep[] }."]],
+      ["ACTUAL OUTPUT", [
+        `title: ${base.manual.title}`,
+        ...base.manual.inTheBox.map((l) => `in the box: ${l.label} x${l.copies} ${l.how.toUpperCase()} ${l.cents === null ? "no price found" : formatDollars(l.cents)}${l.note ? ` (${l.note})` : ""}`),
+        ...base.manual.steps.map((st) => `step ${st.n}: ${st.title} [${st.partIds.join(",")}] explode [${st.scene.explode.join(", ")}] mm, ${st.scene.solids.length} solids`),
+      ]],
+    ]);
+
+  // 8 Verdict
   const line = verdict(pack, base, parts.length === 0);
   if (show("verdict"))
-    box("STEP 7 of 7: VERDICT", [
+    box("STEP 8 of 8: VERDICT", [
       ["INPUT SHOULD BE", ["verdict(pack, plan, empty). The pack turns the plan into one line."]],
       ["ACTUAL INPUT", [`total ${formatDollars(base.totalCents)}, unpriced ${base.unpriced}, sharedSavings ${formatDollars(base.sharedSavings)}`]],
       ["OUTPUT SHOULD BE", ["A single string."]],
@@ -175,7 +189,8 @@ async function rules(): Promise<void> {
     const m = model(sc.pk, parts, sc.settings);
     const options = new Map(parts.map((p) => [p.id, enumerate(sc.pk, p, parts, m, sc.settings, sc.price)]));
     const results = decideParts(sc.pk, parts, options, sc.settings);
-    const base = assemble({ parts, results, settings: sc.settings, pack: sc.pk, price: sc.price, model: m, readerLabel: "replayed" });
+    const assembled = assemble({ parts, results, settings: sc.settings, pack: sc.pk, price: sc.price, model: m, readerLabel: "replayed" });
+    const base = { ...assembled, manual: instruct({ parts, results, model: m, pack: sc.pk, shopping: assembled.shopping }) };
     box(`RULES: ${sc.name}`, [
       ["SETTINGS", [`skill ${sc.settings.skill}, budget ${sc.settings.budget ?? "unbounded"}`, sc.note]],
       ["PART RESULTS", results.flatMap((r) => describe(r, parts))],

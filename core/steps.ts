@@ -1,6 +1,7 @@
 // The pipeline steps as plain functions, so an app or demo can call each one. engine.ts composes them with a cache.
 import { assemble } from "./assemble";
 import { decide } from "./decide";
+import { instruct } from "./instruct";
 import { buildModel, checkTree } from "./model";
 import { resolveOptions, type OptionCtx, type Pack } from "./pack";
 import type { Model, Option, Part, PartResult, Plan, Price, Settings } from "./types";
@@ -41,9 +42,10 @@ export function enumerate(pack: Pack, part: Part, parts: readonly Part[], m: Mod
 export const decideParts = (pack: Pack, parts: readonly Part[], options: Map<string, Option[]>, settings: Settings): PartResult[] =>
   decide(parts, (id) => options.get(id) ?? [], settings, pack.objective, pack.judge).parts;
 
+/** Verdict: the pack's one line, given the plan including its manual. An empty plan says nothing was found. */
 export function verdict(pack: Pack, plan: Omit<Plan, "verdict">, empty: boolean): string {
   const line = pack.verdict({ ...plan, verdict: "" });
   return empty && !/nothing/i.test(line) ? EMPTY_VERDICT : line;
 }
 
-export { assemble, buildModel, checkTree, decide };
+export { assemble, buildModel, checkTree, decide, instruct };

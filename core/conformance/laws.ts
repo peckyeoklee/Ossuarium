@@ -1,10 +1,12 @@
 // Conformance laws: pure checks, each returns a list of violations (empty = green).
 // They run the real engine over a pack's samples on a grid of settings, then assert rules (a) to (k) and maxMakes.
+// The manual laws (Instruct) are fast-check properties over samples, confirmations, skill, budget, maxMakes and own.
+import fc from "fast-check";
 import { createSession } from "../engine";
 import { buildModel } from "../model";
 import { validateRaw, type Pack, type Sample } from "../pack";
 import { enumerate, model } from "../steps";
-import type { Option, Plan, Settings, Skill, Solid } from "../types";
+import type { Option, Part, Plan, Settings, Skill, Solid } from "../types";
 
 export interface Law {
   id: string;
@@ -38,6 +40,161 @@ function optionsFor(pack: Pack, sample: Sample, settings: Settings, partId: stri
 
 const chosen = (plan: Plan) => plan.parts.flatMap((r) => (r.status === "chosen" ? [r] : []));
 const recipeUnits = (plan: Plan) => chosen(plan).filter((r) => r.option.kind === "recipe" && !r.coveredBy);
+
+// ---- manual laws (Instruct): one random case = a sample, which low-confidence parts are confirmed, and settings
+interface ManualCase {
+  sample: number;
+  confirmed: string[];
+  settings: Settings;
+}
+function manualCase(pack: Pack): fc.Arbitrary<ManualCase> {
+  return fc.nat({ max: pack.samples.length - 1 }).chain((i) => {
+    const reading = pack.samples[i]!.reading;
+    const ids = reading.map((p) => p.id);
+    return fc.record({
+      sample: fc.constant(i),
+      confirmed: fc.subarray(reading.filter((p) => p.needsConfirm || p.confidence < 0.6).map((p) => p.id)),
+      settings: fc.record(
+        {
+          skill: fc.constantFrom<Skill>(1, 2, 3, 4, 5),
+          heightMm: fc.constant(300),
+          budget: fc.oneof(fc.constant(0), fc.nat({ max: 5000 })),
+          maxMakes: fc.nat({ max: 3 }),
+          own: fc.subarray(ids),
+        },
+        { requiredKeys: ["skill", "heightMm"] },
+      ),
+    });
+  });
+}
+function manualRun(pack: Pack, c: ManualCase): { plan: Plan; parts: Part[] } {
+  const sample = pack.samples[c.sample]!;
+  const s = createSession({ pack, settings: c.settings, price: (k) => sample.prices[k] ?? null });
+  s.setParts(sample.reading);
+  c.confirmed.forEach((id) => s.confirmPart(id));
+  return { plan: s.plan(), parts: s.parts() };
+}
+/** Runs a manual property (fixed seed, so conformance is repeatable) and returns the shrunk failure, if any. */
+function manualLaw(pack: Pack, check: (plan: Plan, parts: Part[], c: ManualCase) => string[]): string[] {
+  const out = fc.check(
+    fc.property(manualCase(pack), (c) => {
+      const { plan, parts } = manualRun(pack, c);
+      const v = check(plan, parts, c);
+      if (v.length) throw new Error(v.join("; "));
+    }),
+    { numRuns: 60, seed: 20261204 },
+  );
+  if (!out.failed) return [];
+  const why = out.errorInstance instanceof Error ? out.errorInstance.message : String(out.errorInstance);
+  return [`${why} (case ${JSON.stringify(out.counterexample?.[0])})`];
+}
+const stepOf = (plan: Plan) => new Map(plan.manual.steps.flatMap((s) => s.partIds.map((id) => [id, s.n] as const)));
+const includedOf = (parts: Part[]) => parts.filter((p) => !p.needsConfirm);
+
+const manualLaws: Law[] = [
+  {
+    id: "manual-every-part-once",
+    check: (pack) =>
+      manualLaw(pack, (plan, parts) => {
+        const out: string[] = [];
+        const ids = plan.manual.steps.flatMap((s) => s.partIds);
+        for (const p of includedOf(parts)) {
+          const n = ids.filter((id) => id === p.id).length;
+          if (n !== 1) out.push(`part ${p.id} is in ${n} steps`);
+        }
+        if (ids.length !== includedOf(parts).length) out.push(`${ids.length} step parts for ${includedOf(parts).length} included parts`);
+        plan.manual.steps.forEach((s, i) => s.n !== i + 1 && out.push(`step ${i + 1} is numbered ${s.n}`));
+        return out;
+      }),
+  },
+  {
+    id: "manual-parent-before-child",
+    check: (pack) =>
+      manualLaw(pack, (plan, parts) => {
+        const out: string[] = [];
+        const at = stepOf(plan);
+        const byId = new Map(parts.map((p) => [p.id, p]));
+        for (const p of includedOf(parts)) {
+          let up = p.parent;
+          while (up !== null && byId.get(up)!.needsConfirm) up = byId.get(up)!.parent;
+          if (up !== null && !(at.get(up)! < at.get(p.id)!)) out.push(`${p.id} (step ${at.get(p.id)}) is not after its parent ${up} (step ${at.get(up)})`);
+          const step = plan.manual.steps.find((s) => s.partIds.includes(p.id));
+          if (step && step.onto !== up) out.push(`${p.id} attaches onto ${step.onto}, expected ${up}`);
+        }
+        return out;
+      }),
+  },
+  {
+    id: "manual-root-first",
+    check: (pack) =>
+      manualLaw(pack, (plan, parts) => {
+        const root = parts.find((p) => p.parent === null);
+        const first = plan.manual.steps[0];
+        if (!first) return includedOf(parts).length ? ["no steps for included parts"] : [];
+        if (root && !root.needsConfirm) return first.partIds.length === 1 && first.partIds[0] === root.id && first.onto === null ? [] : [`step 1 is ${first.partIds.join(",")}, not the root ${root.id}`];
+        return first.onto === null ? [] : [`root is held back but step 1 attaches onto ${first.onto}`];
+      }),
+  },
+  {
+    id: "manual-held-back-left-out",
+    check: (pack) =>
+      manualLaw(pack, (plan, parts) => {
+        const held = new Set(parts.filter((p) => p.needsConfirm).map((p) => p.id));
+        const out: string[] = [];
+        for (const s of plan.manual.steps) {
+          for (const id of [...s.partIds, ...s.scene.highlight, ...s.scene.solids.map((x) => x.partId), ...(s.onto ? [s.onto] : [])]) if (held.has(id)) out.push(`held-back ${id} is in step ${s.n}`);
+        }
+        for (const l of plan.manual.inTheBox) if (held.has(l.partId)) out.push(`held-back ${l.partId} is in the box`);
+        return out;
+      }),
+  },
+  {
+    id: "manual-deterministic",
+    check: (pack) =>
+      manualLaw(pack, (plan, _parts, c) => {
+        const again = manualRun(pack, c).plan.manual;
+        return JSON.stringify(again) === JSON.stringify(plan.manual) ? [] : ["the same input gave a different manual"];
+      }),
+  },
+  {
+    id: "manual-in-the-box-one-line-per-part",
+    check: (pack) =>
+      manualLaw(pack, (plan, parts) => {
+        const box = plan.manual.inTheBox.map((l) => l.partId);
+        const order = plan.manual.steps.flatMap((s) => s.partIds);
+        const out: string[] = [];
+        if (box.length !== includedOf(parts).length || new Set(box).size !== box.length) out.push(`${box.length} lines for ${includedOf(parts).length} included parts`);
+        if (box.join(",") !== order.join(",")) out.push(`in the box order ${box.join(",")} is not step order ${order.join(",")}`);
+        if (plan.manual.materials !== plan.shopping && JSON.stringify(plan.manual.materials) !== JSON.stringify(plan.shopping)) out.push("materials differ from the shopping list");
+        for (const l of plan.manual.inTheBox) if (l.cents !== null && !Number.isInteger(l.cents)) out.push(`${l.partId} cents ${l.cents} is not an integer`);
+        return out;
+      }),
+  },
+  {
+    id: "manual-instruct-hook-has-text",
+    check(pack) {
+      const hook = pack.instruct;
+      if (!hook) return [];
+      const out: string[] = [];
+      for (const sample of pack.samples) {
+        for (const part of sample.reading) {
+          const parent = sample.reading.find((p) => p.id === part.parent) ?? null;
+          const siblings = sample.reading.filter((p) => p.parent === part.parent && p.id !== part.id && p.category === part.category);
+          for (const chosen of [null, ...optionsFor(pack, sample, { skill: 5, heightMm: 300 }, part.id)]) {
+            const where = `${sample.id}: instruct for ${part.id} with ${chosen?.id ?? "no option"}`;
+            try {
+              const r = hook(part, chosen, { parent, siblings });
+              if (typeof r?.text !== "string" || r.text.trim() === "") out.push(`${where} gave no text`);
+            } catch (e) {
+              out.push(`${where} threw: ${(e as Error).message}`);
+            }
+          }
+        }
+      }
+      return out;
+    },
+  },
+];
 
 const laws: Law[] = [
   {
@@ -280,4 +437,4 @@ function gap(a: Solid, b: Solid): number {
   return Math.hypot(g[0]!, g[1]!, g[2]!);
 }
 
-export const allLaws = laws;
+export const allLaws = [...laws, ...manualLaws];
