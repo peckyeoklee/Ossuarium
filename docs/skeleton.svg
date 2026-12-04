@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="t d">
+  <title id="t">How the skeleton works</title>
+  <desc id="d">Apps sit on the Skeleton Key engine. The engine runs seven steps from picture to plan. A pack plugs into the steps and says what one kind of thing is.</desc>
+  <style>
+    .bg{fill:#F6F1E7}
+    .ink{fill:#1F1A14}.muted{fill:#7A6F60}
+    .card{fill:#FFFFFF;stroke:#E2D7C3}
+    .card-soon{fill:none;stroke:#CDBFA6;stroke-dasharray:6 6}
+    .tag{fill:#EFE3CE}.tag-ink{fill:#8A6A32}
+    .engine{fill:#23212B}
+    .engine-ink{fill:#EFE6D6}.engine-muted{fill:#A39C8F}
+    .step{fill:#34313F;stroke:#4A4658}
+    .step-ink{fill:#F3EBDD}.num{fill:#C9A86A}
+    .io{fill:#F3EBDD}.io-ink{fill:#23212B}
+    .arrow{stroke:#C9A86A;fill:none}
+    .arrow-head{fill:#C9A86A}
+    .drop{stroke:#CDBFA6;fill:none}
+    .pack{fill:#EFE3CE;stroke:#C9A86A;stroke-dasharray:8 6}
+    .pack-ink{fill:#5C4520}
+    .chip{fill:#FFF9EE;stroke:#D9C39A}
+    .chip-off{fill:none;stroke:#D9C39A;stroke-dasharray:4 4}
+    .chip-ink{fill:#3B2F1E}.chip-sub{fill:#8A7656}
+    .plug{stroke:#C9A86A;stroke-dasharray:3 5;fill:none}
+    .dot{fill:#C9A86A}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#15141A}
+      .ink{fill:#EEE6D8}.muted{fill:#9C9384}
+      .card{fill:#1F1D26;stroke:#3A3747}
+      .card-soon{stroke:#4A4658}
+      .tag{fill:#2E2719}.tag-ink{fill:#D4B479}
+      .engine{fill:#1E1C25;stroke:#3A3747}
+      .step{fill:#2C2936;stroke:#46425A}
+      .io{fill:#EEE6D8}
+      .drop{stroke:#4A4658}
+      .pack{fill:#231E15;stroke:#B8955A}
+      .pack-ink{fill:#E3C78F}
+      .chip{fill:#2E2719;stroke:#5A4A30}
+      .chip-off{stroke:#5A4A30}
+      .chip-ink{fill:#F0E2C8}.chip-sub{fill:#B8A07A}
+    }
+    text{font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+    .h1{font-size:30px;font-weight:700;letter-spacing:-0.4px}
+    .h2{font-size:16px}
+    .label{font-size:12px;font-weight:700;letter-spacing:2px}
+    .name{font-size:18px;font-weight:650}
+    .sub{font-size:13px}
+    .stepname{font-size:15px;font-weight:650}
+    .stepnum{font-size:11px;font-weight:700;letter-spacing:1px}
+    .chipname{font-size:14px;font-weight:650}
+    .chipsub{font-size:11.5px}
+    .foot{font-size:17px;font-weight:600}
+    .code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px}
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" class="arrow-head"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="760"/>
+
+  <!-- Title -->
+  <text class="h1 ink" x="60" y="70">How the skeleton works</text>
+  <text class="h2 muted" x="60" y="98">Picture in, plan out, on any pack.</text>
+
+  <!-- Apps -->
+  <text class="label muted" x="60" y="140">APPS</text>
+  <g>
+    <rect class="card" x="120" y="154" width="300" height="70" rx="14"/>
+    <text class="name ink" x="144" y="185">Birdhouse</text>
+    <rect class="tag" x="244" y="170" width="68" height="20" rx="10"/>
+    <text class="sub tag-ink" x="278" y="184" text-anchor="middle" font-size="11">example</text>
+    <text class="sub muted" x="144" y="208">engine + birdhouse pack</text>
+
+    <rect class="card" x="450" y="154" width="300" height="70" rx="14"/>
+    <text class="name ink" x="474" y="185">Monster Papercraft</text>
+    <text class="sub muted" x="474" y="208">engine + papercraft pack</text>
+
+    <rect class="card-soon" x="780" y="154" width="300" height="70" rx="14"/>
+    <text class="name ink" x="804" y="185">Costume</text>
+    <text class="sub muted" x="804" y="208">engine + costume pack</text>
+  </g>
+  <path class="drop" d="M270 224 V262 M600 224 V262 M930 224 V262"/>
+
+  <!-- Engine -->
+  <rect class="engine" x="40" y="262" width="1120" height="180" rx="22"/>
+  <text class="label engine-ink" x="70" y="298">SKELETON KEY · THE ENGINE</text>
+  <text class="sub engine-muted" x="1130" y="298" text-anchor="end">Same code for every app. A pack never edits it.</text>
+
+  <rect class="io" x="60" y="326" width="100" height="84" rx="16"/>
+  <text class="stepname io-ink" x="110" y="374" text-anchor="middle">Picture</text>
+
+  <g>
+    <rect class="step" x="180" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="234" y="355" text-anchor="middle">1</text>
+    <text class="stepname step-ink" x="234" y="381" text-anchor="middle">Read</text>
+
+    <rect class="step" x="302" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="356" y="355" text-anchor="middle">2</text>
+    <text class="stepname step-ink" x="356" y="381" text-anchor="middle">Confirm</text>
+
+    <rect class="step" x="424" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="478" y="355" text-anchor="middle">3</text>
+    <text class="stepname step-ink" x="478" y="381" text-anchor="middle">Model</text>
+
+    <rect class="step" x="546" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="600" y="355" text-anchor="middle">4</text>
+    <text class="stepname step-ink" x="600" y="381" text-anchor="middle">Enumerate</text>
+
+    <rect class="step" x="668" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="722" y="355" text-anchor="middle">5</text>
+    <text class="stepname step-ink" x="722" y="381" text-anchor="middle">Decide</text>
+
+    <rect class="step" x="790" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="844" y="355" text-anchor="middle">6</text>
+    <text class="stepname step-ink" x="844" y="381" text-anchor="middle">Assemble</text>
+
+    <rect class="step" x="912" y="326" width="108" height="84" rx="14"/>
+    <text class="stepnum num" x="966" y="355" text-anchor="middle">7</text>
+    <text class="stepname step-ink" x="966" y="381" text-anchor="middle">Verdict</text>
+  </g>
+
+  <rect class="io" x="1040" y="326" width="100" height="84" rx="16"/>
+  <text class="stepname io-ink" x="1090" y="374" text-anchor="middle">Plan</text>
+
+  <!-- step arrows -->
+  <g class="arrow" stroke-width="2" marker-end="url(#head)">
+    <path d="M162 368 H176"/><path d="M290 368 H298"/><path d="M412 368 H420"/>
+    <path d="M534 368 H542"/><path d="M656 368 H664"/><path d="M778 368 H786"/>
+    <path d="M900 368 H908"/><path d="M1022 368 H1036"/>
+  </g>
+
+  <!-- plugs from pack into steps -->
+  <g class="plug" stroke-width="2">
+    <path d="M110 442 V560"/>
+    <path d="M234 410 V560"/><path d="M478 410 V560"/><path d="M600 410 V560"/>
+    <path d="M722 410 V560"/><path d="M844 410 V560"/><path d="M966 410 V560"/>
+  </g>
+  <g class="dot">
+    <circle cx="234" cy="410" r="4"/><circle cx="478" cy="410" r="4"/><circle cx="600" cy="410" r="4"/>
+    <circle cx="722" cy="410" r="4"/><circle cx="844" cy="410" r="4"/><circle cx="966" cy="410" r="4"/>
+  </g>
+
+  <!-- Pack -->
+  <rect class="pack" x="40" y="490" width="1120" height="168" rx="22"/>
+  <text class="label pack-ink" x="70" y="526">PACK · WHAT ONE KIND OF THING IS</text>
+  <text class="sub chip-sub" x="1130" y="526" text-anchor="end">One folder: packs/&lt;id&gt;/</text>
+
+  <g>
+    <rect class="chip" x="60" y="560" width="100" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="110" y="590" text-anchor="middle">samples</text>
+    <text class="chipsub chip-sub" x="110" y="610" text-anchor="middle">test pictures</text>
+
+    <rect class="chip" x="180" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="234" y="590" text-anchor="middle">reader</text>
+    <text class="chipsub chip-sub" x="234" y="610" text-anchor="middle">finds the parts</text>
+
+    <rect class="chip-off" x="302" y="560" width="108" height="70" rx="12"/>
+    <text class="chipsub chip-sub" x="356" y="590" text-anchor="middle">engine only</text>
+    <text class="chipsub chip-sub" x="356" y="608" text-anchor="middle">you say yes</text>
+
+    <rect class="chip" x="424" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="478" y="590" text-anchor="middle">shapes</text>
+    <text class="chipsub chip-sub" x="478" y="610" text-anchor="middle">3D forms</text>
+
+    <rect class="chip" x="546" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="600" y="590" text-anchor="middle">options</text>
+    <text class="chipsub chip-sub" x="600" y="610" text-anchor="middle">buy · make · free</text>
+
+    <rect class="chip" x="668" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="722" y="590" text-anchor="middle">skill</text>
+    <text class="chipsub chip-sub" x="722" y="610" text-anchor="middle">levels 1 to 5</text>
+
+    <rect class="chip" x="790" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="844" y="590" text-anchor="middle">recipes</text>
+    <text class="chipsub chip-sub" x="844" y="610" text-anchor="middle">materials · links</text>
+
+    <rect class="chip" x="912" y="560" width="108" height="70" rx="12"/>
+    <text class="chipname chip-ink" x="966" y="590" text-anchor="middle">verdict</text>
+    <text class="chipsub chip-sub" x="966" y="610" text-anchor="middle">one-line result</text>
+  </g>
+
+  <!-- Footer -->
+  <text class="foot ink" x="60" y="706">The engine never changes. Swap the pack, get a new app.</text>
+  <text class="code muted" x="60" y="732">example: packs/example/   ·   check a pack: npm run conformance -- &lt;pack-id&gt;</text>
+</svg>
