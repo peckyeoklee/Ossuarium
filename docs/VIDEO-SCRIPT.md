@@ -33,9 +33,17 @@ About 380 spoken words, roughly 2:45 at a calm pace. Timings are targets. **[CON
 
 ## 1:20–1:55 App 2: Papercraft
 
-**On screen [CONFIRM]:** Draw (or pick a sample creature) → Check (parts) → the 3D low-poly model rotating in the hero viewer → Plan → Print with the unfolded nets laid out on a page.
+**On screen** (`npm run dev:papercraft`, checked on the ported app):
+1. Draw: click "Cyclops with a wobbly horn", then "Next: check my monster". The horn shows "?" (confidence 0.39). Click "Yes, that's right".
+2. Plan: all 8 parts are Make, total $0.90. Rotate the 3D paper model.
+3. Drag "Pieces to cut and fold" to 2: six parts flip to Buy (pipe cleaners, googly eyes) and the total jumps.
+4. Set the age band to "Ages 5–6": the horn shows "No price" (it needs ages 7–8, and foam cones have no seeded price).
+5. Tap a part to show why it was chosen. Toggle "Engine box model".
+6. Print: the build steps and the A4 sheets of nets.
 
-> Same engine, completely different app. Papercraft turns a drawing into a paper model. The model step builds a low-poly figure from the part tree. You can turn it in 3D. Then the pack unfolds every piece into nets you can print, cut and glue. Not one line of the engine changed to add it.
+> Same engine, completely different app. Papercraft turns a kid's monster drawing into a paper model. Every piece is cheapest made from card, bought once and shared. Only want to cut two pieces? The rest becomes googly eyes and pipe cleaners. Too young for that fold? The engine says so, and never invents a price. Then it unfolds each piece into nets to print, cut and glue.
+
+Avoid: one known glitch. When the body is bought, the paper preview floats the made parts. Don't film a plan with the body on Buy.
 
 **On screen:** terminal, `git diff --stat integration -- core/`, empty output, held for two seconds.
 

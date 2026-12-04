@@ -28,11 +28,21 @@ Full file-by-file KEEP / REWRITE / DELETE: `.kiro/specs/skeleton/design.md`.
 
 **TEAM:** fill these from the port branches once they land. Paste output, not summaries.
 
-- `git diff --stat integration -- core/` after the papercraft port: _(empty / paste)_
+- `git diff --stat cad397c -- core/` after the papercraft port: empty (cad397c is the integration point before the ports)
+- Papercraft red-then-green: `docs/proof/papercraft-red-green.txt`. Shrinking the body's shape prior was accepted by `definePack` but turned conformance red (`1 failed | 16 passed`, "leg-1 does not touch its parent"). Restoring it turned it green (17 passed).
 - `git diff --stat integration -- core/` after the costume port: _(empty / paste)_
 - `npm run conformance -- papercraft`: see `docs/proof/papercraft-conformance.txt`
 - `npm run conformance -- costume`: see `docs/proof/costume-conformance.txt`
 - Red-then-green on a deliberately broken pack: test `conformance catches a broken pack` (commit 185fefd); outputs _(paste)_
+
+## Papercraft under v2 (from the port)
+
+- **Objective.** v1: a "simplification points" score traded against estimated minutes on a frontier; the user picked by lesson length. v2: per part, the cheapest option within the age band. Faithfulness to the drawing lives in the pack (it only offers the fold that matches), and the engine decides make or buy.
+- **Time.** v1: `estimatedMinutes` from cutting speed per age band; the verdict said "about N min". v2: none. The "pieces to cut and fold" slider (`maxMakes`) caps the work as a count.
+- **Money.** v1: papercraft had no money at all. v2: integer-cent costs with seeded evidence; card is a shared recipe material bought once (`sharedSavings`); a missing price says "no price found".
+- **Skipping.** v1: "skip" was an option the solver could choose silently to fit a lesson. v2: the engine never drops a part. It is chosen, blocked (naming the age band it needs), unpriced or waiting for confirmation; leaving a part off is the user's choice.
+- **Nets.** v1: options carried the net as payload. v2: options are plain records; nets are built after the decision, only for the parts chosen to make. The net-unfolding code didn't change.
+- **Known gap.** Core's `Part` has no slot for pack data, so the drawn-shape hint rides as an untyped extra field. Proposal: an optional `attrs` on `Part`, as a spec change.
 
 ## What Kiro did
 
