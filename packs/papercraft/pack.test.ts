@@ -39,7 +39,7 @@ describe("papercraft pack contract", () => {
   it("never calls a price for anything but card and the supplies it names", () => {
     const asked = new Set<string>();
     for (const c of Object.keys(pack.categories)) options(part(c), ctx((k) => (asked.add(k), null)));
-    expect([...asked].sort()).toEqual(["craft-feathers", "foam-ball", "foam-cones", "googly-eyes", "kraft-box", "pipe-cleaners"]);
+    expect([...asked].sort()).toEqual(["craft-feathers", "foam-ball", "foam-cones", "gift-box", "googly-eyes", "pipe-cleaners"]);
   });
 
   it("every seeded price is labelled seeded, never live", () => {

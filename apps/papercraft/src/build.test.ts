@@ -32,7 +32,7 @@ describe("paper build from an engine plan", () => {
   it("a round body at ages 5–6 is bought (a hexagon prism needs ages 9–10), so it is not printed", () => {
     const { plan, build } = planSample("one-eyed-blob", { skill: 1 });
     const body = plan.parts.find((r) => r.partId === "body-1")!;
-    expect(body.status === "chosen" && body.option.id).toBe("buy-kraft-box");
+    expect(body.status === "chosen" && body.option.id).toBe("buy-gift-box");
     expect(build.made.some((m) => m.part.id === "body-1")).toBe(false);
   });
 
