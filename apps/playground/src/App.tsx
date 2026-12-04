@@ -224,7 +224,6 @@ export function App() {
     } catch (e) {
       return { plan: null, parts: s.parts(), calls: s.stats.enumerateCalls, error: e instanceof Error ? e.message : String(e) };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, mode, parts, confirmed, own, skill, budgetText, unlimited, maxMakes, heightText, parsedPrices]);
 
   useEffect(() => {

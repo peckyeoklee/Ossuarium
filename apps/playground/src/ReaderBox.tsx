@@ -14,7 +14,6 @@ export function ReaderBox({ onStatus }: { onStatus: (s: ProxyStatus) => void }) 
   };
   useEffect(() => {
     void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function save(key: string) {
