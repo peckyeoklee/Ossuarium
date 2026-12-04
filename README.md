@@ -26,7 +26,7 @@ The repo has 1 engine and 3 things built on it:
 | Closet Necromancer | `apps/closet-necromancer/` + `packs/costume/` | A costume photo becomes a manual: what you own, what to buy, what to make, and the order to put it on. |
 | Paper Haunt | `apps/papercraft/` + `packs/papercraft/` | Pick or draw a bat, jack-o'-lantern, ghost or monster, and get printable cut-out patterns (nets) and fold-and-glue steps. |
 
-The 2 apps share no domain code. Each one is a **pack** (categories, shapes, skill levels, options, prices, wording) plus its own screens. The commit that built both apps and the library page, `e262dfa`, changed 154 files and none in `core/`: `git diff --stat e262dfa~1 e262dfa -- core/` prints nothing (`docs/proof/check-4dec.txt`).
+The 2 apps share no domain code. Each one is a **pack** (categories, shapes, skill levels, options, prices, wording) plus its own screens. The commit that built both apps and the library page, `0d658ab`, changed 154 files and none in `core/`: `git diff --stat 0d658ab~1 0d658ab -- core/` prints nothing (`docs/proof/check-4dec.txt`).
 
 | Closet Necromancer | Paper Haunt |
 |---|---|

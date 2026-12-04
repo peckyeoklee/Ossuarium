@@ -1,3 +1,4 @@
+# Note (added 4 Dec 2026): commit IDs changed when commit author emails were rewritten before the repo went public. e262dfa below is now 0d658ab; the trees are identical, and `git diff --stat 0d658ab~1 0d658ab -- core/` still prints nothing.
 # npm run check, npm run lint and the genericity diff, run 4 Dec 2026 at about 10:08 EST on branch rework at e262dfa with a clean working tree
 
 $ npm run check

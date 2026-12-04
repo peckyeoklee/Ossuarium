@@ -8,7 +8,7 @@ The project has 2 periods.
 
 **Before the rework (up to 4 Dec, 00:29 EST, commit `9ffe19c`).** The first plan, the first steering files, `docs/KIRO-HANDOFF.md`, the first engine and the first apps were written with a mix of tools, including Claude Code. The skeleton spec (`.kiro/specs/skeleton/`), the sourcing spec and server (`.kiro/specs/sourcing-mcp/`, `mcp/sourcing/`) and the hooks file date from this period.
 
-**The rework (4 Dec, from commit `a785110` at 00:56 EST to `e262dfa` at 10:06 EST, then the Phase 3 sessions).** This ran in **Kiro CLI**. One conductor session read `.kiro/steering/north-star.md` and `docs/KIRO-HANDOFF.md`, then handed each workstream to a Kiro sub-agent. Sub-agents in the same phase ran in parallel, and each owned a disjoint set of files (the ownership table is in `north-star.md`):
+**The rework (4 Dec, from commit `a0b157c` at 00:56 EST to `0d658ab` at 10:06 EST, then the Phase 3 sessions).** This ran in **Kiro CLI**. One conductor session read `.kiro/steering/north-star.md` and `docs/KIRO-HANDOFF.md`, then handed each workstream to a Kiro sub-agent. Sub-agents in the same phase ran in parallel, and each owned a disjoint set of files (the ownership table is in `north-star.md`):
 
 | Phase | Workstream | Files it owned | Mode |
 |---|---|---|---|
@@ -22,7 +22,7 @@ The project has 2 periods.
 | 3A | Deploy and live reader | `api/`, `server/`, `scripts/build-site.mjs`, deploy config | vibe |
 | 3B | Story and docs (this file) | `README.md`, `docs/**`, other steering | vibe |
 
-The sub-agents were Kiro CLI's general task agents. No custom agent configuration is committed. Phase 2 is the genericity test: its commit, `e262dfa`, changed 154 files and none in `core/` (`git diff --stat e262dfa~1 e262dfa -- core/` prints nothing; `docs/proof/check-4dec.txt`).
+The sub-agents were Kiro CLI's general task agents. No custom agent configuration is committed. Phase 2 is the genericity test: its commit, `0d658ab`, changed 154 files and none in `core/` (`git diff --stat 0d658ab~1 0d658ab -- core/` prints nothing; `docs/proof/check-4dec.txt`).
 
 ## Spec-driven development vs vibe coding
 

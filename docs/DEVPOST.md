@@ -13,7 +13,7 @@ Why it fits:
 - **The skeleton** is `core/` (the 8-step engine, framework-free TypeScript), `ui/` (tokens and components, including the printable `ManualView`) and the pack contract (`definePack` in `core/pack.ts`, checked by 27 conformance laws). It holds no costume or paper knowledge.
 - **App 1, Closet Necromancer** (`apps/closet-necromancer` + `packs/costume`): a costume photo becomes a manual of what you own, what to buy and what to make, in the order you put it on.
 - **App 2, Paper Haunt** (`apps/papercraft` + `packs/papercraft`): a Halloween paper decoration becomes printable cut-out patterns and fold-and-glue steps.
-- **The proof it is generic**: the commit that built both apps and the library page (`e262dfa`) changed 154 files and none in `core/`. `git diff --stat e262dfa~1 e262dfa -- core/` prints nothing. Each pack passes the same 28 conformance tests. Output in `docs/proof/`.
+- **The proof it is generic**: the commit that built both apps and the library page (`0d658ab`) changed 154 files and none in `core/`. `git diff --stat 0d658ab~1 0d658ab -- core/` prints nothing. Each pack passes the same 28 conformance tests. Output in `docs/proof/`.
 - **A 3rd user**: the library page (`apps/site`) runs the engine on a 3rd pack, a birdhouse, and `npm run new-pack <id>` starts a 4th from it.
 
 ## Links

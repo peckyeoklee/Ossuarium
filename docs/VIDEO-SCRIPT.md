@@ -52,7 +52,7 @@ Words to avoid on screen and in the voice-over: "live prices", "IKEA", "AI magic
 ### 1:50–2:05 Same engine, no engine change
 **Screen:** terminal.
 ```sh
-git diff --stat e262dfa~1 e262dfa -- core/
+git diff --stat 0d658ab~1 0d658ab -- core/
 npm run conformance -- papercraft
 ```
 **VO:** "Both apps and the library page came in one commit that changed nothing in core: the diff is empty. Each app is a pack, and every pack has to pass the same 27 laws, run as property tests with fast-check."

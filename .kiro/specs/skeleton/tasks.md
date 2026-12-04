@@ -50,7 +50,7 @@ A box is ticked only when its named verifying test ran green in the session that
 - [x] T-3.3 Keep and extend the pack import rule test. _Requirements: R8.5_
   - Test: `pack-import-rule` in core/conformance/imports.test.ts. Status: Re-run green on 4 Dec in the docs session (3B): every named test passed in `npx vitest run core mcp --reporter=verbose` (132 passed, 1 skipped: the conformance file without a PACK) and in `npm run check`.
 - [x] T-3.4 Genericity proof: add a second pack, `git diff --stat core/` is empty, conformance is red on a broken pack and green when fixed. _Requirements: R8.6_
-  - Test: manual, the `genericity-proof` checklist in docs/HONESTY.md. Status: Re-run green on 4 Dec in the docs session (3B): `git diff --stat e262dfa~1 e262dfa -- core/` is empty (the commit that built both apps and the library page); `core/conformance/laws.test.ts` "laws catch a broken pack" (red on broken packs, green on example) passed in `npm run check`; the earlier red-then-green run is `docs/proof/papercraft-red-green.txt`.
+  - Test: manual, the `genericity-proof` checklist in docs/HONESTY.md. Status: Re-run green on 4 Dec in the docs session (3B): `git diff --stat 0d658ab~1 0d658ab -- core/` is empty (the commit that built both apps and the library page); `core/conformance/laws.test.ts` "laws catch a broken pack" (red on broken packs, green on example) passed in `npm run check`; the earlier red-then-green run is `docs/proof/papercraft-red-green.txt`.
 
 ## 4 Docs, scripts, release
 - [ ] T-4.1 Add npm scripts for every hook: `laws` (`vitest run core`), `conformance -- <id>`, `evidence`, `spec-sync`, with `check` and `typecheck` kept. _Requirements: R10.3_
