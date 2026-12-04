@@ -1,5 +1,5 @@
 {
-  "name": "dissect",
+  "name": "ossuarium",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,6 +14,7 @@
     "check": "npm run typecheck && npm run test",
     "demo": "node scripts/demo.mjs",
     "laws": "vitest run core",
+    "build:site": "node scripts/build-site.mjs",
     "lab": "vite apps/lab",
     "lab:build": "vite build apps/lab",
     "dev:papercraft": "vite apps/papercraft",

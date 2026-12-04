@@ -70,7 +70,7 @@ On 2026-12-02 the Kiro agent made 18 commits (author `kiro-agent`, `git log --al
 `.kiro/steering/` holds `product.md` (pipeline names, fit criteria, non-goals), `pack-contract.md`, `new-pack.md` (the `/new-pack` recipe), `evidence.md` (a price needs source, URL, date and kind) and `tech.md`. Kiro rewrote these for the skeleton (cd14cea). `docs/HONESTY.md` (f1cc99f) is the list of claims allowed in the README, UI and video.
 
 ### Hooks: the engine guards itself
-`.kiro/hooks/skeleton.json`, explained in `.kiro/HOOKS.md`:
+`.kiro/hooks/skeleton.json`, explained in `docs/HOOKS.md`:
 - saving a file under `packs/` runs conformance
 - saving under `core/` or `packs/` has an agent update the task's Status line, ticking it only after its named test ran green
 - `check` after each task; `typecheck` on stop
