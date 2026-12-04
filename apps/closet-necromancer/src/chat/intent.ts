@@ -4,7 +4,7 @@ import { dollars, type Action, type ChatState } from "./script";
 
 /**
  * Turns a typed message into the same actions the buttons send. It runs in the browser, free and offline; anything
- * it cannot map comes back empty, and the Necromancer says what it can do. No dates or hours: there is no time here.
+ * it cannot map comes back empty, and the Necromancer says what it can do. There is no time dimension here.
  */
 
 export type Command = "shop" | "cheaper";
