@@ -9,7 +9,7 @@ A box is ticked only when its verifying test ran green in the session that wrote
 - [x] T-2 Contrast test computed from the token file. _Requirements: D1.4_
   - Test: `contrast-at-least-4.5` in ui/tokens.test.ts. Verified: green (ink on bg and card, muted on bg and card, sel-fg on sel, num-fg on num).
 - [x] T-3 No raw hex outside `ui/tokens.css`; accent only on selected controls, the primary button and model faces; no "placeholder" copy. _Requirements: D1.3, D2.1, D4.6_
-  - Test: `no-hex-outside-tokens`, `accent-only-on-selected-and-model`, `no-placeholder-copy`, `no retired brand names in the UI` in ui/tokens.test.ts. Verified: green. One raw hex remains outside stylesheets: `theme-color` in `apps/papercraft/index.html` (a meta tag cannot read a CSS variable).
+  - Test: `no-hex-outside-tokens`, `accent-only-on-selected-and-model`, `no-placeholder-copy`, `no retired brand names in the UI` in ui/tokens.test.ts. Verified: green. One raw hex remains outside stylesheets: `theme-color` in `apps/paper-haunt/index.html` (a meta tag cannot read a CSS variable).
 
 ## 2 Shared components (`ui/`)
 
@@ -29,7 +29,7 @@ A box is ticked only when its verifying test ran green in the session that wrote
 - [x] T-9 Closet Necromancer on the shell and stage (Check the parts and Manual on the stage, Own/Buy/Make as ChoiceToggle). _Requirements: D4, D5, D6.1, D6.2, D7_
   - Test: `scripts/deploy-check.mjs` passes; screenshot review at 1440 and 390. Verified: deploy-check "all passed"; screenshots of all 4 steps at both widths reviewed. Fixed in review: muted text on the coral selected skill row.
 - [x] T-10 Paper Haunt on the shell and stage (Check the parts and Print and build on the stage). _Requirements: D4, D5, D6.2, D7_
-  - Test: `scripts/deploy-check.mjs` passes; `apps/papercraft` tests pass; screenshot review at 1440 and 390. Verified: deploy-check "all passed"; app tests green; screenshots of all 3 steps at both widths reviewed. Known: at 390px the drawing on Check the parts is small and its number pins crowd; the numbered list below carries the content.
+  - Test: `scripts/deploy-check.mjs` passes; `apps/paper-haunt` tests pass; screenshot review at 1440 and 390. Verified: deploy-check "all passed"; app tests green; screenshots of all 3 steps at both widths reviewed. Known: at 390px the drawing on Check the parts is small and its number pins crowd; the numbered list below carries the content.
 - [x] T-11 Library page restyled to Riso (cream, ink, square, Inter Tight), content unchanged. _Requirements: D1, D2, D3_
   - Test: `apps/site` tests pass; `deploy-check` library checks pass; screenshot review. Verified: green; restyled through the tokens and `apps/site/src/site.css` only (no markup change).
 

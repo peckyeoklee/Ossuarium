@@ -1,5 +1,5 @@
 // Drives the built Paper Haunt app end to end with Playwright and saves screenshots and a print PDF.
-// Usage: npx -y -p playwright@1.57.0 node apps/papercraft/scripts/shoot.mjs [baseUrl] [outDir]
+// Usage: npx -y -p playwright@1.57.0 node apps/paper-haunt/scripts/shoot.mjs [baseUrl] [outDir]
 /* global console, document */
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +15,7 @@ if (!entry) throw new Error("playwright not found on PATH; run through `npx -y -
 const { chromium } = await import(pathToFileURL(entry).href);
 
 const base = process.argv[2] ?? "http://localhost:4175/";
-const out = process.argv[3] ?? "apps/papercraft/screenshots";
+const out = process.argv[3] ?? "apps/paper-haunt/screenshots";
 mkdirSync(out, { recursive: true });
 
 const SAMPLES = [

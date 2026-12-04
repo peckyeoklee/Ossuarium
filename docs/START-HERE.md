@@ -12,7 +12,7 @@
 | `packs/`                  | domain knowledge: `costume`, `papercraft`, and `example` (the birdhouse used by the library page) |
 | `apps/site`               | the library page and live demo                                                                    |
 | `apps/closet-necromancer` | costume photo to a flat-pack manual                                                               |
-| `apps/papercraft`         | Paper Haunt: a drawn Halloween decoration to printable nets and fold-and-glue steps               |
+| `apps/paper-haunt`         | Paper Haunt: a drawn Halloween decoration to printable nets and fold-and-glue steps               |
 | `ui/`                     | the shared design system (`.kiro/steering/design-system.md`)                                      |
 
 ## The specs

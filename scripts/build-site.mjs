@@ -1,7 +1,7 @@
 // Builds the deployable static site into dist/:
 //   dist/          the Ossuarium library page (apps/site)
 //   dist/costume/  Closet Necromancer (apps/closet-necromancer)
-//   dist/decor/    Paper Haunt (apps/papercraft)
+//   dist/decor/    Paper Haunt (apps/paper-haunt)
 // Every app builds with a relative base ("./"), so dist/ works at a domain root (Vercel) or under a sub-path
 // (GitHub Pages serves it at /ossuary-/). Run: npm run build:site, then deploy dist/ to any static host.
 import { execFileSync } from "node:child_process";
@@ -13,7 +13,7 @@ const out = resolve(root, "dist");
 const builds = [
   { app: "site", to: out },
   { app: "closet-necromancer", to: resolve(out, "costume") },
-  { app: "papercraft", to: resolve(out, "decor") },
+  { app: "paper-haunt", to: resolve(out, "decor") },
 ];
 
 rmSync(out, { recursive: true, force: true });

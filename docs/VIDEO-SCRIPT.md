@@ -3,7 +3,7 @@
 Target 2:45, hard limit 2:50. The app is on screen from the first second. Record at 1440×900 in a clean browser profile, zoom 100%, no extensions, no notifications. Voice-over is read over the screen; no talking head.
 
 Before recording:
-- Open 3 tabs: https://peckyeoklee.github.io/ossuary-/ , `…/costume/` and `…/decor/` (or `npm run dev:site`, `dev:costume`, `dev:papercraft`). Load each once so fonts are cached.
+- Open 3 tabs: https://peckyeoklee.github.io/ossuary-/ , `…/costume/` and `…/decor/` (or `npm run dev:site`, `dev:costume`, `dev:paper-haunt`). Load each once so fonts are cached.
 - Open a terminal at the repo root with a large font, and an editor with `.kiro/` expanded.
 - Every sample runs offline: readings are replayed and prices are seeded.
 

@@ -1,6 +1,6 @@
 # Kiro handoff: prompts for the 4 Dec rework
 
-This is the record of the prompts pasted into Kiro during the 4 Dec rework, kept as they were written. Two things changed afterwards: the brand was renamed from "Skeleton Key" to **Ossuarium**, and the design moved to the Riso look in `.kiro/steering/design-system.md`. Where a prompt below says otherwise, the steering files win.
+This is the record of the prompts pasted into Kiro during the 4 Dec rework, kept as they were written. Three things changed afterwards: the brand was renamed from "Skeleton Key" to **Ossuarium**, `apps/papercraft` was renamed to `apps/paper-haunt`, and the design moved to the Riso look in `.kiro/steering/design-system.md`. Where a prompt below says otherwise, the steering files win.
 
 Every session loads `.kiro/steering/north-star.md` automatically, so the prompts below stay short.
 

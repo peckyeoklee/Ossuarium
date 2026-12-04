@@ -6,7 +6,7 @@
 | --- | --- |
 | `/` | Ossuarium library page (`apps/site`) |
 | `/costume/` | Closet Necromancer (`apps/closet-necromancer`) |
-| `/decor/` | Paper Haunt (`apps/papercraft`) |
+| `/decor/` | Paper Haunt (`apps/paper-haunt`) |
 | `/404.html` | "There's no page here", with links home and to both apps |
 
 Every app is built with a relative base (`./`), so `dist/` works at a domain root or under a sub-path. The samples in both apps and the library demo need no key and no server.

@@ -10,7 +10,7 @@ const cssUnder = (dir: string) =>
     .map((f) => `${dir}/${f.replace(/\\/g, "/")}`)
     .filter((f) => f.endsWith(".css") && !f.includes("/dist/") && !f.includes("/node_modules/"));
 const sheets: Record<string, string> = Object.fromEntries(
-  [...cssUnder("ui").filter((f) => f !== "ui/tokens.css"), ...cssUnder("apps/closet-necromancer/src"), ...cssUnder("apps/papercraft/src"), ...cssUnder("apps/site/src")].map((f) => [f, read(f)]),
+  [...cssUnder("ui").filter((f) => f !== "ui/tokens.css"), ...cssUnder("apps/closet-necromancer/src"), ...cssUnder("apps/paper-haunt/src"), ...cssUnder("apps/site/src")].map((f) => [f, read(f)]),
 );
 const sources = import.meta.glob(["./*.tsx", "../apps/*/src/**/*.tsx", "!./**/*.test.tsx", "!../apps/*/src/**/*.test.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 

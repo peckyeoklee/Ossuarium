@@ -17,7 +17,7 @@ Who it's for: anyone who sees a costume or decoration they love and wonders "how
 
 - **Ossuarium** is the official name and the one brand: the engine plus a library page for developers. "Skeleton Key" is retired; replace it with Ossuarium wherever you see it. The import alias is `ossuarium` (and `ossuarium/ui`).
 - **App 1, Closet Necromancer** (`apps/closet-necromancer`, pack `packs/costume`): costume or cosplay photo → a manual of what to own, buy or make, and how to put it together.
-- **App 2, Paper Haunt** (`apps/papercraft`, pack `packs/papercraft`; keep the folder and pack ids): Halloween paper decorations (bat, jack-o'-lantern, ghost, monster) → printable cut-out patterns ("nets") plus fold-and-glue steps.
+- **App 2, Paper Haunt** (`apps/paper-haunt`, pack `packs/papercraft`; keep the folder and pack ids): Halloween paper decorations (bat, jack-o'-lantern, ghost, monster) → printable cut-out patterns ("nets") plus fold-and-glue steps.
 - **Library page** (`apps/site`): the landing page judges see first. It's a developer docs site with a live demo and must give a great developer experience.
 
 Never write "IKEA" in the UI, the docs or the video (third-party trademark). Say **flat-pack manual**.
@@ -144,7 +144,7 @@ Look: Riso "assembly manual" (spec `.kiro/specs/ui-design/`). It replaces the ol
 | Engine (Instruct)    | `core/**`, `.kiro/specs/skeleton/**`                           |
 | Design system        | `ui/**`                                                        |
 | Closet Necromancer   | `apps/closet-necromancer/**`, `packs/costume/**`               |
-| Paper Haunt          | `apps/papercraft/**`, `packs/papercraft/**`                    |
+| Paper Haunt          | `apps/paper-haunt/**`, `packs/papercraft/**`                    |
 | Library page         | `apps/site/**`, `packs/example/**`, `scripts/new-pack.mjs`     |
 | Deploy + live reader | `api/**`, `vercel.json`, `scripts/build-site.mjs`, `server/**` |
 | Story + docs         | `README.md`, `docs/**`, other `.kiro/steering/*.md`            |

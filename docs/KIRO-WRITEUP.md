@@ -17,7 +17,7 @@ The project has 2 periods.
 | 1B | Design system and `ManualView` | `ui/**`, `.kiro/specs/ui/` | spec |
 | 1C | Shapes and anchored placement | `core/shapes.ts`, `core/model.ts`, `.kiro/specs/shapes/` | spec |
 | 2A | Closet Necromancer | `apps/closet-necromancer/**`, `packs/costume/**`, `.kiro/specs/closet-manual/` | spec |
-| 2B | Paper Haunt | `apps/papercraft/**`, `packs/papercraft/**`, `.kiro/specs/paper-haunt/` | spec |
+| 2B | Paper Haunt | `apps/paper-haunt/**`, `packs/papercraft/**`, `.kiro/specs/paper-haunt/` | spec |
 | 2C | Library page | `apps/site/**`, `packs/example/**`, `scripts/new-pack.mjs`, `.kiro/specs/library-site/` | spec |
 | 3A | Deploy and live reader | `api/`, `server/`, `scripts/build-site.mjs`, deploy config | vibe |
 | 3B | Story and docs (this file) | `README.md`, `docs/**`, other steering | vibe |

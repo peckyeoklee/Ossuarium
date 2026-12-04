@@ -5,7 +5,7 @@ Every screen of every surface built on Ossuarium looks like a page from a flat-p
 
 Scope is **presentation only**. No change to `core/`, the decision rule, pack data, prices, routing, reducers, app state or any behaviour. Every button that exists today still exists, with the same accessible name and the same action. Data a screen needs that does not exist yet (where a part sits on the model) is computed from what the engine already returns (the model's solids), or is added as optional presentation data in a pack's `theme` slot, never in `core/`.
 
-Surfaces: Closet Necromancer (`apps/closet-necromancer`), Paper Haunt (`apps/papercraft`), the Ossuarium library page (`apps/site`), all through the shared layer `ui/`. The brand is **Ossuarium**. The word "IKEA" never appears.
+Surfaces: Closet Necromancer (`apps/closet-necromancer`), Paper Haunt (`apps/paper-haunt`), the Ossuarium library page (`apps/site`), all through the shared layer `ui/`. The brand is **Ossuarium**. The word "IKEA" never appears.
 
 ## Glossary
 - **Stage**: the fixed 1000 × 640 area in the middle of a screen holding the model and its callouts.

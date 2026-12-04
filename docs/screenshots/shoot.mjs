@@ -2,7 +2,7 @@
 // Curated screenshots for the README and Devpost. Build and serve the three apps first:
 //   npx vite build apps/site --outDir /tmp/sk-site --emptyOutDir && npx vite preview apps/site --outDir /tmp/sk-site --port 4271 &
 //   npx vite build apps/closet-necromancer --outDir /tmp/sk-cn --emptyOutDir && npx vite preview apps/closet-necromancer --outDir /tmp/sk-cn --port 4272 &
-//   npx vite build apps/papercraft --outDir /tmp/sk-ph --emptyOutDir && npx vite preview apps/papercraft --outDir /tmp/sk-ph --port 4273 &
+//   npx vite build apps/paper-haunt --outDir /tmp/sk-ph --emptyOutDir && npx vite preview apps/paper-haunt --outDir /tmp/sk-ph --port 4273 &
 //   npx -y -p playwright@1.57.0 node docs/screenshots/shoot.mjs
 // Writes PNGs at 1x into docs/screenshots/. Convert to JPEG with `sips` if a file is too large.
 import { existsSync, mkdirSync } from "node:fs";

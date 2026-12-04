@@ -10,7 +10,10 @@
 
 The links work once GitHub Pages is turned on for the repo. `docs/DEPLOY.md` has the steps.
 
-Kiroween 2026 entry, Skeleton Crew category.
+Kiroween 2026 entry, Skeleton Crew category. The 2 applications are in 2 separate folders, both built on the same skeleton (`core/` + `ui/`):
+
+- [`apps/closet-necromancer/`](apps/closet-necromancer/): **Closet Necromancer**, Halloween costumes
+- [`apps/paper-haunt/`](apps/paper-haunt/): **Paper Haunt**, paper decorations
 
 ## What it is
 
@@ -24,7 +27,7 @@ The repo has 1 engine and 3 things built on it:
 | Design system | `ui/` | Tokens and React components shared by everything below, including `ManualView`, which renders and prints a manual. |
 | Library page | `apps/site/` | Developer docs with a demo that runs the real engine on `packs/example` (a birdhouse). |
 | Closet Necromancer | `apps/closet-necromancer/` + `packs/costume/` | A costume photo becomes a manual: what you own, what to buy, what to make, and the order to put it on. |
-| Paper Haunt | `apps/papercraft/` + `packs/papercraft/` | Pick or draw a bat, jack-o'-lantern, ghost or monster, and get printable cut-out patterns (nets) and fold-and-glue steps. |
+| Paper Haunt | `apps/paper-haunt/` + `packs/papercraft/` | Pick or draw a bat, jack-o'-lantern, ghost or monster, and get printable cut-out patterns (nets) and fold-and-glue steps. |
 
 The 2 apps share no domain code. Each one is a **pack** (categories, shapes, skill levels, options, prices, wording) plus its own screens. The commit that built both apps and the library page, `0d658ab`, changed 154 files and none in `core/`: `git diff --stat 0d658ab~1 0d658ab -- core/` prints nothing (`docs/proof/check-4dec.txt`).
 
@@ -53,7 +56,7 @@ Needs Node 22 or newer.
 npm ci
 npm run dev:site          # library page
 npm run dev:costume       # Closet Necromancer
-npm run dev:papercraft    # Paper Haunt
+npm run dev:paper-haunt    # Paper Haunt
 npm run demo              # the example pack through all 8 steps, in the terminal
 ```
 
@@ -152,7 +155,7 @@ packs/costume/       Closet Necromancer's pack
 packs/papercraft/    Paper Haunt's pack, plus nets and printable sheets
 apps/site/           library page
 apps/closet-necromancer/
-apps/papercraft/     Paper Haunt
+apps/paper-haunt/     Paper Haunt
 mcp/sourcing/        find_listings MCP server: seeded listings and store search links
 server/, api/        reader proxy and hosted reader endpoint (the key stays server-side)
 scripts/             conformance, demo, new-pack, build-site
