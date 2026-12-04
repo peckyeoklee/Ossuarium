@@ -194,7 +194,7 @@ function WidgetView({ w, live, state, dispatch, start }: Omit<BubbleProps, "m"> 
       );
     }
     case "plan":
-      return <PlanCard at={w.at} active={live && state.stage === "plan"} dispatch={dispatch} />;
+      return <PlanCard at={w.at} active={live && state.stage === "plan"} dispatch={dispatch} country={state.country} />;
     case "shop":
       return <ShopCard at={w.at} active={live && state.stage === "shop"} dispatch={dispatch} />;
   }

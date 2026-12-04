@@ -53,6 +53,8 @@ export interface ChatState {
   queue: string[];
   /** Shop listings found for parts, by price key (listing:<part id>). */
   listings: Record<string, Price>;
+  /** Where shops must ship, for live listings. Asked, never assumed. */
+  country: string | null;
 }
 
 /** What a button or a typed message can do. Typed text is turned into these by `intent.ts`. */
@@ -63,7 +65,8 @@ export type Action =
   | { type: "own"; partId: string; owned: boolean }
   | { type: "remove"; partId: string }
   | { type: "want"; partId: string; tier: Exclude<Tier, "own"> | null }
-  | { type: "confirm"; partId: string };
+  | { type: "confirm"; partId: string }
+  | { type: "country"; code: string };
 
 export type ChatEvent =
   | { type: "photo"; url: string; label: string }
@@ -121,6 +124,7 @@ export function initial(): ChatState {
     asked: { skill: false, budget: false },
     queue: [],
     listings: {},
+    country: null,
   };
 }
 
@@ -143,6 +147,8 @@ export function apply(s: ChatState, a: Action): ChatState {
       const { budget: _old, ...rest } = c;
       return { ...s, choices: a.cents === null ? rest : { ...rest, budget: a.cents }, asked: { ...s.asked, budget: true } };
     }
+    case "country":
+      return /^[A-Z]{2}$/.test(a.code) ? { ...s, country: a.code } : s;
     case "maxMakes": {
       const { maxMakes: _old, ...rest } = c;
       return { ...s, choices: a.n === null ? rest : { ...rest, maxMakes: Math.max(0, Math.round(a.n)) } };
@@ -209,7 +215,7 @@ export function reduce(s: ChatState, e: ChatEvent): ChatState {
     }
     case "readFailed": {
       const fresh = initial();
-      return say({ ...fresh, log: s.log, choices: s.choices, asked: s.asked }, "necro", line.failed(e.error), { kind: "start" });
+      return say({ ...fresh, log: s.log, choices: s.choices, asked: s.asked, country: s.country }, "necro", line.failed(e.error), { kind: "start" });
     }
     case "tap":
     case "say": {
