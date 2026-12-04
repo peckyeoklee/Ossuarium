@@ -13,7 +13,7 @@ Words to avoid on screen and in the voice-over: "live prices", "IKEA", "AI magic
 
 ### 0:00–0:08 Hook (library page hero)
 **Screen:** the library page, already open on the hero: the birdhouse manual drawing on the right.
-**VO:** "Skeleton Key turns a picture of something complex into a flat-pack instruction manual: what's in the box, then numbered steps with a drawing for each."
+**VO:** "Ossuarium turns a picture of something complex into a flat-pack instruction manual: what's in the box, then numbered steps with a drawing for each."
 
 ### 0:08–0:40 Library demo (the engine itself)
 **Clicks:**
@@ -68,7 +68,7 @@ npm run conformance -- papercraft
 
 ### 2:35–2:45 Close
 **Screen:** back to the library page; click **Write a pack** in the top bar to show the code tabs, then the **Apps** section with both app cards.
-**VO:** "Skeleton Key. Write a pack, get a manual. The code is on GitHub."
+**VO:** "Ossuarium. Write a pack, get a manual. The code is on GitHub."
 
 ## Shot list
 

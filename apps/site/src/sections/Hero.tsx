@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Button, IsoDiagram } from "skeleton-key/ui";
+import { Button, IsoDiagram } from "ossuarium/ui";
 import { Command } from "../Code";
 import { confirmedPlan, sampleById } from "../engine";
 
@@ -18,7 +18,7 @@ export function Hero({ onTry }: { onTry: () => void }) {
           Turn a picture of anything into a <span className="nowrap">flat-pack</span> manual.
         </h1>
         <p className="hero__lede">
-          Skeleton Key reads a picture into parts, works out how you get each one (you own it, buy it or make it) and writes the numbered steps
+          Ossuarium reads a picture into parts, works out how you get each one (you own it, buy it or make it) and writes the numbered steps
           to put it together, with a drawing for every step. The engine is generic. A small pack of TypeScript brings the domain.
         </p>
         <div className="hero__actions">

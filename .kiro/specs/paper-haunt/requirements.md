@@ -1,7 +1,7 @@
 # Requirements: Paper Haunt (apps/papercraft, packs/papercraft)
 
 ## Introduction
-Paper Haunt turns a picture of a Halloween decoration (a crayon drawing, or one of 4 samples) into printable cut-out patterns ("nets") plus a flat-pack manual of fold-and-glue steps. It replaces Monster Papercraft. The folder and pack ids stay `papercraft`. It runs on Skeleton Key with no change to `core/`: everything about paper is in `packs/papercraft`.
+Paper Haunt turns a picture of a Halloween decoration (a crayon drawing, or one of 4 samples) into printable cut-out patterns ("nets") plus a flat-pack manual of fold-and-glue steps. It replaces Monster Papercraft. The folder and pack ids stay `papercraft`. It runs on Ossuarium with no change to `core/`: everything about paper is in `packs/papercraft`.
 
 Flow: **Choose** (a sample or your own drawing) → **Check the parts** → **Print and build** (manual and sheets).
 

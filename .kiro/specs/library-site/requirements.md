@@ -1,7 +1,7 @@
-# Requirements: library-site (the Skeleton Key library page)
+# Requirements: library-site (the Ossuarium library page)
 
 ## Introduction
-`apps/site` is the landing page judges see first: a developer docs page for the Skeleton Key engine with a live demo. Bone accent (`data-accent="bone"`), built from `ui/`. It runs the real engine in the browser on `packs/example` with the replay reader, and every code sample, law id and proof on the page is imported from the file it describes, so it cannot drift. Deploy path: `/` (Closet Necromancer at `./costume/`, Paper Haunt at `./decor/`).
+`apps/site` is the landing page judges see first: a developer docs page for the Ossuarium engine with a live demo. Bone accent (`data-accent="bone"`), built from `ui/`. It runs the real engine in the browser on `packs/example` with the replay reader, and every code sample, law id and proof on the page is imported from the file it describes, so it cannot drift. Deploy path: `/` (Closet Necromancer at `./costume/`, Paper Haunt at `./decor/`).
 
 Verification sources:
 - `apps/site/src/site.test.ts` (vitest, part of `npm test`): `npx vitest run apps/site`.
@@ -18,7 +18,7 @@ Verification sources:
 3. WHEN the visitor presses "Try it" THEN the page SHALL scroll to the demo and replay the reading. _Verified by: check.mjs `Try it scrolls to the demo`_
 
 ## L2 Live demo
-1. The demo SHALL run `createSession` from `skeleton-key` with `replayReader(sample.reading)` and the sample's seeded prices, for each sample in `packs/example`. _Verified by: code review of `apps/site/src/engine.ts`; check.mjs `parts appear after reading`_
+1. The demo SHALL run `createSession` from `ossuarium` with `replayReader(sample.reading)` and the sample's seeded prices, for each sample in `packs/example`. _Verified by: code review of `apps/site/src/engine.ts`; check.mjs `parts appear after reading`_
 2. WHEN a reading has a waiting part THEN the part SHALL be shown faded with a "?" and a Confirm button, and SHALL stay out of the manual and the total until confirmed. A part at exactly 0.6 SHALL be counted without asking. _Verified by: check.mjs `waiting part is faded`, `waiting part shows "?"`, `confirming the hook adds its step`, `a part at exactly 0.60 is counted`; site.test.ts `the demo samples: …`_
 3. The player SHALL build the manual 1 step at a time with its own drawing, title and text, advance on its own once, and offer Back, Next, a dot per step and Replay. With `prefers-reduced-motion` it SHALL NOT autoplay. _Verified by: check.mjs `the player advances on its own`, `reduced motion: player does not autoplay`_
 4. Changing the skill (1 to 5) SHALL re-plan and update the total and the verdict. _Verified by: check.mjs `skill 5 changes the total` ($36.46 → $23.47 on the pole sample)_

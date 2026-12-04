@@ -1,4 +1,4 @@
-// Skeleton Key data shapes. Money is integer cents everywhere in core. No time dimension.
+// Ossuarium data shapes. Money is integer cents everywhere in core. No time dimension.
 
 export type Skill = 1 | 2 | 3 | 4 | 5;
 export type PriceKind = "live" | "seeded" | "replayed";

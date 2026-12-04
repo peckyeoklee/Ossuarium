@@ -7,7 +7,7 @@ Presentation only. `core/`, `packs/`, reducers, flows, prices and handlers are n
 |---|---|---|
 | 1 | New steering for future apps, or restyle today's apps? | Restyle the shipped surfaces now; the rules also become the steering for future apps (`.kiro/steering/design-system.md`). |
 | 2 | Riso replaces the dark crypt palette, or sits beside it? | Replaces it. `north-star.md` "Design rules" is updated; one accent for every surface. |
-| 3 | Brand | Wordmark **Skeleton Key**. "Ossuarium" stays retired. Apps: Closet Necromancer and Paper Haunt; no Kitchen tab (no such app). |
+| 3 | Brand | Wordmark **Ossuarium**. "Skeleton Key" is retired. Apps: Closet Necromancer and Paper Haunt; no Kitchen tab (no such app). |
 | 4 | Parts of the source prompt that would change behaviour or honesty | Dropped or rewritten: no time on the plan ("N min of making"), fine print says prices are seeded with source and date (never "placeholder"), each app keeps its own steps and controls (Closet Necromancer keeps its $50/$100/$200/No limit budget buttons; Paper Haunt keeps its 3 steps and age/height), the last step is the manual. |
 | 5 | Exact coordinates and hand-drawn SVGs | The stage, callout and Own/Buy/Make rules are the standard. The engine-drawn model stays the default and anchors are computed from it; a pack may supply a hand-drawn SVG and anchors in its `theme` slot. The source coordinates and drawings are kept below as the reference layout. |
 

@@ -43,9 +43,9 @@ export function App() {
       </a>
       <header className="top sk-no-print">
         <div className="wrap top__row">
-          <a className="brand" href="#top" aria-label="Skeleton Key, back to top">
+          <a className="brand" href="#top" aria-label="Ossuarium, back to top">
             <Mark />
-            Skeleton Key
+            Ossuarium
           </a>
           <nav className="top__nav" aria-label="Sections">
             <ul>
@@ -75,7 +75,7 @@ export function App() {
         <div className="wrap foot__row">
           <p className="brand brand--small">
             <Mark />
-            Skeleton Key
+            Ossuarium
           </p>
           <p>
             MIT licence. Source on <a href={REPO}>GitHub</a>. Prices in the demo are illustrative examples, not captured from a shop.

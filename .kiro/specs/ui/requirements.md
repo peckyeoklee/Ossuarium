@@ -1,4 +1,4 @@
-# Requirements: ui (Skeleton Key design system and ManualView)
+# Requirements: ui (Ossuarium design system and ManualView)
 
 ## Introduction
 `ui/` is the one shared design system: tokens plus React components. The library page (`apps/site`), Closet Necromancer and Paper Haunt import it. Its main component, `ManualView`, renders the `Manual` that Instruct produces (`core/types.ts`) as a flat-pack manual: a cover, "In the box", then numbered steps with black line-art isometric diagrams. It prints on white A4 or Letter pages.

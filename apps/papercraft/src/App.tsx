@@ -59,7 +59,7 @@ export function App() {
         <p>
           Paper Haunt runs on{" "}
           <a className="ph-foot__link" href="../">
-            Skeleton Key
+            Ossuarium
           </a>
           : the engine is generic, and everything about paper lives in one pack.
         </p>

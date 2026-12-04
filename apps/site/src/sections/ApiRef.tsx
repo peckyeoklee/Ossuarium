@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ANCHORS, PRIMITIVES } from "skeleton-key";
+import { ANCHORS, PRIMITIVES } from "ossuarium";
 import { CodeBlock, Highlighted } from "../Code";
 import { QUICKSTART } from "../sources";
 
@@ -138,7 +138,7 @@ export function ApiRef() {
       <header className="section-head section-head--side">
         <h2 id="api-title">API reference</h2>
         <p>
-          Import the engine as <code>skeleton-key</code> and the React components as <code>skeleton-key/ui</code>. Money is integer cents, skill
+          Import the engine as <code>ossuarium</code> and the React components as <code>ossuarium/ui</code>. Money is integer cents, skill
           is 1 to 5 and models are in millimetres.
         </p>
       </header>

@@ -4,18 +4,18 @@ inclusion: always
 
 # North star (4 Dec 2026 rework). Read this first.
 
-This file overrides any older steering, spec or doc that disagrees with it. Older files still say "Ossuarium", "picture in, plan out", or list seven pipeline steps. Those are out of date. When you touch one of them, update it to match this file.
+This file overrides any older steering, spec or doc that disagrees with it. Older files may still say "Skeleton Key" (the old brand), "picture in, plan out", or list seven pipeline steps. Those are out of date. When you touch one of them, update it to match this file.
 
 Deadline: **Fri 4 Dec 2026, 2:00 PM PT**. Prefer finished and polished over ambitious and half-done.
 
 ## The story (use these words)
 
-**Skeleton Key turns a picture of something complex into a flat-pack instruction manual.**
+**Ossuarium turns a picture of something complex into a flat-pack instruction manual.**
 The manual has two parts. "In the box" lists every part and how you get it: you own it, buy it (with a price) or make it. Then come numbered steps, each with a clean diagram of the new part attaching to what's already built.
 
 Who it's for: anyone who sees a costume or decoration they love and wonders "how would I actually make that?"
 
-- **Skeleton Key** is the one brand: the engine plus a library page for developers. "Ossuarium" is retired; remove it wherever you touch it.
+- **Ossuarium** is the official name and the one brand: the engine plus a library page for developers. "Skeleton Key" is retired; replace it with Ossuarium wherever you see it. The import alias is `ossuarium` (and `ossuarium/ui`).
 - **App 1, Closet Necromancer** (`apps/closet-necromancer`, pack `packs/costume`): costume or cosplay photo → a manual of what to own, buy or make, and how to put it together.
 - **App 2, Paper Haunt** (`apps/papercraft`, pack `packs/papercraft`; keep the folder and pack ids): Halloween paper decorations (bat, jack-o'-lantern, ghost, monster) → printable cut-out patterns ("nets") plus fold-and-glue steps.
 - **Library page** (`apps/site`): the landing page judges see first. It's a developer docs site with a live demo and must give a great developer experience.
@@ -128,7 +128,7 @@ Look: Riso "assembly manual" (spec `.kiro/specs/ui-design/`). It replaces the ol
 - Accent rule: `--sel` and `--accent` appear only on a selected control, the primary button, and accent faces inside a model. Never on headings, borders, panel backgrounds or links. A selected control is also bold (800).
 - Forbidden: gradients, glows, blur, drop shadows (one exception: the upload card's hard `6px 6px 0 var(--ink)`), emoji, rounded corners (radius 0; circles use `50%`), a dark palette, a second accent colour per app.
 - One type family: Inter Tight (400 to 800). Monospace only for code people copy.
-- Page skeleton on every app screen: header (cube logo, "Skeleton Key", app name, app switcher), step row (the app's own steps), title row, stage, footer. Container `max-width: 1100px`.
+- Page skeleton on every app screen: header (cube logo, "Ossuarium", app name, app switcher), step row (the app's own steps), title row, stage, footer. Container `max-width: 1100px`.
 - Stage: 1000×640, the model in the middle, one numbered dot, one straight 2px leader line (no arrowhead) and one callout box per part, at most 4 boxes per side. The engine-drawn model is the default; a pack may supply a hand-drawn SVG and anchors in its `theme` slot.
 - Below 1040px the leader lines go away and the callouts become a numbered list under the model, with 24px number circles on the model.
 - Accessibility: real buttons, links and inputs; every target at least 44×44px; focus ring `3px solid var(--sel)`; body text at least 4.5:1; Own/Buy/Make is a `role="group"` with `aria-pressed` buttons; the model SVG has `role="img"` and an `aria-label`.

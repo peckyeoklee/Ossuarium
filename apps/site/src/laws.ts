@@ -1,5 +1,5 @@
 // The conformance law ids, read from the source of core/conformance/laws.ts at build time so the list cannot drift.
-// No alias imports here: site.test.ts loads this file under vitest, which has no "skeleton-key" alias.
+// No alias imports here: site.test.ts loads this file under vitest, which has no "ossuarium" alias.
 import source from "../../../core/conformance/laws.ts?raw";
 
 export interface LawGroup {

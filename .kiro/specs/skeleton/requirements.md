@@ -1,13 +1,14 @@
-# Requirements: skeleton (Skeleton Key engine)
+# Requirements: skeleton (Ossuarium engine)
 
 ## Introduction
-The skeleton is the Skeleton Key engine: it turns a picture of something complex into a flat-pack instruction manual, on any pack. The pipeline has eight steps: Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
+The skeleton is the Ossuarium engine: it turns a picture of something complex into a flat-pack instruction manual, on any pack. The pipeline has eight steps: Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
 
 Status of the code: some of it exists on code branch 1 and code branch 2, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
 
 Scope cuts, deliberate: the exact multi-objective solver, sub-plans (kept as a typed extension point only), multi-reader fusion.
 
 ## Glossary
+- **Ossuarium**: the one brand: this engine plus its library page (`apps/site`). Import the engine as `ossuarium` (`core/index.ts`) and the React components as `ossuarium/ui` (`ui/index.ts`). "Skeleton Key" is the retired name.
 - **Part**: one component of the thing in the picture, with a category from the pack, a confidence from 0 to 1, and a parent in the part tree (one root).
 - **Option**: one way to get a part: `kind` (`purchase`, `recipe` or `free`), a pack-defined tier label, `skill` 1 to 5, `cost` in integer cents or null (null means unpriced).
 - **Plan**: one chosen option per part (or a `blocked`, `unpriced` or `needsConfirm` mark), the shopping list, totals, `sharedSavings` and the verdict.

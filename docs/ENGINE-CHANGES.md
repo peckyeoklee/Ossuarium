@@ -1,6 +1,6 @@
 # How the engine changed, and what Kiro did
 
-Skeleton Key v1 is the old engine on `skeleton-papercraft` and `closet-necromancer`. v2 is the current engine on `integration`. This file says what changed between them and why, and which parts Kiro did. Every number here comes from git or a real run; the source is named next to it. Lines marked **TEAM:** need a teammate to fill in or confirm before this goes in the submission.
+Ossuarium v1 is the old engine on `skeleton-papercraft` and `closet-necromancer`. v2 is the current engine on `integration`. This file says what changed between them and why, and which parts Kiro did. Every number here comes from git or a real run; the source is named next to it. Lines marked **TEAM:** need a teammate to fill in or confirm before this goes in the submission.
 
 ## In one paragraph
 
@@ -8,7 +8,7 @@ v1 solved for **two objectives at once, money and time**. It returned a Pareto f
 
 ## v1 → v2, side by side
 
-| | v1 (Pareto engine) | v2 (Skeleton Key) |
+| | v1 (Pareto engine) | v2 (Ossuarium) |
 | --- | --- | --- |
 | Objective | cost **and** minutes, a Pareto frontier | cost only, integer cents |
 | Choice | user picks a point on `FrontierChart` | engine decides per part; `maxMakes`, skill and budget are the controls |

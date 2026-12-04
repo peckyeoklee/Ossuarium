@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="t d">
   <title id="t">How the skeleton works</title>
-  <desc id="d">Apps sit on the Skeleton Key engine. The engine runs seven steps from picture to plan. A pack plugs into the steps and says what one kind of thing is.</desc>
+  <desc id="d">Apps sit on the Ossuarium engine. The engine runs seven steps from picture to plan. A pack plugs into the steps and says what one kind of thing is.</desc>
   <style>
     .bg{fill:#F6F1E7}
     .ink{fill:#1F1A14}.muted{fill:#7A6F60}
@@ -84,7 +84,7 @@
 
   <!-- Engine -->
   <rect class="engine" x="40" y="262" width="1120" height="180" rx="22"/>
-  <text class="label engine-ink" x="70" y="298">SKELETON KEY · THE ENGINE</text>
+  <text class="label engine-ink" x="70" y="298">OSSUARIUM · THE ENGINE</text>
   <text class="sub engine-muted" x="1130" y="298" text-anchor="end">Same code for every app. A pack never edits it.</text>
 
   <rect class="io" x="60" y="326" width="100" height="84" rx="16"/>

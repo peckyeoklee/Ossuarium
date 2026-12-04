@@ -4,7 +4,7 @@
 
 | Path | What |
 | --- | --- |
-| `/` | Skeleton Key library page (`apps/site`) |
+| `/` | Ossuarium library page (`apps/site`) |
 | `/costume/` | Closet Necromancer (`apps/closet-necromancer`) |
 | `/decor/` | Paper Haunt (`apps/papercraft`) |
 | `/404.html` | "There's no page here", with links home and to both apps |
@@ -87,7 +87,7 @@ Results on 4 Dec 2026: local copy under `/ossuary-/`: 55 passed, 0 failed. Tempo
 
 ```text
 checking https://rapid-beryl-08gkdno.tmp.now/
-PASS 1440: library page loads: Skeleton Key: turn a picture into a flat-pack manual
+PASS 1440: library page loads: Ossuarium: turn a picture into a flat-pack manual
 PASS 1440: library page has no sideways scroll: 0px
 PASS 1440: library demo builds a manual
 PASS 1440: card ./costume/ opens Closet Necromancer: https://rapid-beryl-08gkdno.tmp.now/costume/ "Closet Necromancer: a flat-pack manual for any costume"
@@ -114,7 +114,7 @@ PASS 1440: decor "Ghost" reaches a manual: 4 steps
 PASS 1440: decor "One-eyed monster" reaches a manual: 4 steps
 PASS 1440: a missing page answers 404 with a way home: 404
 PASS 1440: 404 page links home: https://rapid-beryl-08gkdno.tmp.now/
-PASS 390: library page loads: Skeleton Key: turn a picture into a flat-pack manual
+PASS 390: library page loads: Ossuarium: turn a picture into a flat-pack manual
 PASS 390: library page has no sideways scroll: 0px
 PASS 390: library demo builds a manual
 PASS 390: card ./costume/ opens Closet Necromancer: https://rapid-beryl-08gkdno.tmp.now/costume/ "Closet Necromancer: a flat-pack manual for any costume"
@@ -148,6 +148,6 @@ all passed
 
 Known gaps:
 
-- Paper Haunt has no link back to the library page (its footer names Skeleton Key in plain text). That app belongs to another workstream.
+- Paper Haunt has no link back to the library page (its footer names Ossuarium in plain text). That app belongs to another workstream.
 - On a host that is not `*.github.io`, the 404 page's "home" link points at `/`. That is right for Vercel and for Pages, but wrong for some other host serving `dist/` under a sub-path.
 - The live reader with a real key was not run in this check (no key was used). The pasted-key path was checked against a faked OpenRouter answer and a real 401.

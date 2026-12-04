@@ -11,7 +11,7 @@ describe("shell", () => {
 
   it("AppHeader names app and marks current tab", () => {
     const html = renderToStaticMarkup(<AppHeader appName="Closet Necromancer" current="costume" />);
-    expect(html).toContain("Skeleton Key");
+    expect(html).toContain("Ossuarium");
     expect(html).toContain('href="../"');
     expect(html).toContain("Closet Necromancer");
     expect(html).toContain('d="M17 3 L30 10 L30 24 L17 31 L4 24 L4 10 Z"');

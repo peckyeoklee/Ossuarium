@@ -1,6 +1,7 @@
 # Kiro handoff: prompts for the 4 Dec rework
 
-Open this folder in Kiro: `ossuary-/.worktrees/main` (branch `rework`). Don't open the repo root: it's on the old `skeleton` branch.
+This is the record of the prompts pasted into Kiro during the 4 Dec rework, kept as they were written. Two things changed afterwards: the brand was renamed from "Skeleton Key" to **Ossuarium**, and the design moved to the Riso look in `.kiro/steering/design-system.md`. Where a prompt below says otherwise, the steering files win.
+
 Every session loads `.kiro/steering/north-star.md` automatically, so the prompts below stay short.
 
 **Spec** means start the session in Spec mode: approve requirements, then design, then tasks, then run the tasks. **Vibe** means a normal chat.
@@ -10,6 +11,7 @@ Commit after each prompt finishes.
 ---
 
 ## Phase 0 (Vibe, about 15 min)
+
 ```
 Read #north-star.md. Then clean up for the rework:
 1. Create git tag archive/pre-rework on the current commit.
@@ -22,6 +24,7 @@ Read #north-star.md. Then clean up for the rework:
 ## Phase 1: two sessions in parallel
 
 ### 1A: Engine, the Instruct step (Spec, name it `instruct`)
+
 ```
 Spec for the new Instruct pipeline step described in #north-star.md (the Manual contract, ordering rule and 6 laws).
 Requirements: Plan gains `manual: Manual`; packs may add an optional `instruct` hook; the engine gives generic titles and text when a pack has none; held-back parts are left out.
@@ -32,6 +35,7 @@ Done = npm run check and npm run conformance pass for example, costume and paper
 ```
 
 ### 1B: Design system and ManualView (Spec, name it `ui`)
+
 ```
 Spec for the shared design system in ui/ described in #north-star.md (design rules).
 Tokens: a dark crypt base plus three accents (library bone, costume candle gold, decor pumpkin). Pick one display font and one body font, self-hosted or Google Fonts.
@@ -42,6 +46,7 @@ Done = typecheck and lint pass, plus a screenshot of the preview, screen and pri
 ```
 
 ### 1C: Real shapes and placement (Spec, name it `shapes`). Run after Phase 0, before Phase 2.
+
 ```
 Spec for the "Shapes and placement contract" section of #north-star.md.
 
@@ -68,6 +73,7 @@ Commit: "feat(core,ui): real primitives and anchored placement for the manual".
 ## Phase 2: three sessions in parallel (after 1A, 1B and 1C are merged)
 
 ### 2A: Closet Necromancer (Spec, name it `closet-manual`)
+
 ```
 Rework apps/closet-necromancer per #north-star.md. Keep the Necromancer chat voice, but the payoff is now the flat-pack manual rendered with ui/ManualView (candle-gold accent).
 Add an instruct hook to packs/costume with real costume steps (e.g. "Hot-glue the brim to the crown").
@@ -77,6 +83,7 @@ Each of the 4 samples must reach a manual in under 60 s of clicking. Keep npm ru
 ```
 
 ### 2B: Paper Haunt (Spec, name it `paper-haunt`)
+
 ```
 Turn apps/papercraft (Monster Papercraft) into Paper Haunt per #north-star.md (pumpkin accent, uses ui/).
 Samples become Halloween paper decorations: bat, jack-o'-lantern, ghost, and keep one monster. Keep the drawing canvas.
@@ -87,6 +94,7 @@ Keep npm run conformance -- papercraft and the geometry/nets/sheets property tes
 ```
 
 ### 2C: Skeleton Key library page (Spec, name it `library-site`)
+
 ```
 Build apps/site, the Skeleton Key library and docs page, per #north-star.md. This is the landing page judges see first, so polish matters most here. Bone accent, uses ui/.
 Sections:
@@ -104,6 +112,7 @@ Done = typecheck, lint and test pass, plus screenshots at desktop and mobile wid
 ## Phase 3: two sessions in parallel
 
 ### 3A: Deploy and live reader (Vibe)
+
 ```
 Deploy per #north-star.md. Update scripts/build-site.mjs so apps/site is at /, Closet Necromancer at /costume/ and Paper Haunt at /decor/.
 Port server/reader-proxy.ts to a Vercel serverless function at api/read.ts: OPENROUTER_API_KEY from env only, a 4 MB image cap, a simple per-IP rate limit, and clear errors. The apps call /api/read for uploads. Samples must keep working if the API fails.
@@ -111,6 +120,7 @@ Add vercel.json. Run the build locally and check that every page loads with Play
 ```
 
 ### 3B: Story, docs and Kiro write-up (Vibe)
+
 ```
 Rewrite README.md, docs/START-HERE.md and docs/VIDEO-SCRIPT.md for the story in #north-star.md, and remove "Ossuarium".
 Write docs/KIRO-WRITEUP.md answering each Devpost prompt (IDE/CLI/Crew, custom agents, hooks, spec-driven development vs vibe coding, steering, MCP, property-based testing, powers) with real file paths from .kiro/. Be honest about which parts were built in Kiro and which with other tools.
@@ -120,6 +130,7 @@ Update tech.md (the sourcing MCP is built) and tick the tasks.md boxes whose tes
 ```
 
 ## Phase 4 (Vibe, in a fresh session)
+
 ```
 Act as a Kiroween judge. Read #north-star.md and the Devpost criteria: Potential Impact, Technological Implementation (Kiro use), Design, Innovation, Presentation.
 Open the built site with Playwright at desktop and mobile sizes. Click every sample flow in both apps and the library demo. List anything broken, confusing, slow or off-brand, worst first, then fix the top items.

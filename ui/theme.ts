@@ -5,7 +5,7 @@ export type Accent = (typeof ACCENTS)[number];
 
 /** Which surface each accent belongs to. */
 export const ACCENT_SURFACE: Record<Accent, string> = {
-  bone: "Skeleton Key library",
+  bone: "Ossuarium library",
   candle: "Closet Necromancer",
   pumpkin: "Paper Haunt",
 };

@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { CONFIRM_BELOW, type Part, type Plan, type Session, type Skill } from "skeleton-key";
-import { Button, HowBadge, IsoDiagram, ManualView, PhotoPicker, money } from "skeleton-key/ui";
+import { CONFIRM_BELOW, type Part, type Plan, type Session, type Skill } from "ossuarium";
+import { Button, HowBadge, IsoDiagram, ManualView, PhotoPicker, money } from "ossuarium/ui";
 import { DEFAULT_SKILL, pack, sampleById, sessionFor } from "../engine";
 import { PICTURES } from "../pictures";
 
@@ -292,7 +292,7 @@ export const Demo = forwardRef<DemoHandle>(function Demo(_props, ref) {
               <div>
                 <h3 className="demo__manual-title">The full manual</h3>
                 <p className="demo__manual-lede">
-                  What the engine returns as <code>plan.manual</code>, drawn by <code>ManualView</code> from <code>skeleton-key/ui</code>: a
+                  What the engine returns as <code>plan.manual</code>, drawn by <code>ManualView</code> from <code>ossuarium/ui</code>: a
                   cover, In the box with every price, and all {plan.manual.steps.length} steps. It prints on A4 or Letter.
                 </p>
               </div>

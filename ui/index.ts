@@ -1,4 +1,4 @@
-// Skeleton Key design system. Importing this module also loads the tokens and component styles.
+// Ossuarium design system. Importing this module also loads the tokens and component styles.
 // To skip the Google Fonts request, import the components from their own files and the two CSS files yourself.
 import "./tokens.css";
 import "./components.css";

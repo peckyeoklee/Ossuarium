@@ -1,7 +1,7 @@
 # Devpost submission
 
 ## Project name
-Skeleton Key
+Ossuarium
 
 ## Tagline
 Turn a picture of something complex into a flat-pack instruction manual.
@@ -26,7 +26,7 @@ Why it fits:
 Every Halloween someone sees a costume or a paper bat and asks "how would I actually make that?" The answer is usually a long video or a forum thread. A flat-pack manual answers it better: a list of what is in the box, then numbered drawings of one part going on at a time. We wanted a machine that writes that manual from a picture, for anything made of parts.
 
 ## What it does
-You pick a picture. Skeleton Key reads it into parts, asks you about the parts it is unsure of, and asks your skill level and budget. Then it writes a manual:
+You pick a picture. Ossuarium reads it into parts, asks you about the parts it is unsure of, and asks your skill level and budget. Then it writes a manual:
 
 - **In the box**: every part, and whether you own it, buy it (with a price and where the price came from) or make it.
 - **Steps**: root first, then each part after the part it attaches to, each with a line drawing of the new part going on.

@@ -2,7 +2,7 @@
 
 Tick only when the named check ran green.
 
-- [x] LS-1 Vite app with the skeleton-key aliases, bone accent, top bar and footer. _Requirements: L7.2, L8.3_
+- [x] LS-1 Vite app with the ossuarium aliases, bone accent, top bar and footer. _Requirements: L7.2, L8.3_
   - Test: `npx vite build apps/site --outDir /tmp/site-dist --emptyOutDir`; check.mjs `no page errors`. Status: green.
 - [x] LS-2 Hero with the engine's real drawing and Try it / Read the docs. _Requirements: L1.1–L1.3_
   - Test: check.mjs hero checks. Status: green at 1440×900 and 390×844.

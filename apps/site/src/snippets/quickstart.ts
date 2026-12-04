@@ -1,5 +1,5 @@
 // Run a pack's sample end to end and get the manual. Type-checked with the repo (`npm run typecheck`).
-import { createSession, replayReader, type Pack, type Plan } from "skeleton-key";
+import { createSession, replayReader, type Pack, type Plan } from "ossuarium";
 
 export async function manualFor(pack: Pack, sampleId: string): Promise<Plan> {
   const sample = pack.samples.find((s) => s.id === sampleId);

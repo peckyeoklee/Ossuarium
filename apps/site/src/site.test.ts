@@ -1,5 +1,5 @@
 // Library page checks that need no browser: the page's claims match the code they describe.
-// Relative imports only: vitest has no "skeleton-key" alias.
+// Relative imports only: vitest has no "ossuarium" alias.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";

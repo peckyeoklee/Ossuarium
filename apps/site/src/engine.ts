@@ -1,5 +1,5 @@
 // The real engine, run in the browser on packs/example. Nothing here is mocked.
-import { buildModel, createSession, replayReader, type Part, type Plan, type Session, type Shapes, type Skill, type Solid } from "skeleton-key";
+import { buildModel, createSession, replayReader, type Part, type Plan, type Session, type Shapes, type Skill, type Solid } from "ossuarium";
 import example from "../../../packs/example";
 
 export const pack = example;

@@ -104,7 +104,7 @@ try {
     await attempt(`${vp.name}: library page`, async () => {
       await page.goto(BASE);
       await page.waitForLoadState("networkidle");
-      check(`${vp.name}: library page loads`, (await page.title()).startsWith("Skeleton Key"), await page.title());
+      check(`${vp.name}: library page loads`, (await page.title()).startsWith("Ossuarium"), await page.title());
       await noScroll("library page");
       await page.locator("#demo").scrollIntoViewIfNeeded();
       await page.waitForSelector("#demo .part", { timeout: 8000 });
@@ -218,8 +218,8 @@ try {
     // points at "/", which this server does not have; that one 404 is expected here.
     await attempt(`${vp.name}: 404`, async () => {
       const r = await page.goto(`${BASE}no-such-page/`);
-      check(`${vp.name}: a missing page answers 404 with a way home`, r?.status() === 404 && (await page.getByRole("link", { name: "Skeleton Key library" }).count()) === 1, String(r?.status()));
-      await page.getByRole("link", { name: "Skeleton Key library" }).click();
+      check(`${vp.name}: a missing page answers 404 with a way home`, r?.status() === 404 && (await page.getByRole("link", { name: "Ossuarium library" }).count()) === 1, String(r?.status()));
+      await page.getByRole("link", { name: "Ossuarium library" }).click();
       await page.waitForLoadState("networkidle");
       check(`${vp.name}: 404 page links home`, page.url() === BASE || page.url() === new URL("/", BASE).href, page.url());
     });

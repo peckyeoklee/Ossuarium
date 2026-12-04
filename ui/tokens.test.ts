@@ -120,7 +120,7 @@ describe("Riso copy rules", () => {
     expect(bad).toEqual([]);
   });
   it("no retired brand names in the UI", () => {
-    const bad = Object.entries(sources).filter(([, s]) => /Ossuarium|IKEA/.test(s)).map(([f]) => f);
+    const bad = Object.entries(sources).filter(([, s]) => /Skeleton Key|IKEA/.test(s)).map(([f]) => f);
     expect(bad).toEqual([]);
   });
 });

@@ -41,7 +41,7 @@ The older `--sk-*` names stay as aliases of these. Use the Riso names in new cod
 - Raw `#` colours outside `ui/tokens.css`.
 - Time or minutes of making on a plan (the engine has no time dimension).
 - The word "placeholder" for sample data. Say: "Sample photos and prices. Each price shows its source and date."
-- "Ossuarium" and "IKEA" anywhere.
+- "Skeleton Key" (retired name) and "IKEA" anywhere.
 - Everything in `design-quality.md`.
 
 ## Typography
@@ -69,7 +69,7 @@ One family: Inter Tight (400, 500, 600, 700, 800), fallback `sans-serif`. Monosp
 
 Container: `max-width: 1100px; margin: 0 auto; padding: 20px 24px 40px`. Top to bottom:
 
-1. **Header**, 2px ink bottom border: cube logo (34px, outline only), wordmark "Skeleton Key" linking to the library, the app name (14 / 500, `--muted`), and on the right the app switcher with tabs "Costume" and "Papercraft". The current tab has `aria-current="page"`. The header wraps on small screens.
+1. **Header**, 2px ink bottom border: cube logo (34px, outline only), wordmark "Ossuarium" linking to the library, the app name (14 / 500, `--muted`), and on the right the app switcher with tabs "Costume" and "Papercraft". The current tab has `aria-current="page"`. The header wraps on small screens.
 2. **Step row**: an ordered list of the app's own steps. 32px circles. Current and done steps are filled `--num` with `--num-fg`; the current label is 800, done 500. Future steps are empty circles at opacity 0.6. A step the app lets you return to is a real button.
 3. **Title row**: h1 on the left, sub-line on the right, wrapping, aligned to the bottom.
 4. **Stage**: the model and its callouts.

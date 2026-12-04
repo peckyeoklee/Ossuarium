@@ -66,7 +66,7 @@ function App() {
       <header className="pv-bar sk-no-print">
         <div className="pv-wrap pv-bar__inner">
           <p className="pv-mark">
-            <span className="pv-mark__key" aria-hidden="true">⚷</span> Skeleton Key <span className="pv-mark__sub">Design system</span>
+            <span className="pv-mark__key" aria-hidden="true">⚷</span> Ossuarium <span className="pv-mark__sub">Design system</span>
           </p>
           <div className="pv-accents" role="radiogroup" aria-label="Accent">
             {ACCENTS.map((a) => (

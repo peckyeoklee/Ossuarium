@@ -46,7 +46,7 @@ export function AppHeader({ appName, current, home = "../", links = DEFAULT_LINK
           <path d="M17 3 L30 10 L30 24 L17 31 L4 24 L4 10 Z" />
           <path d="M4 10 L17 17 L30 10 M17 17 L17 31" />
         </svg>
-        <span className="sk-appheader__word">Skeleton Key</span>
+        <span className="sk-appheader__word">Ossuarium</span>
       </a>
       <span className="sk-appheader__app">{appName}</span>
       <AppSwitcher current={current} links={links} />

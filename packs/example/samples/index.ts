@@ -6,7 +6,7 @@ import type { Reader } from "../../../core/vision";
 const seeded = (cents: number, slug: string): Price => ({
   cents,
   currency: "USD",
-  source: "Skeleton Key seeded demo catalogue",
+  source: "Ossuarium seeded demo catalogue",
   url: `https://example.com/seeded/birdhouse/${slug}`,
   capturedAt: "2026-12-02",
   kind: "seeded",

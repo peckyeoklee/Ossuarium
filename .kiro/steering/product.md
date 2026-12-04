@@ -3,10 +3,10 @@ inclusion: always
 ---
 # Product
 
-Name: **Skeleton Key** (engine and library). Pitch: **Turn a picture of something complex into a flat-pack instruction manual.** Apps: Closet Necromancer (costumes) and Paper Haunt (paper decorations). `north-star.md` overrides this file where they differ.
+Name: **Ossuarium** (engine and library). Pitch: **Turn a picture of something complex into a flat-pack instruction manual.** Apps: Closet Necromancer (costumes) and Paper Haunt (paper decorations). `north-star.md` overrides this file where they differ.
 
 ## What the skeleton is
-Skeleton Key is a generic engine. A picture goes in and a priced, buildable plan comes out. Domain knowledge lives in packs; the engine owns every stage's data shape and rules.
+Ossuarium is a generic engine. A picture goes in and a priced, buildable plan comes out. Domain knowledge lives in packs; the engine owns every stage's data shape and rules.
 
 Pipeline (use exactly these names): **Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict**. Instruct (the flat-pack manual) is specified in `north-star.md`.
 

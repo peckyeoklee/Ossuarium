@@ -1,8 +1,8 @@
-# Skeleton Key
+# Ossuarium
 
-**Skeleton Key turns a picture of something complex into a flat-pack instruction manual.**
+**Ossuarium turns a picture of something complex into a flat-pack instruction manual.**
 
-![The Skeleton Key library page: the engine's real manual for the birdhouse sample](docs/screenshots/library-hero.png)
+![The Ossuarium library page: the engine's real manual for the birdhouse sample](docs/screenshots/library-hero.png)
 
 - Library page and live demo: https://peckyeoklee.github.io/ossuary-/
 - Closet Necromancer (costumes): https://peckyeoklee.github.io/ossuary-/costume/
@@ -88,7 +88,7 @@ import { definePack } from "../../core/pack";
 import { formatDollars, type Part, type Price, type RawOption, type Skill } from "../../core/types";
 
 const seeded = (cents: number, slug: string): Price => ({
-  cents, currency: "USD", source: "Skeleton Key seeded demo catalogue", kind: "seeded",
+  cents, currency: "USD", source: "Ossuarium seeded demo catalogue", kind: "seeded",
   url: `https://example.com/seeded/gravestone/${slug}`, capturedAt: "2026-12-04",
 });
 const prices = { "foam-sheet": seeded(1299, "foam"), "resin-skull": seeded(699, "skull") };

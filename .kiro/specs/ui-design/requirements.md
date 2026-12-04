@@ -1,11 +1,11 @@
 # Requirements: ui-design (Riso "assembly manual" look)
 
 ## Introduction
-Every screen of every surface built on Skeleton Key looks like a page from a flat-pack assembly manual: one paper-sculpt model in the centre, numbered leader lines from each part to a callout box, ink lines on cream paper, one accent colour. This spec **replaces** the dark crypt palette and the one-accent-per-surface rule in `north-star.md` (decided 4 Dec 2026, see `design.md` "Decisions").
+Every screen of every surface built on Ossuarium looks like a page from a flat-pack assembly manual: one paper-sculpt model in the centre, numbered leader lines from each part to a callout box, ink lines on cream paper, one accent colour. This spec **replaces** the dark crypt palette and the one-accent-per-surface rule in `north-star.md` (decided 4 Dec 2026, see `design.md` "Decisions").
 
 Scope is **presentation only**. No change to `core/`, the decision rule, pack data, prices, routing, reducers, app state or any behaviour. Every button that exists today still exists, with the same accessible name and the same action. Data a screen needs that does not exist yet (where a part sits on the model) is computed from what the engine already returns (the model's solids), or is added as optional presentation data in a pack's `theme` slot, never in `core/`.
 
-Surfaces: Closet Necromancer (`apps/closet-necromancer`), Paper Haunt (`apps/papercraft`), the Skeleton Key library page (`apps/site`), all through the shared layer `ui/`. The brand is **Skeleton Key**. The words "Ossuarium" and "IKEA" never appear.
+Surfaces: Closet Necromancer (`apps/closet-necromancer`), Paper Haunt (`apps/papercraft`), the Ossuarium library page (`apps/site`), all through the shared layer `ui/`. The brand is **Ossuarium**. The words "Ossuarium" and "IKEA" never appear.
 
 ## Glossary
 - **Stage**: the fixed 1000 × 640 area in the middle of a screen holding the model and its callouts.
@@ -31,7 +31,7 @@ Surfaces: Closet Necromancer (`apps/closet-necromancer`), Paper Haunt (`apps/pap
 
 ## D4 Page skeleton (every app screen)
 1. Container `max-width: 1100px; margin: 0 auto; padding: 20px 24px 40px`. _Verified by: `AppShell renders container` in ui/shell.test.tsx_
-2. Header with a 2px ink bottom border: the cube logo (34px, outline only) and the wordmark "Skeleton Key" linking to the library, the current app name (14/500 `--muted`), and on the right an app switcher with tabs "Costume" and "Papercraft" (links to the two apps; the current one is selected, `aria-current="page"`). The header wraps on small screens. _Verified by: `AppHeader names app and marks current tab` in ui/shell.test.tsx_
+2. Header with a 2px ink bottom border: the cube logo (34px, outline only) and the wordmark "Ossuarium" linking to the library, the current app name (14/500 `--muted`), and on the right an app switcher with tabs "Costume" and "Papercraft" (links to the two apps; the current one is selected, `aria-current="page"`). The header wraps on small screens. _Verified by: `AppHeader names app and marks current tab` in ui/shell.test.tsx_
 3. Step row: an ordered list of the app's **own** steps (Closet Necromancer: Picture, Check the parts, Skill and budget, Manual; Paper Haunt: Choose, Check the parts, Print and build). 32px circles; current and done steps filled `--num` with `--num-fg`; current label 800, done 500, future steps empty circles at opacity 0.6. Every step that the app lets you go back to is a real button. _Verified by: `StepRow states` in ui/shell.test.tsx_
 4. Title row: h1 left, sub-line right, wrapping and aligned to the bottom. _Verified by: `TitleRow` in ui/shell.test.tsx_
 5. Footer with a 2px ink top border: left, the total, status and counts when the app has them, else a one-line hint; right, "Back" (outlined) and the primary button (`--sel`). Both at least 48px tall, square. The footer shows no time and no minutes. _Verified by: `PlanFooter` in ui/shell.test.tsx_

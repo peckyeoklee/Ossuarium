@@ -21,10 +21,10 @@
       "vite/client"
     ],
     "paths": {
-      "skeleton-key": [
+      "ossuarium": [
         "./core/index.ts"
       ],
-      "skeleton-key/ui": [
+      "ossuarium/ui": [
         "./ui/index.ts"
       ]
     }

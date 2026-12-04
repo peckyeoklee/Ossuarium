@@ -1,4 +1,4 @@
-# Requirements: instruct (Skeleton Key engine, pipeline step 7)
+# Requirements: instruct (Ossuarium engine, pipeline step 7)
 
 ## Introduction
 Instruct is the seventh of eight pipeline steps: Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict. It turns the decided plan and the model into a `Manual`, a flat-pack instruction manual: "In the box" (every part and how you get it) and numbered steps, each with a scene of the new part attaching to what is already built. Core holds no domain words; a pack may word the steps through the optional `instruct` hook. The `Manual` types are in `core/types.ts`; the code is `core/instruct.ts`. There is no time dimension: no step carries minutes.

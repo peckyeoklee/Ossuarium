@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { IsoDiagram } from "skeleton-key/ui";
+import { IsoDiagram } from "ossuarium/ui";
 import { cardArt } from "../engine";
 
 const APPS = [

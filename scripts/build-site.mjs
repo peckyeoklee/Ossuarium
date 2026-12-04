@@ -1,5 +1,5 @@
 // Builds the deployable static site into dist/:
-//   dist/          the Skeleton Key library page (apps/site)
+//   dist/          the Ossuarium library page (apps/site)
 //   dist/costume/  Closet Necromancer (apps/closet-necromancer)
 //   dist/decor/    Paper Haunt (apps/papercraft)
 // Every app builds with a relative base ("./"), so dist/ works at a domain root (Vercel) or under a sub-path
@@ -36,7 +36,7 @@ writeFileSync(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Page not found: Skeleton Key</title>
+    <title>Page not found: Ossuarium</title>
     <style>
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0c0a; color: #ede5d3; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
       main { max-width: 34rem; padding: 3rem 1.5rem; }
@@ -51,7 +51,7 @@ writeFileSync(
       <h1>There's no page here</h1>
       <p>The address may be mistyped, or the page has moved.</p>
       <p>
-        <a id="home" href="/">Skeleton Key library</a> &middot;
+        <a id="home" href="/">Ossuarium library</a> &middot;
         <a id="costume" href="/costume/">Closet Necromancer</a> &middot;
         <a id="decor" href="/decor/">Paper Haunt</a>
       </p>

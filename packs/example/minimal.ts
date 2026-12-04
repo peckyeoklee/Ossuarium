@@ -3,7 +3,7 @@ import { definePack } from "../../core/pack";
 import { formatDollars, type Part, type Price, type RawOption, type Skill } from "../../core/types";
 
 const seeded = (cents: number, slug: string): Price => ({
-  cents, currency: "USD", source: "Skeleton Key seeded demo catalogue", kind: "seeded",
+  cents, currency: "USD", source: "Ossuarium seeded demo catalogue", kind: "seeded",
   url: `https://example.com/seeded/gravestone/${slug}`, capturedAt: "2026-12-04",
 });
 const prices = { "foam-sheet": seeded(1299, "foam"), "resin-skull": seeded(699, "skull") };

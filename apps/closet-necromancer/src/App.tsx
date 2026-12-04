@@ -218,7 +218,7 @@ export function App() {
         <p>
           Closet Necromancer runs on{" "}
           <a className="cn-foot__link" href="../">
-            Skeleton Key
+            Ossuarium
           </a>
           . Sample photos from Wikimedia Commons under Creative Commons
           licences, credited under each photo.

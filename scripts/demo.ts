@@ -1,4 +1,4 @@
-// Step-by-step demo of the Skeleton Key engine on the example pack. Each step prints a box:
+// Step-by-step demo of the Ossuarium engine on the example pack. Each step prints a box:
 // what the input should be, the real input, what the output should be, the real output.
 import { assemble, confirm, decideParts, enumerate, formatDollars, instruct, model, verdict, read, type Option, type Part, type PartResult, type Plan, type Price, type Settings, type Skill } from "../core/index";
 import type { Pack } from "../core/index";
@@ -206,7 +206,7 @@ const maxMakes = num("maxMakes");
 const stepFlag = flag("step");
 if (stepFlag && !(STEPS as readonly string[]).includes(stepFlag)) throw new Error(`--step must be one of ${STEPS.join(", ")}`);
 
-console.log("Skeleton Key demo: pack \"example\" (Birdhouse). Reader output is replayed. Prices are seeded. Money is shown as dollars from integer cents.");
+console.log("Ossuarium demo: pack \"example\" (Birdhouse). Reader output is replayed. Prices are seeded. Money is shown as dollars from integer cents.");
 if (process.argv.includes("--rules")) await rules();
 else
   await run({ skill: skill as Skill, heightMm: 200, ...(budget !== undefined ? { budget } : {}), ...(maxMakes !== undefined ? { maxMakes } : {}) }, stepFlag as Step | undefined);

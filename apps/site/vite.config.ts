@@ -11,8 +11,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: /^skeleton-key\/ui$/, replacement: root("ui/index.ts") },
-      { find: /^skeleton-key$/, replacement: root("core/index.ts") },
+      { find: /^ossuarium\/ui$/, replacement: root("ui/index.ts") },
+      { find: /^ossuarium$/, replacement: root("core/index.ts") },
     ],
   },
   server: { host: "localhost", port: 5176, fs: { allow: ["../.."] } },
