@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "conformance": "node scripts/conformance.mjs",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "lab": "vite apps/lab",
+    "lab:build": "vite build apps/lab"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
