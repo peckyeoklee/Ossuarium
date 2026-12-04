@@ -827,3 +827,17 @@ p {
     height: 297mm;
   }
 }
+
+/* the footer's link back to the Skeleton Key library */
+.ph-foot__link {
+  color: var(--sk-accent);
+  text-underline-offset: 3px;
+}
+.ph-foot__link:hover {
+  color: var(--sk-bone);
+}
+.ph-foot__link:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

@@ -58,7 +58,7 @@ export function App() {
       </main>
       <footer className="ph-foot sk-no-print">
         <p>{copy.privacy}</p>
-        <p>Paper Haunt runs on Skeleton Key: the engine is generic, and everything about paper lives in one pack.</p>
+        <p>Paper Haunt runs on <a className="ph-foot__link" href="../">Skeleton Key</a>: the engine is generic, and everything about paper lives in one pack.</p>
       </footer>
     </div>
   );

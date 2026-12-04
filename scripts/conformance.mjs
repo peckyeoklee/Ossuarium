@@ -15,7 +15,7 @@ if (id && !packs.includes(id)) {
 let status = 0;
 for (const target of id ? [id] : packs) {
   console.log(`conformance: ${target}`);
-  const r = spawnSync("npx", ["vitest", "run", "core/conformance/conformance.test.ts"], { stdio: "inherit", env: { ...process.env, PACK: target } });
+  const r = spawnSync("npx", ["vitest", "run", "core/conformance/conformance.test.ts"], { stdio: "inherit", env: { ...process.env, PACK: target }, shell: process.platform === "win32" });
   status ||= r.status ?? 1;
 }
 process.exit(status);

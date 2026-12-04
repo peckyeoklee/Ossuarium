@@ -13,13 +13,15 @@ export interface IsoDiagramProps {
   variant?: "step" | "hero" | "thumb";
   /** show "×N" next to the highlighted parts when there is more than one solid (default true). */
   callout?: boolean;
+  /** turn the model about the vertical axis, in degrees, so its front faces the viewer more (see IsoOptions.yaw). */
+  yaw?: number;
   /** accessible description of the drawing. */
   title: string;
   className?: string;
 }
 
 /** Black line-art isometric drawing of the solids (every primitive) on white. Shows a "diagram unavailable" placeholder when there are no solids. */
-export function IsoDiagram({ solids, highlight = [], explode, variant = "step", callout = true, title, className }: IsoDiagramProps) {
+export function IsoDiagram({ solids, highlight = [], explode, variant = "step", callout = true, yaw = 0, title, className }: IsoDiagramProps) {
   const classes = ["sk-iso", `sk-iso--${variant}`, className].filter(Boolean).join(" ");
   if (solids.length === 0) {
     return (
@@ -32,7 +34,7 @@ export function IsoDiagram({ solids, highlight = [], explode, variant = "step", 
     );
   }
   const step = variant === "step";
-  const scene = isoScene(solids, step ? { highlight, explode } : {});
+  const scene = isoScene(solids, step ? { highlight, explode, yaw } : { yaw });
   const count = step ? scene.highlightCount : 0;
   let vb: ViewBox = scene.viewBox;
   let label: { x: number; y: number; size: number } | null = null;

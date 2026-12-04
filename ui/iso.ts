@@ -78,6 +78,12 @@ export interface IsoOptions {
    * projected longer side is smaller is enlarged about its own centre up to it; nothing is ever shrunk. 0 turns it off.
    */
   minSize?: number;
+  /**
+   * Turn the model about the vertical axis before drawing, in degrees (default 0: the front, +z, is the left face).
+   * 35 turns the front towards the viewer, so parts glued on the front of a round body (eyes, a mouth) are drawn on
+   * it, not on its edge. Visibility, shading and the painter's order are all worked out after the turn.
+   */
+  yaw?: number;
 }
 
 /** Default minimum drawn size: 5 % of the drawing's longer side, so eyes and fangs stay visible. */
@@ -494,6 +500,14 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
   const minSize = Math.max(0, opts.minSize ?? MIN_SIZE);
   const offsets = exploding ? explodeOffsets(solids, hl, step) : new Map<Solid, Vec3>();
   const offsetOf = (s: Solid): Vec3 => offsets.get(s) ?? [0, 0, 0];
+  // The camera turn. Everything after this point works in the turned frame, where the viewer is at +∞ on every axis.
+  const yaw = ((opts.yaw ?? 0) * Math.PI) / 180;
+  const [cy, sy] = [Math.cos(yaw), Math.sin(yaw)];
+  const turn = (p: Vec3): V => (yaw === 0 ? [p[0], p[1], p[2]] : [p[0] * cy + p[2] * sy, p[1], -p[0] * sy + p[2] * cy]);
+  const turnedBox = (center: V, half: V): [V, V] => {
+    const corners = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => turn([center[0] + a * half[0], center[1] + b * half[1], center[2] + c * half[2]]))));
+    return [[0, 1, 2].map((k) => Math.min(...corners.map((q) => q[k]!))) as V, [0, 1, 2].map((k) => Math.max(...corners.map((q) => q[k]!))) as V];
+  };
 
   // 1. true-size placement
   const base = solids.map((s) => {
@@ -502,8 +516,9 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
     const center: V = highlight ? [s.center[0] + e[0], s.center[1] + e[1], s.center[2] + e[2]] : [...s.center];
     const mesh = meshOf(s);
     const half: V = [s.size[0] / 2, s.size[1] / 2, s.size[2] / 2];
-    const trueBounds = boundsOf(toWorld(mesh, center, s.size, 1).map(project));
-    return { s, highlight, center, mesh, min: sub(center, half), max: [center[0] + half[0], center[1] + half[1], center[2] + half[2]] as V, trueBounds };
+    const trueBounds = boundsOf(toWorld(mesh, center, s.size, 1).map((p) => project(turn(p))));
+    const [min, max] = turnedBox(center, half);
+    return { s, highlight, center, mesh, min, max, trueBounds };
   });
 
   // 2. the minimum drawn size, relative to the whole true-size drawing
@@ -513,8 +528,9 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
   const placed: Placed[] = base.map((b) => {
     const side = Math.max(b.trueBounds.w, b.trueBounds.h);
     const scale = side > EPS && side < target ? target / side : 1;
-    const world = toWorld(b.mesh, b.center, b.s.size, scale);
-    const { faces, outline } = drawMesh(b.mesh, world, b.center);
+    const world = toWorld(b.mesh, b.center, b.s.size, scale).map(turn);
+    const center = turn(b.center);
+    const { faces, outline } = drawMesh(b.mesh, world, center);
     const points = world.map(project);
     const key = `${b.s.partId}#${b.s.copy}`;
     return {
@@ -524,7 +540,7 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
       center: b.center,
       min: b.min,
       max: b.max,
-      depth: b.center[0] + b.center[1] + b.center[2],
+      depth: center[0] + center[1] + center[2],
       drawn: { key, partId: b.s.partId, copy: b.s.copy, kind: b.mesh.kind, highlight: b.highlight, faces, outline, scale: round(scale) },
       bounds: boundsOf(points),
       points,
@@ -543,8 +559,8 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
       let f = Infinity;
       for (let k = 0; k < 3; k++) if (Math.abs(e[k]!) > EPS) f = Math.min(f, s.size[k]! / 2 / Math.abs(e[k]!));
       const slot: Vec3 = [s.center[0] - e[0] * f, s.center[1] - e[1] * f, s.center[2] - e[2] * f];
-      const start = project(b.center);
-      const end = project(slot);
+      const start = project(turn(b.center));
+      const end = project(turn(slot));
       const t = exitParam(start, end, convexHull(dedupe(b.points)));
       if (t >= 1 - EPS) continue; // the slot is hidden inside the floating solid: no room for an arrow
       const from: Pt = [round(start[0] + (end[0] - start[0]) * t), round(start[1] + (end[1] - start[1]) * t)];

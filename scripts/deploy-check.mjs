@@ -12,7 +12,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const entry = (process.env.PATH ?? "").split(":").map((bin) => join(bin, "..", "playwright", "index.mjs")).find((p) => existsSync(p));
+const entry = (process.env.PATH ?? "").split(process.platform === "win32" ? ";" : ":").map((bin) => join(bin, "..", "playwright", "index.mjs")).find((p) => existsSync(p));
 if (!entry) throw new Error("playwright not found on PATH; run through `npx -y -p playwright@1.57.0 node scripts/deploy-check.mjs`");
 const { chromium } = await import(pathToFileURL(entry).href);
 

@@ -340,9 +340,12 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   padding: 0 var(--sk-space-1);
   font-size: var(--sk-text-sm);
   font-weight: 600;
+  line-height: 1.25;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .sk-picker__drop {
   align-items: center;

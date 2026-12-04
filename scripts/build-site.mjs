@@ -19,7 +19,7 @@ const builds = [
 rmSync(out, { recursive: true, force: true });
 for (const b of builds) {
   // The site goes first and empties dist/; the apps then each empty only their own folder.
-  execFileSync("npx", ["vite", "build", `apps/${b.app}`, "--base", "./", "--outDir", b.to, "--emptyOutDir"], { cwd: root, stdio: "inherit" });
+  execFileSync("npx", ["vite", "build", `apps/${b.app}`, "--base", "./", "--outDir", b.to, "--emptyOutDir"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
   if (!existsSync(resolve(b.to, "index.html"))) throw new Error(`apps/${b.app} built no index.html`);
 }
 

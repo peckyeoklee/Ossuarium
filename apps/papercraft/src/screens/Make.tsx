@@ -10,6 +10,10 @@ import type { Action, Dissected, Setup } from "../flow";
 import { useSolution, type Solution } from "../solve";
 import { copy } from "../theme";
 
+// A paper decoration is looked at from the front, where its face (eyes, mouth) is glued. Turning the drawing
+// 35 degrees puts that face towards the reader instead of on the round body's edge.
+const FRONT_YAW = 35;
+
 const SKILLS: Skill[] = [1, 2, 3, 4, 5];
 const AGE_SHORT: Record<Skill, string> = { 1: "5–6", 2: "7–8", 3: "9–10", 4: "11+", 5: "Adult" };
 const HEIGHTS = [80, 100, 120, 150];
@@ -214,6 +218,7 @@ function Steps({ plan, build }: { plan: Plan; build: PaperBuild }) {
                 solids={s.scene.solids}
                 highlight={s.scene.highlight}
                 explode={s.scene.explode}
+                yaw={FRONT_YAW}
                 title={s.onto ? `Step ${s.n}: ${s.partIds.map(name).join(", ")} going onto the ${name(s.onto).toLowerCase()}` : `Step ${s.n}: the ${s.partIds.map(name).join(", ").toLowerCase()}`}
               />
             </div>
@@ -296,7 +301,7 @@ export function Make({ flow, setup, dispatch }: { flow: Dissected; setup: Setup;
             </p>
           </div>
           <div className="ph-cover__art">
-            <IsoDiagram variant="hero" solids={lastSolids(plan)} title={`The finished ${title.toLowerCase()}`} />
+            <IsoDiagram variant="hero" yaw={FRONT_YAW} solids={lastSolids(plan)} title={`The finished ${title.toLowerCase()}`} />
           </div>
         </header>
         <div className="ph-manual__intro">

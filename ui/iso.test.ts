@@ -324,3 +324,42 @@ describe("minimum drawn size", () => {
     expect(s.boxes.find((b) => b.key === "body#0")!.scale).toBe(1);
   });
 });
+
+describe("yaw (camera turn)", () => {
+  // a round body with an eye glued on its front face, left of centre: the shape that drew eyes off the body's edge
+  const round: Solid = { partId: "body", copy: 0, center: [0, 50, 0], size: [100, 100, 100], kind: "sphere" };
+  const eye: Solid = { partId: "eye", copy: 0, center: [-30, 60, 51], size: [16, 16, 2], kind: "cylinder", axis: "z" };
+  const centreOf = (b: IsoBox): Pt => {
+    const pts = b.faces.flatMap((x) => x.points);
+    return [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  };
+  const onBody = (yaw: number) => {
+    const s = isoScene([round, eye], { yaw, minSize: 0 });
+    const body = s.boxes.find((b) => b.partId === "body")!;
+    const hull = body.outline!;
+    const [cx, cy] = centreOf(s.boxes.find((b) => b.partId === "eye")!);
+    const mid = centreOf(body);
+    const r = Math.max(...hull.map((p) => Math.hypot(p[0] - mid[0], p[1] - mid[1])));
+    return Math.hypot(cx - mid[0], cy - mid[1]) / r; // 0 = drawn at the body's centre, about 1 = on its edge
+  };
+  it("is off by default: yaw 0 draws exactly what no yaw draws", () => {
+    expect(isoScene(BOX_BAT, { yaw: 0, highlight: ["wing"], explode: [0, 70, 0] })).toEqual(isoScene(BOX_BAT, { highlight: ["wing"], explode: [0, 70, 0] }));
+  });
+  it("yaw 35 draws a front-glued eye on the round body, not on its edge", () => {
+    expect(onBody(0)).toBeGreaterThan(0.85);
+    expect(onBody(35)).toBeLessThan(0.8);
+    expect(onBody(35)).toBeLessThan(onBody(0) - 0.15);
+  });
+  it("stays deterministic and keeps every solid, its arrows and the callout count", () => {
+    const a = isoScene(BOX_BAT, { yaw: 35, highlight: ["wing"], explode: [0, 70, 0] });
+    expect(isoScene([...BOX_BAT].reverse(), { yaw: 35, highlight: ["wing"], explode: [0, 70, 0] }).boxes.map((b) => b.key)).toEqual(a.boxes.map((b) => b.key));
+    expect(isoScene(BOX_BAT, { yaw: 35, highlight: ["wing"], explode: [0, 70, 0] })).toEqual(a);
+    expect(a.boxes).toHaveLength(BOX_BAT.length);
+    expect(a.arrows).toHaveLength(2);
+    expect(a.highlightCount).toBe(2);
+  });
+  it("paints a front part after the body it sits on", () => {
+    const keys = isoScene([round, eye], { yaw: 35 }).boxes.map((b) => b.partId);
+    expect(keys.indexOf("eye")).toBeGreaterThan(keys.indexOf("body"));
+  });
+});

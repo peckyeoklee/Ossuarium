@@ -166,7 +166,7 @@ export function App() {
       </main>
       <footer className="cn-wrap cn-foot sk-no-print">
         <p>
-          Closet Necromancer runs on <a className="cn-link" href="../">Skeleton Key</a>. Sample photos from Wikimedia Commons under Creative Commons licences, credited under each photo.
+          Closet Necromancer runs on <a className="cn-foot__link" href="../">Skeleton Key</a>. Sample photos from Wikimedia Commons under Creative Commons licences, credited under each photo.
         </p>
       </footer>
     </div>
