@@ -9,7 +9,6 @@ const out = resolve(root, "dist");
 const apps = [
   { dir: "papercraft", title: "Monster Papercraft", blurb: "A kid's monster drawing becomes a printable papercraft kit." },
   { dir: "closet-necromancer", title: "Closet Necromancer", blurb: "A costume photo becomes an own, buy, modify or build plan." },
-  { dir: "ossuarium", title: "Ossuarium playground", blurb: "The shared engine, step by step, on any pack." },
 ];
 
 mkdirSync(out, { recursive: true });
@@ -30,7 +29,7 @@ writeFileSync(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ossuarium: picture in, plan out</title>
+    <title>Skeleton Key: picture in, flat-pack manual out</title>
     <style>
       body { margin: 0; min-height: 100vh; background: #0d0b09; color: #ede6d3; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; }
       main { max-width: 760px; padding: 48px 24px; }
@@ -44,7 +43,7 @@ writeFileSync(
   </head>
   <body>
     <main>
-      <h1>Ossuarium</h1>
+      <h1>Skeleton Key</h1>
       <p class="lede">One skeleton engine, two apps. Picture in, buildable plan out.</p>
       ${cards}
     </main>

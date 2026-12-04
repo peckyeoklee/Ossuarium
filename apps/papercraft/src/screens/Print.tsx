@@ -1,6 +1,6 @@
 import { useMemo, type Dispatch } from "react";
 import pack, { drawings, layoutSheets, previewSolids, renderSheetSvg } from "../../../../packs/papercraft";
-import { MeshView } from "../../../hero/MeshView";
+import { MeshView } from "../hero/MeshView";
 import type { Action, Dissected, Setup } from "../flow";
 import { useSolution, type Solution } from "../solve";
 import { copy } from "../theme";

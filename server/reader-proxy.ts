@@ -84,7 +84,7 @@ export function createProxy(deps: ProxyDeps) {
       if (typeof picture !== "string" || !PICTURE_OK.test(picture)) return reply(400, { error: "picture must be a png, jpeg or webp data URL" });
       if (typeof prompt !== "string" || prompt === "" || prompt.length > MAX_PROMPT_CHARS) return reply(400, { error: "prompt is missing or too long" });
       const key = activeKey();
-      if (key === "") return reply(401, { error: "no key: paste one in the playground or set OPENROUTER_API_KEY" });
+      if (key === "") return reply(401, { error: "no key: set OPENROUTER_API_KEY on the server" });
       let upstream: Response;
       try {
         upstream = await deps.fetch(OPENROUTER_URL, {
@@ -161,5 +161,5 @@ export function startServer(deps: ProxyDeps, port = DEFAULT_PORT) {
 
 if (process.argv[1]?.endsWith("reader-proxy.ts")) {
   const port = Number(process.env.READER_PORT) || DEFAULT_PORT;
-  void startServer({ fetch, env: process.env }, port).then((s) => console.log(`reader proxy listening on port ${s.port} (key: paste in the playground, or env OPENROUTER_API_KEY)`));
+  void startServer({ fetch, env: process.env }, port).then((s) => console.log(`reader proxy listening on port ${s.port} (key: env OPENROUTER_API_KEY or a pasted key)`));
 }

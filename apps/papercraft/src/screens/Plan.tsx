@@ -1,9 +1,9 @@
 import { useMemo, useState, type Dispatch } from "react";
 import { formatDollars, type Model, type PartResult, type Price, type ShoppingLine, type Skill } from "../../../../core/index";
 import pack, { previewSolids, type PaperPart, type Tool } from "../../../../packs/papercraft";
-import { ExplainPanel } from "../../../hero/ExplainPanel";
-import { MeshView } from "../../../hero/MeshView";
-import type { Solid as MeshSolid } from "../../../hero/mesh";
+import { ExplainPanel } from "../hero/ExplainPanel";
+import { MeshView } from "../hero/MeshView";
+import type { Solid as MeshSolid } from "../hero/mesh";
 import type { Action, Dissected, Setup } from "../flow";
 import { useSolution, type Solution } from "../solve";
 import { copy, crayon, STATUS_COLOR } from "../theme";

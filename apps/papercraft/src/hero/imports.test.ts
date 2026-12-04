@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { specifiers } from "../../core/conformance/imports";
+import { specifiers } from "../../../../core/conformance/imports";
 
 describe("hero components", () => {
   const sources = import.meta.glob<string>("./**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
