@@ -1,10 +1,27 @@
 import { useMemo, type Dispatch } from "react";
-import type { ManualStep, Plan, ShoppingLine, Skill, Solid } from "../../../../core/types";
+import type {
+  GetHow,
+  ManualStep,
+  Plan,
+  ShoppingLine,
+  Skill,
+  Solid,
+} from "../../../../core/types";
 import { Button } from "../../../../ui/Button";
 import { IsoDiagram } from "../../../../ui/IsoDiagram";
 import { PriceInfo } from "../../../../ui/PriceInfo";
-import { money, NO_PRICE } from "../../../../ui/price";
-import pack, { drawings, layoutSheets, previewSolids, renderPartSvg, renderSheetSvg, sheetsText, type PaperBuild } from "../../../../packs/papercraft";
+import { linesFor, money, NO_PRICE } from "../../../../ui/price";
+import { TitleRow } from "../../../../ui/shell";
+import { Stage, type StageItem } from "../../../../ui/StageView";
+import pack, {
+  drawings,
+  layoutSheets,
+  previewSolids,
+  renderPartSvg,
+  renderSheetSvg,
+  sheetsText,
+  type PaperBuild,
+} from "../../../../packs/papercraft";
 import { MeshView } from "../hero/MeshView";
 import type { Action, Dissected, Setup } from "../flow";
 import { useSolution, type Solution } from "../solve";
@@ -14,23 +31,50 @@ import { copy } from "../theme";
 // 35 degrees puts that face towards the reader instead of on the round body's edge.
 const FRONT_YAW = 35;
 
+const HOW_WORDS: Record<GetHow, string> = {
+  own: "You have it",
+  buy: "Bought, glued on",
+  make: "Cut from card, folded and glued",
+  missing: "Not available yet",
+};
+
 const SKILLS: Skill[] = [1, 2, 3, 4, 5];
-const AGE_SHORT: Record<Skill, string> = { 1: "5–6", 2: "7–8", 3: "9–10", 4: "11+", 5: "Adult" };
+const AGE_SHORT: Record<Skill, string> = {
+  1: "5–6",
+  2: "7–8",
+  3: "9–10",
+  4: "11+",
+  5: "Adult",
+};
 const HEIGHTS = [80, 100, 120, 150];
 
-const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+const svgUrl = (svg: string) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 const sizeOf = (svg: string) => {
   const m = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(svg);
   return m ? { w: Number(m[1]), h: Number(m[2]) } : { w: 50, h: 50 };
 };
 
-function Segmented<V extends string | number>(props: { label: string; values: readonly V[]; value: V; name: (v: V) => string; title?: (v: V) => string; onPick: (v: V) => void }) {
+function Segmented<V extends string | number>(props: {
+  label: string;
+  values: readonly V[];
+  value: V;
+  name: (v: V) => string;
+  title?: (v: V) => string;
+  onPick: (v: V) => void;
+}) {
   return (
     <fieldset className="ph-control">
       <legend>{props.label}</legend>
       <div className="ph-seg">
         {props.values.map((v) => (
-          <button key={v} type="button" aria-pressed={v === props.value} title={props.title?.(v)} onClick={() => props.onPick(v)}>
+          <button
+            key={v}
+            type="button"
+            aria-pressed={v === props.value}
+            title={props.title?.(v)}
+            onClick={() => props.onPick(v)}
+          >
             {props.name(v)}
           </button>
         ))}
@@ -40,11 +84,31 @@ function Segmented<V extends string | number>(props: { label: string; values: re
 }
 
 /** A price shown only with where it came from (the ⓘ popover); never estimated. */
-function Price({ cents, lines, label }: { cents: number | null; lines: readonly ShoppingLine[]; label: string }) {
+function Price({
+  cents,
+  lines,
+  label,
+}: {
+  cents: number | null;
+  lines: readonly ShoppingLine[];
+  label: string;
+}) {
   return (
     <span className="ph-price">
-      {cents === null ? <span className="ph-price__none">{NO_PRICE}</span> : <span>{money(cents)}</span>}
-      {lines.length > 0 && <PriceInfo label={label} sources={lines.map((l) => ({ label: lines.length > 1 ? lineLabel(l) : undefined, price: l.price }))} />}
+      {cents === null ? (
+        <span className="ph-price__none">{NO_PRICE}</span>
+      ) : (
+        <span>{money(cents)}</span>
+      )}
+      {lines.length > 0 && (
+        <PriceInfo
+          label={label}
+          sources={lines.map((l) => ({
+            label: lines.length > 1 ? lineLabel(l) : undefined,
+            price: l.price,
+          }))}
+        />
+      )}
     </span>
   );
 }
@@ -52,7 +116,9 @@ function Price({ cents, lines, label }: { cents: number | null; lines: readonly 
 const isCard = (l: ShoppingLine) => l.key === "material:card";
 /** The card to buy is the engine's estimate from the parts' surface; the sheets are what the layout prints. */
 const cardNote = (qty: number, sheets: number) =>
-  sheets > 0 && qty > sheets ? `thin card (160–220 gsm): ${sheets} to print on, ${qty - sheets} spare` : "thin card (160–220 gsm) to print on";
+  sheets > 0 && qty > sheets
+    ? `thin card (160–220 gsm): ${sheets} to print on, ${qty - sheets} spare`
+    : "thin card (160–220 gsm) to print on";
 function lineLabel(l: ShoppingLine): string {
   if (isCard(l)) return `A4 card, ${l.qty} ${l.qty === 1 ? "sheet" : "sheets"}`;
   const tier = /\(([^)]+)\)$/.exec(l.label)?.[1];
@@ -62,7 +128,9 @@ function lineLabel(l: ShoppingLine): string {
 function InTheBox({ plan, sheets }: { plan: Plan; sheets: number }) {
   const card = plan.shopping.filter(isCard);
   const supplies = plan.shopping.filter((l) => !isCard(l));
-  const unpriced = plan.manual.inTheBox.filter((l) => l.how === "missing" && l.note === NO_PRICE);
+  const unpriced = plan.manual.inTheBox.filter(
+    (l) => l.how === "missing" && l.note === NO_PRICE,
+  );
   return (
     <section className="ph-box" aria-labelledby="box-title">
       <h2 id="box-title">In the box</h2>
@@ -70,14 +138,18 @@ function InTheBox({ plan, sheets }: { plan: Plan; sheets: number }) {
         {sheets > 0 && (
           <li>
             <span className="ph-box__what">
-              Printed sheets <span className="ph-box__note">{sheetsText(sheets)}, at the end of this manual</span>
+              Printed sheets{" "}
+              <span className="ph-box__note">
+                {sheetsText(sheets)}, at the end of this manual
+              </span>
             </span>
           </li>
         )}
         {card.map((l) => (
           <li key={l.key}>
             <span className="ph-box__what">
-              {lineLabel(l)} <span className="ph-box__note">{cardNote(l.qty, sheets)}</span>
+              {lineLabel(l)}{" "}
+              <span className="ph-box__note">{cardNote(l.qty, sheets)}</span>
             </span>
             <Price cents={l.cents} lines={[l]} label={lineLabel(l)} />
           </li>
@@ -85,7 +157,8 @@ function InTheBox({ plan, sheets }: { plan: Plan; sheets: number }) {
         {supplies.map((l) => (
           <li key={l.key}>
             <span className="ph-box__what">
-              {lineLabel(l)} <span className="ph-box__note">bought, to glue on</span>
+              {lineLabel(l)}{" "}
+              <span className="ph-box__note">bought, to glue on</span>
             </span>
             <Price cents={l.cents} lines={[l]} label={lineLabel(l)} />
           </li>
@@ -100,7 +173,8 @@ function InTheBox({ plan, sheets }: { plan: Plan; sheets: number }) {
         ))}
         <li>
           <span className="ph-box__what">
-            Glue stick, scissors, a ruler <span className="ph-box__note">assumed: you have these</span>
+            Glue stick, scissors, a ruler{" "}
+            <span className="ph-box__note">assumed: you have these</span>
           </span>
           <span className="ph-price ph-price__none">not priced</span>
         </li>
@@ -108,8 +182,16 @@ function InTheBox({ plan, sheets }: { plan: Plan; sheets: number }) {
       {plan.shopping.length > 0 && (
         <p className="ph-box__total">
           <span>Total</span>
-          <Price cents={plan.totalCents} lines={plan.shopping} label="everything in the box" />
-          {plan.unpriced > 0 && <span className="ph-box__note">plus {plan.unpriced} with no price found</span>}
+          <Price
+            cents={plan.totalCents}
+            lines={plan.shopping}
+            label="everything in the box"
+          />
+          {plan.unpriced > 0 && (
+            <span className="ph-box__note">
+              plus {plan.unpriced} with no price found
+            </span>
+          )}
         </p>
       )}
     </section>
@@ -123,7 +205,8 @@ function Basics() {
       <ol>
         <li>
           <span>
-            <strong>Print</strong> the sheets on A4 card at 100% scale. The 50 mm line on each sheet should measure 50 mm.
+            <strong>Print</strong> the sheets on A4 card at 100% scale. The 50
+            mm line on each sheet should measure 50 mm.
           </span>
         </li>
         <li>
@@ -157,7 +240,15 @@ function Basics() {
   );
 }
 
-function Nets({ step, build, plan }: { step: ManualStep; build: PaperBuild; plan: Plan }) {
+function Nets({
+  step,
+  build,
+  plan,
+}: {
+  step: ManualStep;
+  build: PaperBuild;
+  plan: Plan;
+}) {
   // twins with the same net (two ears) show once, as "cut 2"
   const nets: { id: string; svg: string; labels: string[] }[] = [];
   for (const id of step.partIds) {
@@ -176,8 +267,19 @@ function Nets({ step, build, plan }: { step: ManualStep; build: PaperBuild; plan
           const { w, h } = sizeOf(n.svg);
           return (
             <figure key={n.id} className="ph-net">
-              <img src={svgUrl(n.svg)} alt={`Cut-out pattern for ${n.labels.join(" and ")}`} style={{ width: `${(w * 0.45).toFixed(1)}mm`, aspectRatio: `${w} / ${h}` }} />
-              <figcaption>{n.labels.length > 1 ? `${n.labels.join(" and ")}: cut ${n.labels.length}` : n.labels[0]}</figcaption>
+              <img
+                src={svgUrl(n.svg)}
+                alt={`Cut-out pattern for ${n.labels.join(" and ")}`}
+                style={{
+                  width: `${(w * 0.45).toFixed(1)}mm`,
+                  aspectRatio: `${w} / ${h}`,
+                }}
+              />
+              <figcaption>
+                {n.labels.length > 1
+                  ? `${n.labels.join(" and ")}: cut ${n.labels.length}`
+                  : n.labels[0]}
+              </figcaption>
             </figure>
           );
         })}
@@ -186,11 +288,18 @@ function Nets({ step, build, plan }: { step: ManualStep; build: PaperBuild; plan
   }
   const r = plan.parts.find((x) => x.partId === step.partIds[0]);
   const what = r?.status === "chosen" ? r.option.tier : null;
-  return <p className="ph-nets ph-nets--none">{what ? `Nothing to cut: use the ${what}.` : "Nothing to cut for this step."}</p>;
+  return (
+    <p className="ph-nets ph-nets--none">
+      {what
+        ? `Nothing to cut: use the ${what}.`
+        : "Nothing to cut for this step."}
+    </p>
+  );
 }
 
 function Steps({ plan, build }: { plan: Plan; build: PaperBuild }) {
-  const name = (id: string) => build.parts.find((p) => p.id === id)?.label ?? id;
+  const name = (id: string) =>
+    build.parts.find((p) => p.id === id)?.label ?? id;
   return (
     <ol className="ph-steps">
       {plan.manual.steps.map((s) => (
@@ -219,7 +328,11 @@ function Steps({ plan, build }: { plan: Plan; build: PaperBuild }) {
                 highlight={s.scene.highlight}
                 explode={s.scene.explode}
                 yaw={FRONT_YAW}
-                title={s.onto ? `Step ${s.n}: ${s.partIds.map(name).join(", ")} going onto the ${name(s.onto).toLowerCase()}` : `Step ${s.n}: the ${s.partIds.map(name).join(", ").toLowerCase()}`}
+                title={
+                  s.onto
+                    ? `Step ${s.n}: ${s.partIds.map(name).join(", ")} going onto the ${name(s.onto).toLowerCase()}`
+                    : `Step ${s.n}: the ${s.partIds.map(name).join(", ").toLowerCase()}`
+                }
               />
             </div>
             <Nets step={s} build={build} plan={plan} />
@@ -236,35 +349,93 @@ function Preview({ solution }: { solution: Solution }) {
   return (
     <figure className="ph-preview">
       {solids.length > 0 ? (
-        <MeshView solids={solids} label={`The folded decoration: ${solids.map((s) => s.label).join(", ")}. ${copy.previewHint}.`} />
+        <MeshView
+          solids={solids}
+          label={`The folded decoration: ${solids.map((s) => s.label).join(", ")}. ${copy.previewHint}.`}
+        />
       ) : (
-        <p className="ph-preview__none">Nothing to fold: every part is a craft supply.</p>
+        <p className="ph-preview__none">
+          Nothing to fold: every part is a craft supply.
+        </p>
       )}
       <figcaption>
-        Folded from the sheets. {copy.previewHint}.{bought && " Grey parts are bought."}
+        Folded from the sheets. {copy.previewHint}.
+        {bought && " Grey parts are bought."}
       </figcaption>
     </figure>
   );
 }
 
-const lastSolids = (plan: Plan): Solid[] => plan.manual.steps[plan.manual.steps.length - 1]?.scene.solids ?? [];
+const lastSolids = (plan: Plan): Solid[] =>
+  plan.manual.steps[plan.manual.steps.length - 1]?.scene.solids ?? [];
 
-export function Make({ flow, setup, dispatch }: { flow: Dissected; setup: Setup; dispatch: Dispatch<Action> }) {
+export function Make({
+  flow,
+  setup,
+  dispatch,
+}: {
+  flow: Dissected;
+  setup: Setup;
+  dispatch: Dispatch<Action>;
+}) {
   const solution = useSolution(flow, setup);
   const { plan, build, paper } = solution;
-  const title = drawings.find((d) => d.id === flow.sample)?.title ?? "Your decoration";
-  const sheets = useMemo(() => (paper.ok ? layoutSheets(build) : []), [paper.ok, build]);
+  const title =
+    drawings.find((d) => d.id === flow.sample)?.title ?? "Your decoration";
+  const sheets = useMemo(
+    () => (paper.ok ? layoutSheets(build) : []),
+    [paper.ok, build],
+  );
   const set = (patch: Partial<Setup>) => dispatch({ type: "setup", patch });
+  const boxItems: StageItem[] = plan.manual.inTheBox.map((l, i) => ({
+    id: l.partId,
+    n: i + 1,
+    name: l.label,
+    sub: `${l.copies > 1 ? `${l.copies} copies. ` : ""}${HOW_WORDS[l.how]}`,
+    // a made part's cents are the shared card, counted once in "In the box"; repeating it per part would add up wrong
+    right:
+      l.how === "make" ? (
+        <span className="ph-price__none">from the card</span>
+      ) : (
+        <Price
+          cents={l.cents}
+          lines={linesFor(l.partId, plan.shopping)}
+          label={l.label}
+        />
+      ),
+  }));
 
   return (
     <div className="ph-make">
-      <section className="ph-top sk-no-print" aria-labelledby="make-title">
+      <div className="sk-no-print">
+        <TitleRow id="make-title" title={title} sub={plan.verdict} />
+        <Stage
+          label={`The finished ${title.toLowerCase()}, with its parts numbered`}
+          model={{ solids: lastSolids(plan), yaw: FRONT_YAW }}
+          items={boxItems}
+        />
+      </div>
+      <section
+        className="ph-top sk-no-print"
+        aria-label="Age, height and printing"
+      >
         <div className="ph-top__text">
-          <h1 id="make-title">{title}</h1>
-          <p className="ph-verdict">{plan.verdict}</p>
           <div className="ph-controls">
-            <Segmented label="Age" values={SKILLS} value={setup.skill} name={(v) => AGE_SHORT[v]} title={(v) => pack.skillScale[v].example} onPick={(skill) => set({ skill })} />
-            <Segmented label="Height" values={HEIGHTS} value={setup.heightMm} name={(v) => `${v / 10} cm`} onPick={(heightMm) => set({ heightMm })} />
+            <Segmented
+              label="Age"
+              values={SKILLS}
+              value={setup.skill}
+              name={(v) => AGE_SHORT[v]}
+              title={(v) => pack.skillScale[v].example}
+              onPick={(skill) => set({ skill })}
+            />
+            <Segmented
+              label="Height"
+              values={HEIGHTS}
+              value={setup.heightMm}
+              name={(v) => `${v / 10} cm`}
+              onPick={(heightMm) => set({ heightMm })}
+            />
           </div>
           {!paper.ok && (
             <div className="ph-alert" role="alert">
@@ -279,14 +450,28 @@ export function Make({ flow, setup, dispatch }: { flow: Dissected; setup: Setup;
             </div>
           )}
           <div className="ph-row">
-            <Button variant="primary" size="lg" disabled={!paper.ok} onClick={() => window.print()}>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={!paper.ok}
+              onClick={() => window.print()}
+            >
               Print the manual and sheets
             </Button>
-            <Button variant="ghost" onClick={() => dispatch({ type: "go", step: "check" })}>
+            <Button
+              variant="ghost"
+              onClick={() => dispatch({ type: "go", step: "check" })}
+            >
               Back to the parts
             </Button>
           </div>
-          {paper.ok && <p className="ph-fine">{paper.sheets > 0 ? `The patterns print on ${sheetsText(paper.sheets)}. ${copy.printHint}` : paper.headline}</p>}
+          {paper.ok && (
+            <p className="ph-fine">
+              {paper.sheets > 0
+                ? `The patterns print on ${sheetsText(paper.sheets)}. ${copy.printHint}`
+                : paper.headline}
+            </p>
+          )}
         </div>
         <Preview solution={solution} />
       </section>
@@ -297,11 +482,17 @@ export function Make({ flow, setup, dispatch }: { flow: Dissected; setup: Setup;
             <p className="ph-cover__kicker">Paper Haunt cut-out manual</p>
             <h2 className="ph-cover__title">{title}</h2>
             <p className="ph-cover__meta">
-              {pack.skillScale[setup.skill].label} · {setup.heightMm / 10} cm tall · {plan.manual.steps.length} steps
+              {pack.skillScale[setup.skill].label} · {setup.heightMm / 10} cm
+              tall · {plan.manual.steps.length} steps
             </p>
           </div>
           <div className="ph-cover__art">
-            <IsoDiagram variant="hero" yaw={FRONT_YAW} solids={lastSolids(plan)} title={`The finished ${title.toLowerCase()}`} />
+            <IsoDiagram
+              variant="hero"
+              yaw={FRONT_YAW}
+              solids={lastSolids(plan)}
+              title={`The finished ${title.toLowerCase()}`}
+            />
           </div>
         </header>
         <div className="ph-manual__intro">

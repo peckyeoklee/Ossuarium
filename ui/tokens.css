@@ -1,50 +1,68 @@
-/* Skeleton Key design tokens. Dark crypt base, one accent per surface chosen by data-accent on any ancestor:
-   bone (library), candle (Closet Necromancer), pumpkin (Paper Haunt). */
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap");
+/* Skeleton Key design tokens: the Riso "assembly manual" look (spec: .kiro/specs/ui-design).
+   Cream paper, riso-blue ink for every line and every word, one coral accent that appears ONLY on a selected
+   control, the primary button and accent faces inside a model. This is the only file with raw colours. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* crypt base */
-  --sk-bg: #0e0c0a;
-  --sk-bg-raised: #14110e;
-  --sk-surface: #1b1814;
-  --sk-surface-2: #23201b;
-  --sk-line: #3a332b;
-  --sk-line-soft: #29241f;
-  --sk-bone: #ede5d3;
-  --sk-dust: #a99f8d;
-  --sk-faint: #928879; /* 5.1:1 on surface, 4.6:1 on surface-2 */
-  --sk-danger: #e8735f;
-  --sk-ok: #9cc08f;
+  /* ---------- Riso tokens (exact names, D1.1) ---------- */
+  --bg: #f4f1ea; /* page background, cream paper */
+  --card: #fffdf8; /* callout boxes, panels, the manual sheet */
+  --ink: #1e2a78; /* all text, all lines, all borders */
+  --muted: #4a5390; /* secondary text only */
+  --face: #fffdf8; /* lit faces of the paper model */
+  --shade: #d9ddf2; /* shadow faces of the paper model */
+  --accent: #ff5a5f; /* accent faces inside a model (glass, liquid, glow) */
+  --sel: #ff5a5f; /* background of a selected control and the primary button */
+  --sel-fg: #111111; /* text on --sel */
+  --num: #1e2a78; /* part-number circles, current and done step circles */
+  --num-fg: #fffdf8; /* text in those circles */
+  --line: 2px; /* the one line weight: borders, leader lines, model strokes */
+  --print-paper: #ffffff; /* the printed manual is ink on plain white paper */
 
-  /* paper (the manual sheet) */
-  --sk-paper: #fdfcf8;
-  --sk-paper-2: #f3f1ea;
-  --sk-ink: #141210;
-  --sk-ink-2: #4b4741;
-  --sk-ink-3: #6f6a64; /* 5.2:1 on paper, 4.7:1 on paper-2 */
-  --sk-rule: #dcd7cc;
-  --sk-art-old: #b8b4ad;
-  --sk-art-shade-1: #ecebe7;
-  --sk-art-shade-2: #d6d4cf;
+  /* ---------- type (one family; mono only for code people copy) ---------- */
+  --font: "Inter Tight", sans-serif;
+  --font-code:
+    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* type */
-  --sk-font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --sk-font-body: "Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --sk-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* ---------- legacy names, re-pointed at Riso (D1.2) so existing components follow ---------- */
+  --sk-bg: var(--bg);
+  --sk-bg-raised: var(--bg);
+  --sk-surface: var(--card);
+  --sk-surface-2: var(--card);
+  --sk-line: var(--ink);
+  --sk-line-soft: var(--ink);
+  --sk-bone: var(--ink);
+  --sk-dust: var(--muted);
+  --sk-faint: var(--muted);
+  --sk-danger: var(--ink);
+  --sk-ok: var(--ink);
+
+  --sk-paper: var(--card);
+  --sk-paper-2: var(--card);
+  --sk-ink: var(--ink);
+  --sk-ink-2: var(--ink);
+  --sk-ink-3: var(--muted);
+  --sk-rule: var(--ink);
+  --sk-art-old: var(--muted);
+  --sk-art-shade-1: var(--face);
+  --sk-art-shade-2: var(--shade);
+
+  --sk-font-display: var(--font);
+  --sk-font-body: var(--font);
+  --sk-font-mono: var(--font-code);
   --sk-text-xs: 0.75rem;
   --sk-text-sm: 0.875rem;
   --sk-text-md: 1rem;
   --sk-text-lg: 1.125rem;
   --sk-text-xl: 1.375rem;
   --sk-text-2xl: 1.75rem;
-  --sk-text-3xl: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
-  --sk-text-4xl: clamp(2.3rem, 1.6rem + 3vw, 3.5rem);
+  --sk-text-3xl: 2.125rem; /* the 34px page headline */
+  --sk-text-4xl: 2.125rem;
   --sk-leading: 1.5;
-  --sk-leading-tight: 1.15;
+  --sk-leading-tight: 1.1;
 
-  /* space, radius, elevation */
   --sk-space-1: 0.25rem;
   --sk-space-2: 0.5rem;
   --sk-space-3: 0.75rem;
@@ -53,48 +71,26 @@
   --sk-space-6: 2rem;
   --sk-space-7: 3rem;
   --sk-space-8: 4.5rem;
-  --sk-radius-sm: 6px;
-  --sk-radius-md: 10px;
-  --sk-radius-lg: 16px;
-  --sk-radius-pill: 999px;
-  --sk-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
-  --sk-shadow-sheet: 0 2px 0 rgb(0 0 0 / 0.25), 0 24px 60px -24px rgb(0 0 0 / 0.85);
+  /* square everything; circles use 50% directly */
+  --sk-radius-sm: 0;
+  --sk-radius-md: 0;
+  --sk-radius-lg: 0;
+  --sk-radius-pill: 0;
+  --sk-shadow: none;
+  --sk-shadow-sheet: none;
 
-  /* motion */
   --sk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --sk-dur: 160ms;
-  --sk-dur-slow: 280ms;
+  --sk-dur-slow: 240ms;
 
-  /* default accent: bone */
-  --sk-accent: #e9dfc8;
-  --sk-accent-strong: #fff7e6;
-  --sk-accent-ink: #17140f;
-  --sk-accent-soft: rgb(233 223 200 / 0.1);
-  --sk-accent-on-paper: #1a1712;
+  /* the old per-surface accent is ink now: links and highlights stay ink, the coral is for selection only */
+  --sk-accent: var(--ink);
+  --sk-accent-strong: var(--ink);
+  --sk-accent-ink: var(--card);
+  --sk-accent-soft: transparent;
+  --sk-accent-on-paper: var(--ink);
 
-  --sk-focus-ring: 0 0 0 2px var(--sk-bg), 0 0 0 4px var(--sk-accent);
-}
-
-[data-accent="bone"] {
-  --sk-accent: #e9dfc8;
-  --sk-accent-strong: #fff7e6;
-  --sk-accent-ink: #17140f;
-  --sk-accent-soft: rgb(233 223 200 / 0.1);
-  --sk-accent-on-paper: #1a1712;
-}
-[data-accent="candle"] {
-  --sk-accent: #e9b34a;
-  --sk-accent-strong: #f7cd73;
-  --sk-accent-ink: #1e1404;
-  --sk-accent-soft: rgb(233 179 74 / 0.13);
-  --sk-accent-on-paper: #8a5a00;
-}
-[data-accent="pumpkin"] {
-  --sk-accent: #f27a2c;
-  --sk-accent-strong: #ff9b56;
-  --sk-accent-ink: #1f0c02;
-  --sk-accent-soft: rgb(242 122 44 / 0.13);
-  --sk-accent-on-paper: #b5470a;
+  --sk-focus-ring: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -112,7 +108,7 @@
   }
 }
 
-/* base */
+/* ---------- base ---------- */
 *,
 *::before,
 *::after {
@@ -124,19 +120,20 @@ html {
 }
 body {
   margin: 0;
-  background: var(--sk-bg);
-  color: var(--sk-bone);
-  font-family: var(--sk-font-body);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
   font-size: var(--sk-text-md);
   line-height: var(--sk-leading);
   -webkit-font-smoothing: antialiased;
 }
+/* D2.4: one visible focus ring on every focusable element */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--sk-focus-ring);
-  border-radius: var(--sk-radius-sm);
+  outline: 3px solid var(--sel);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 ::selection {
-  background: var(--sk-accent);
-  color: var(--sk-accent-ink);
+  background: var(--shade);
+  color: var(--ink);
 }

@@ -35,6 +35,8 @@ export interface Painted {
   key: string;
   points: Vec2[];
   fill: string;
+  /** how much light the face gets, 0.6 (shaded) to 1 (lit). */
+  light: number;
   art: Vec2[][];
 }
 
@@ -125,8 +127,12 @@ interface Placed {
   depth: number;
   screen: Vec2[];
   fill: string;
+  light: number;
   art: Vec2[][];
 }
+
+/** Riso faces: lit faces are paper (--face), faces turned from the light are --shade. Tints stay in `fill` for the maths. */
+export const risoFill = (light: number): string => (light >= 0.8 ? "var(--face)" : "var(--shade)");
 
 function overlap(a: readonly Vec2[], b: readonly Vec2[], tol: number): boolean {
   const axes = [a, b].flatMap((poly) =>
@@ -198,9 +204,10 @@ export function paint(mesh: Mesh, view: View, size: number): Painted[] {
         depth: points.reduce((s, p) => s + p.z, 0) / points.length,
         screen: points.map(toScreen),
         fill: shade(f.colour, AMBIENT + DIFFUSE * Math.max(0, dot(normal, LIGHT))),
+        light: AMBIENT + DIFFUSE * Math.max(0, dot(normal, LIGHT)),
         art: f.art.map((stroke) => stroke.map((p) => toScreen(toView(p)))),
       },
     ];
   });
-  return painterOrder(placed, mesh.radius * 1e-6, size * 1e-6).map(({ key, screen, fill, art }) => ({ key, points: screen, fill, art }));
+  return painterOrder(placed, mesh.radius * 1e-6, size * 1e-6).map(({ key, screen, fill, light, art }) => ({ key, points: screen, fill, light, art }));
 }

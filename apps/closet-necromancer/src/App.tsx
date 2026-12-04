@@ -1,7 +1,20 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Stepper } from "../../../ui/index";
-import { choicesOf, initial, reduce, STAGE_NAME, STAGES, unsure, type Stage } from "./flow";
-import { chooseRoute, explain, isLocalHost, transportFor } from "./readerClient";
+import { AppHeader, AppShell, StepRow } from "../../../ui/index";
+import {
+  choicesOf,
+  initial,
+  reduce,
+  STAGE_NAME,
+  STAGES,
+  unsure,
+  type Stage,
+} from "./flow";
+import {
+  chooseRoute,
+  explain,
+  isLocalHost,
+  transportFor,
+} from "./readerClient";
 import { findSample, readPicture, readSample, shrink, tidy } from "./reading";
 import { Choose } from "./screens/Choose";
 import { Confirm } from "./screens/Confirm";
@@ -23,14 +36,21 @@ export function App() {
       return;
     }
     window.scrollTo({ top: 0 });
-    main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    main.current
+      ?.querySelector<HTMLElement>("h1")
+      ?.focus({ preventScroll: true });
   }, [s.stage]);
 
   const onSample = async (id: string) => {
     const photo = findSample(id);
     if (!photo) return;
     ticket.current++;
-    dispatch({ type: "sample", id, title: sampleName(id), reading: tidy(await readSample(photo)) });
+    dispatch({
+      type: "sample",
+      id,
+      title: sampleName(id),
+      reading: tidy(await readSample(photo)),
+    });
   };
 
   // Reading your own photo. A pasted OpenRouter key lives only in this ref: never in storage, the URL or the DOM.
@@ -47,8 +67,13 @@ export function App() {
     setAskKey(false);
     setDetail(null);
     dispatch({ type: "upload", preview });
-    const fail = (notice: string) => mine === ticket.current && dispatch({ type: "uploadFailed", notice });
-    const route = await chooseRoute({ origin, hostname, ownKey: ownKey.current });
+    const fail = (notice: string) =>
+      mine === ticket.current && dispatch({ type: "uploadFailed", notice });
+    const route = await chooseRoute({
+      origin,
+      hostname,
+      ownKey: ownKey.current,
+    });
     if (mine !== ticket.current) return;
     if (route === "none") {
       pending.current = file;
@@ -57,8 +82,13 @@ export function App() {
     }
     try {
       const { dataUrl, width, height } = await shrink(file);
-      const reading = await readPicture(dataUrl, { width, height }, transportFor(route, { origin, ownKey: ownKey.current }));
-      if (mine === ticket.current) dispatch({ type: "uploadRead", reading: tidy(reading) });
+      const reading = await readPicture(
+        dataUrl,
+        { width, height },
+        transportFor(route, { origin, ownKey: ownKey.current }),
+      );
+      if (mine === ticket.current)
+        dispatch({ type: "uploadRead", reading: tidy(reading) });
     } catch (e) {
       if (mine !== ticket.current) return;
       const why = explain(e);
@@ -102,16 +132,34 @@ export function App() {
   const leftOut = unsure(s.reading).filter((p) => s.keep[p.id] !== true);
 
   return (
-    <div className="cn-app">
-      <header className="cn-bar sk-no-print">
-        <div className="cn-wrap cn-bar__inner">
-          <button type="button" className="cn-brand" onClick={() => dispatch({ type: "restart" })} aria-label="Closet Necromancer, start over">
-            Closet Necromancer
+    <AppShell className="cn-app">
+      <div className="sk-no-print">
+        <AppHeader
+          appName="Closet Necromancer"
+          current="costume"
+          home="../"
+          links={{ costume: "./", papercraft: "../decor/" }}
+        />
+        <div className="cn-steps">
+          <StepRow
+            steps={STAGES.map(
+              (x) => STAGE_NAME[x as Exclude<Stage, "reading">],
+            )}
+            current={at}
+            onSelect={(i) => go(STAGES[i]!)}
+            label="Where you are"
+          />
+          <button
+            type="button"
+            className="cn-brand"
+            onClick={() => dispatch({ type: "restart" })}
+            aria-label="Closet Necromancer, start over"
+          >
+            Start over
           </button>
-          <Stepper className="cn-stepper" steps={STAGES.map((x) => STAGE_NAME[x as Exclude<Stage, "reading">])} current={at} onSelect={(i) => go(STAGES[i]!)} label="Where you are" />
         </div>
-      </header>
-      <main ref={main} className="cn-wrap cn-main">
+      </div>
+      <main ref={main} className="cn-main">
         {s.stage === "pick" && (
           <Pick
             picked={s.picked}
@@ -130,7 +178,9 @@ export function App() {
             local={isLocalHost(hostname)}
           />
         )}
-        {s.stage === "reading" && <ReadingScreen preview={s.preview} onCancel={cancel} />}
+        {s.stage === "reading" && (
+          <ReadingScreen preview={s.preview} onCancel={cancel} />
+        )}
         {s.stage === "confirm" && s.reading && (
           <Confirm
             reading={s.reading}
@@ -164,11 +214,16 @@ export function App() {
           />
         )}
       </main>
-      <footer className="cn-wrap cn-foot sk-no-print">
+      <footer className="cn-foot sk-no-print">
         <p>
-          Closet Necromancer runs on <a className="cn-foot__link" href="../">Skeleton Key</a>. Sample photos from Wikimedia Commons under Creative Commons licences, credited under each photo.
+          Closet Necromancer runs on{" "}
+          <a className="cn-foot__link" href="../">
+            Skeleton Key
+          </a>
+          . Sample photos from Wikimedia Commons under Creative Commons
+          licences, credited under each photo.
         </p>
       </footer>
-    </div>
+    </AppShell>
   );
 }

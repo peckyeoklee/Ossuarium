@@ -1,6 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import "./hero.css";
-import { meshOf, paint, type Solid, type Vec2, type View } from "./mesh";
+import {
+  meshOf,
+  paint,
+  risoFill,
+  type Solid,
+  type Vec2,
+  type View,
+} from "./mesh";
 
 interface Props {
   solids: readonly Solid[];
@@ -23,10 +37,13 @@ const KEYS: Record<string, [number, number]> = {
   ArrowDown: [0, STEP],
 };
 
-const points = (ps: readonly Vec2[]) => ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+const points = (ps: readonly Vec2[]) =>
+  ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
 function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => window.matchMedia(REDUCED_MOTION).matches);
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia(REDUCED_MOTION).matches,
+  );
   useEffect(() => {
     const query = window.matchMedia(REDUCED_MOTION);
     const update = () => setReduced(query.matches);
@@ -57,7 +74,10 @@ export function MeshView({ solids, label, still = false }: Props) {
   }, [spinning]);
 
   const turn = (yaw: number, pitch: number) =>
-    setView((v) => ({ yaw: v.yaw + yaw, pitch: Math.min(PITCH.max, Math.max(PITCH.min, v.pitch + pitch)) }));
+    setView((v) => ({
+      yaw: v.yaw + yaw,
+      pitch: Math.min(PITCH.max, Math.max(PITCH.min, v.pitch + pitch)),
+    }));
 
   const release = () => {
     pointer.current = null;
@@ -76,7 +96,10 @@ export function MeshView({ solids, label, still = false }: Props) {
         onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
           const from = pointer.current;
           if (!from) return;
-          turn((e.clientX - from.x) * DRAG_PER_PX, (e.clientY - from.y) * DRAG_PER_PX);
+          turn(
+            (e.clientX - from.x) * DRAG_PER_PX,
+            (e.clientY - from.y) * DRAG_PER_PX,
+          );
           pointer.current = { x: e.clientX, y: e.clientY };
         },
         onPointerUp: release,
@@ -99,9 +122,17 @@ export function MeshView({ solids, label, still = false }: Props) {
     >
       {paint(mesh, view, SIZE).map((face) => (
         <g key={face.key}>
-          <polygon className="hero-mesh-face" points={points(face.points)} fill={face.fill} />
+          <polygon
+            className="hero-mesh-face"
+            points={points(face.points)}
+            style={{ fill: risoFill(face.light) }}
+          />
           {face.art.map((stroke, i) => (
-            <polyline key={i} className="hero-mesh-art" points={points(stroke)} />
+            <polyline
+              key={i}
+              className="hero-mesh-art"
+              points={points(stroke)}
+            />
           ))}
         </g>
       ))}

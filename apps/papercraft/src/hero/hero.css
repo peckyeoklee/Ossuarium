@@ -13,7 +13,7 @@
   overflow: visible;
 }
 .hero-grid {
-  stroke: var(--hero-grid, rgba(127, 127, 127, 0.3));
+  stroke: var(--hero-grid, var(--shade));
   stroke-width: 1;
 }
 .hero-tick {
@@ -98,17 +98,17 @@
   cursor: default;
 }
 .hero-mesh:focus-visible {
-  outline: 3px solid var(--hero-accent, currentColor);
+  outline: 3px solid var(--sel);
   outline-offset: 2px;
 }
 .hero-mesh-face {
-  stroke: var(--hero-mesh-edge, #2a2140);
+  stroke: var(--hero-mesh-edge, var(--ink));
   stroke-width: 1.1;
   stroke-linejoin: round;
 }
 .hero-mesh-art {
   fill: none;
-  stroke: var(--hero-mesh-ink, #1a1a1a);
+  stroke: var(--hero-mesh-ink, var(--ink));
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;

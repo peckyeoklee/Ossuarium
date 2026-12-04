@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../../../ui/tokens.css";
 import "../../../ui/components.css";
+import "../../../ui/stage.css";
 import { App } from "./App";
 import "./styles.css";
 

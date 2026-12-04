@@ -75,7 +75,7 @@
 }
 .sk-btn--quiet:hover:not(:disabled, [aria-disabled="true"]) {
   color: var(--sk-bone);
-  background: rgb(255 255 255 / 0.04);
+  background: transparent;
 }
 .sk-btn:disabled,
 .sk-btn[aria-disabled="true"] {
@@ -104,7 +104,7 @@
 }
 .sk-card--raised {
   background: var(--sk-surface-2);
-  box-shadow: var(--sk-shadow);
+  box-shadow: none;
 }
 .sk-card--accent {
   border-color: color-mix(in srgb, var(--sk-accent) 55%, var(--sk-line));
@@ -173,7 +173,7 @@
   right: calc(50% + 22px);
   left: calc(-50% + 22px);
   height: 2px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--sk-line);
 }
 .sk-stepper__item--done + .sk-stepper__item::before,
@@ -208,7 +208,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1.5px solid var(--sk-line);
+  border: var(--line) solid var(--ink);
   background: var(--sk-bg-raised);
   color: var(--sk-dust);
   font: 600 var(--sk-text-sm) / 1 var(--sk-font-body);
@@ -223,7 +223,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 .sk-stepper__item--current .sk-stepper__dot {
   border: 2px solid var(--sk-accent);
   color: var(--sk-accent);
-  box-shadow: 0 0 0 5px var(--sk-accent-soft);
+  box-shadow: none;
 }
 .sk-stepper__name {
   font-size: var(--sk-text-sm);
@@ -289,7 +289,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   width: 100%;
   height: 100%;
   padding: var(--sk-space-2);
-  border: 1px solid var(--sk-line-soft);
+  border: var(--line) solid var(--ink);
   border-radius: var(--sk-radius-md);
   background: var(--sk-surface);
   color: var(--sk-bone);
@@ -312,14 +312,14 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: calc(var(--sk-radius-md) - 4px);
+  border-radius: 0;
   background: var(--sk-bg-raised);
 }
 .sk-picker__sample[aria-pressed="true"],
 .sk-picker__drop.is-selected {
   border-color: var(--sk-accent);
   background: var(--sk-accent-soft);
-  box-shadow: 0 0 0 1px var(--sk-accent) inset;
+  box-shadow: 0 0 0 var(--line) var(--ink) inset;
 }
 .sk-picker__sample[aria-pressed="true"]::after {
   content: "✓";
@@ -352,7 +352,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   justify-content: center;
   text-align: center;
   min-height: 160px;
-  border: 1.5px dashed var(--sk-line);
+  border: var(--line) dashed var(--ink);
   background: transparent;
 }
 .sk-picker__drop.is-over {
@@ -360,7 +360,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   background: var(--sk-accent-soft);
 }
 .sk-picker__upload-cell:focus-within .sk-picker__drop {
-  box-shadow: var(--sk-focus-ring);
+  box-shadow: none;
 }
 .sk-picker__plus {
   display: grid;
@@ -368,7 +368,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid var(--sk-line);
+  border: var(--line) solid var(--ink);
   color: var(--sk-accent);
   font-size: 26px;
   line-height: 1;
@@ -409,7 +409,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 .sk-priceinfo__btn:hover,
 .sk-priceinfo__btn[aria-expanded="true"] {
   opacity: 1;
-  background: rgb(127 127 127 / 0.16);
+  background: var(--shade);
 }
 .sk-priceinfo__btn:focus-visible {
   opacity: 1;
@@ -424,11 +424,11 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   width: max-content;
   max-width: min(18rem, calc(100vw - 2rem));
   padding: var(--sk-space-3) var(--sk-space-4);
-  border: 1px solid var(--sk-line);
+  border: var(--line) solid var(--ink);
   border-radius: var(--sk-radius-md);
   background: var(--sk-surface-2);
   color: var(--sk-bone);
-  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  box-shadow: none;
   font: 400 var(--sk-text-sm) / 1.4 var(--sk-font-body);
   text-align: left;
   white-space: normal;
@@ -455,7 +455,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 }
 .sk-priceinfo__item + .sk-priceinfo__item {
   padding-top: var(--sk-space-3);
-  border-top: 1px solid var(--sk-line-soft);
+  border-top: var(--line) solid var(--ink);
 }
 .sk-priceinfo__what {
   font-size: var(--sk-text-xs);
@@ -521,16 +521,16 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   line-height: 1;
 }
 .sk-how--own {
-  --_c: #3f6b3a;
+  --_c: var(--ink);
 }
 .sk-how--buy {
   --_c: var(--sk-ink);
 }
 .sk-how--make {
-  --_c: #2f5a85;
+  --_c: var(--ink);
 }
 .sk-how--missing {
-  --_c: #b3321f;
+  --_c: var(--muted);
   border-style: dashed;
 }
 
@@ -545,10 +545,10 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
    a bold silhouette (.sk-iso__outline for convex solids, .sk-iso__edge for cutouts) and light inner creases.
    Smooth seams on curved meshes get no line at all. */
 .sk-iso {
-  --_t0: #fff;
-  --_t1: #f6f5f2;
+  --_t0: var(--face);
+  --_t1: var(--face);
   --_t2: var(--sk-art-shade-1);
-  --_t3: #e2e0dc;
+  --_t3: var(--shade);
   --_t4: var(--sk-art-shade-2);
 }
 .sk-iso__face {
@@ -556,8 +556,8 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   stroke-linejoin: round;
 }
 .sk-iso__box.is-old .sk-iso__face {
-  fill: #fff;
-  stroke: #fff;
+  fill: var(--face);
+  stroke: var(--face);
 }
 .sk-iso__box.is-new .sk-iso__face--t0 {
   fill: var(--_t0);
@@ -628,7 +628,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   font-weight: 700;
   fill: var(--sk-ink);
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--card);
   stroke-width: 0.12em;
 }
 .sk-iso--empty {
@@ -637,9 +637,9 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   justify-items: center;
   gap: var(--sk-space-2);
   min-height: 120px;
-  border: 1.5px dashed var(--sk-rule);
+  border: var(--line) dashed var(--ink);
   border-radius: var(--sk-radius-md);
-  background: repeating-linear-gradient(135deg, transparent 0 10px, var(--sk-paper-2) 10px 11px);
+  background: var(--card);
   color: var(--sk-ink-3);
   font-size: var(--sk-text-sm);
   font-weight: 600;
@@ -689,8 +689,8 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   padding: var(--sk-sheet-pad);
   background: var(--sk-paper);
   color: var(--sk-ink);
-  border-radius: 4px;
-  box-shadow: var(--sk-shadow-sheet);
+  border-radius: 0;
+  box-shadow: none;
   color-scheme: light;
   min-width: 0;
 }
@@ -699,12 +699,12 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   content: "";
   position: absolute;
   inset: 10px;
-  border: 1px solid var(--sk-rule);
-  border-radius: 2px;
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
   pointer-events: none;
 }
 .sk-sheet :focus-visible {
-  box-shadow: 0 0 0 2px var(--sk-paper), 0 0 0 4px var(--sk-ink);
+  box-shadow: none;
 }
 .sk-sheet__head {
   display: flex;
@@ -828,12 +828,12 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   min-height: 0;
   padding: var(--sk-space-3);
   background: var(--sk-paper-2);
-  border-radius: 4px;
+  border-radius: 0;
 }
 /* a missing part is the one tile that needs attention */
 .sk-tile--missing .sk-tile__art {
   background: var(--sk-paper);
-  outline: 1.5px dashed #b3321f;
+  outline: var(--line) dashed var(--sel);
   outline-offset: -1.5px;
 }
 .sk-tile__art > .sk-iso {
@@ -904,7 +904,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1.5px solid var(--sk-ink);
+  border-top: var(--line) solid var(--ink);
 }
 .sk-materials__row {
   display: grid;
@@ -915,7 +915,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   align-items: center;
   column-gap: var(--sk-space-3);
   padding: var(--sk-space-3) 0;
-  border-bottom: 1px solid var(--sk-rule);
+  border-bottom: var(--line) solid var(--ink);
 }
 .sk-materials__qty {
   grid-area: qty;
@@ -953,14 +953,14 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   grid-template-rows: auto 1fr auto auto;
   gap: var(--sk-space-3);
   padding: var(--sk-space-4) var(--sk-space-4) var(--sk-space-5);
-  border-bottom: 1px solid var(--sk-rule);
+  border-bottom: var(--line) solid var(--ink);
   break-inside: avoid;
   page-break-inside: avoid;
   min-width: 0;
 }
 @media (min-width: 760px) {
   .sk-step:nth-child(odd) {
-    border-right: 1px solid var(--sk-rule);
+    border-right: var(--line) solid var(--ink);
   }
 }
 .sk-step__head {
@@ -1026,7 +1026,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   place-items: center;
   width: 1.15em;
   height: 1.15em;
-  border: 1.5px solid var(--sk-ink);
+  border: var(--line) solid var(--ink);
   border-radius: 50%;
   color: var(--sk-ink);
   font-size: 0.8em;
@@ -1062,8 +1062,8 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   }
   html,
   body {
-    background: #fff !important;
-    color: #000 !important;
+    background: var(--print-paper) !important;
+    color: var(--ink) !important;
   }
   .sk-no-print,
   .sk-priceinfo__btn,
@@ -1074,10 +1074,6 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
     display: block;
   }
   .sk-manual {
-    --sk-accent-on-paper: #000;
-    --sk-ink: #000;
-    --sk-ink-2: #333;
-    --sk-art-old: #a6a6a6;
     display: block;
     max-width: none;
     margin: 0;
@@ -1086,7 +1082,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
     padding: 0;
     box-shadow: none;
     border-radius: 0;
-    background: #fff;
+    background: var(--print-paper);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -1123,7 +1119,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
     grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
   .sk-step:nth-child(odd) {
-    border-right: 0.3mm solid #ccc;
+    border-right: 0.4mm solid var(--ink);
   }
   .sk-step__art {
     height: 72mm;
@@ -1141,6 +1137,76 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
     font-size: 9pt;
   }
   .sk-how {
-    --_c: #000 !important;
+    --_c: var(--ink) !important;
   }
+}
+
+/* ---------- Riso: the selected state (spec ui-design D2.1, D2.3) ----------
+   Coral appears only here (selected controls and the primary button) and on accent faces inside a model.
+   Selection is never colour alone: selected controls are also weight 800. */
+.sk-btn {
+  border-radius: 0;
+  border: var(--line) solid var(--ink);
+  min-height: 48px;
+  font-weight: 700;
+}
+.sk-btn--primary,
+.sk-btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--sel);
+  color: var(--sel-fg);
+  border-color: var(--ink);
+  font-weight: 800;
+}
+.sk-btn--ghost,
+.sk-btn--quiet {
+  background: transparent;
+  color: var(--ink);
+}
+.sk-btn--quiet {
+  border-color: transparent;
+}
+.sk-btn--ghost:hover:not(:disabled, [aria-disabled="true"]),
+.sk-btn--quiet:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--card);
+  color: var(--ink);
+}
+.sk-picker__sample[aria-pressed="true"],
+.sk-picker__drop.is-selected {
+  background: var(--sel);
+  color: var(--sel-fg);
+  border: var(--line) solid var(--ink);
+  font-weight: 800;
+  box-shadow: none;
+}
+/* step row: current and done circles filled ink, current label 800, future steps faded */
+.sk-stepper__dot {
+  width: 32px;
+  height: 32px;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  font-weight: 800;
+}
+.sk-stepper__item--current .sk-stepper__dot,
+.sk-stepper__item--done .sk-stepper__dot {
+  background: var(--num);
+  color: var(--num-fg);
+  border-color: var(--num);
+  box-shadow: none;
+}
+.sk-stepper__item--current .sk-stepper__name {
+  font-weight: 800;
+  color: var(--ink);
+}
+.sk-stepper__item--done .sk-stepper__name {
+  font-weight: 500;
+}
+.sk-stepper__item--todo {
+  opacity: 0.6;
+}
+/* the manual sheet and every card: cream, square, one ink line */
+.sk-sheet,
+.sk-card {
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
 }

@@ -1,9 +1,10 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Price } from "../../core/types";
-import { ACCENTS, ACCENT_SURFACE, Button, Card, HowBadge, IsoDiagram, ManualView, PhotoPicker, PriceInfo, Stepper, money, setAccent } from "../index";
+import { ACCENTS, ACCENT_SURFACE, Button, Card, HowBadge, IsoDiagram, ManualView, PhotoPicker, PriceInfo, Stage, Stepper, money, setAccent } from "../index";
 import type { Accent } from "../index";
 import { PREVIEW_MANUALS } from "../fixtures";
+import { RISO_REFERENCE_ANCHORS, RisoReference } from "./riso-reference";
 import { COMPOSITES, PRIMITIVE_CARDS } from "./primitives";
 import { SAMPLES } from "./samples";
 import "./preview.css";
@@ -224,6 +225,19 @@ function App() {
               {sample === "upload" ? `Chosen: your picture "${file ?? ""}" (it stays in this browser).` : `Chosen sample: ${SAMPLES.find((s) => s.id === sample)?.label ?? "none"}.`}
             </p>
           </Card>
+        </section>
+
+        <section id="stage" className="pv-wrap pv-section sk-no-print" aria-labelledby="stage-h">
+          <h2 id="stage-h">Stage</h2>
+          <Stage
+            label="Paper-sculpt box monster with two horns"
+            model={{ svg: <RisoReference /> }}
+            items={[
+              { id: "horn-left", n: 1, name: "Left horn", sub: "Paper cone", anchor: RISO_REFERENCE_ANCHORS["horn-left"] },
+              { id: "body", n: 2, name: "Body", sub: "Box", anchor: RISO_REFERENCE_ANCHORS["body"] },
+              { id: "horn-right", n: 3, name: "Right horn", sub: "Paper cone", anchor: RISO_REFERENCE_ANCHORS["horn-right"], removed: true },
+            ]}
+          />
         </section>
 
         <section id="primitives" className="pv-wrap pv-section sk-no-print" aria-labelledby="primitives-h">

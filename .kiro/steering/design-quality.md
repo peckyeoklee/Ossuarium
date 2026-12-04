@@ -1,14 +1,16 @@
 ---
 inclusion: always
 ---
+
 # Design quality: what makes a page look machine-made, and what to do instead
 
 Judges score Design. These are the common tells of a generated interface, paraphrased from [Paralect's list of 21 AI-design patterns](https://www.paralect.com/blog/signs-of-ai-slop-in-design) and [bswen's anti-patterns guide](https://docs.bswen.com/blog/2026-03-20-ai-generated-ui-anti-patterns/). Check every screen against them before you call it done.
 
 ## Don't
-- Purple-to-blue gradients, gradient text, cyan or purple accents on dark backgrounds, neon glow, a faint grid behind the hero.
-- Frosted-glass cards, the same corner radius and soft shadow on every element.
-- A border around every section and every item inside it, or a coloured stripe on one side of every card.
+
+- Purple-to-blue gradients, gradient text, a second accent colour, neon glow, a faint grid behind the hero. The look is the Riso "assembly manual" in `design-system.md`: cream paper, ink lines, one coral accent used only for selection.
+- Frosted-glass cards, rounded corners, soft shadows. Radius is 0 everywhere (circles excepted) and there are no shadows.
+- A border around every section and every item inside it, or a coloured stripe on one side of every card. Borders are allowed only where `design-system.md` puts them: 2px ink on callout boxes, the Own/Buy/Make control, the header and footer rules, the manual sheet, forms.
 - A tiny all-caps label above every heading. Keep one only where it carries real information.
 - Pills and dots that mean nothing ("NEW", "BETA", "AI", a green "LIVE" dot).
 - Emoji as icons. Use one icon style, or none.
@@ -24,10 +26,11 @@ Judges score Design. These are the common tells of a generated interface, paraph
 - Copy tells: "Unlock", "Supercharge", "Seamless", "Effortless", "Elevate", "Harness", "Leverage", "Revolutionize", "Delve", "In today's world", "Whether you're X or Y", triple adjectives, exclamation marks, "magic" wording.
 
 ## Do
-- One memorable thing per page (here: the manual's line-art diagrams), the rest quiet.
+
+- One memorable thing per page (here: the paper-sculpt model with its numbered callouts), the rest quiet.
 - Real output on screen: the engine's actual manual for a real sample, not a mock-up.
-- Group with spacing and headings first; use a border only where a block must stand apart (the paper manual sheet, a selected item, a form).
-- Different shapes for different jobs: buttons, cards and inputs should not all look alike.
+- Group with spacing and headings first; use a border only where a block must stand apart (callout boxes, the Own/Buy/Make control, the manual sheet, a form).
+- Different shapes for different jobs: buttons, callouts and inputs should not all look alike. Square corners are the house style, so vary size, weight and fill instead.
 - Copy that is short, specific and plain. Name the thing and the action ("Print the manual", "Swap to make it yourself").
 - Every interactive element reachable by keyboard, with a visible focus ring, and usable at 390 px wide.
 - Check your own screenshots. Fix what looks off before you report done.

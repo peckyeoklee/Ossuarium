@@ -1,9 +1,6 @@
 /* Layout for the design-system preview page only. */
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, var(--sk-accent-soft), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgb(255 255 255 / 0.025), transparent 60%),
-    var(--sk-bg);
+  background: var(--bg);
   background-attachment: fixed;
 }
 .pv-wrap {
@@ -14,9 +11,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 30;
-  backdrop-filter: blur(10px);
-  background: rgb(14 12 10 / 0.78);
-  border-bottom: 1px solid var(--sk-line-soft);
+  background: var(--bg);
+  border-bottom: var(--line) solid var(--ink);
 }
 .pv-bar__inner {
   display: flex;
@@ -65,14 +61,14 @@ body {
 .pv-accent[aria-checked="true"] {
   background: var(--sk-surface-2);
   color: var(--sk-bone);
-  box-shadow: 0 0 0 1px var(--sk-line) inset;
+  box-shadow: 0 0 0 var(--line) var(--ink) inset;
 }
 .pv-accent__dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--sk-accent);
-  box-shadow: 0 0 10px var(--sk-accent);
+  box-shadow: none;
 }
 .pv-accent:focus-visible {
   border-radius: var(--sk-radius-pill);
@@ -203,7 +199,7 @@ body {
 }
 .pv-space li span {
   height: 10px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--sk-accent);
 }
 .pv-radii {
@@ -307,7 +303,7 @@ body {
 
 @media print {
   body {
-    background: #fff !important;
+    background: var(--print-paper) !important;
   }
   .pv-wrap {
     width: auto;
@@ -401,7 +397,7 @@ body {
   min-height: 36px;
   padding: 0 var(--sk-space-3);
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--sk-dust);
   font: 500 var(--sk-text-sm) / 1 var(--sk-font-body);
