@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { findLive, COUNTRIES } from "../listings";
 import type { Option, Part, PartResult, Price } from "../../../../core/index";
-import pack, { describeOption, materials, type Tier } from "../../../../packs/costume";
+import pack, { describeOption, listingKey, LISTING_OPTION, materials, type Tier } from "../../../../packs/costume";
 import { solve } from "../solve";
 import { money, TIER_COLOR, TIER_LABEL } from "../theme";
 import { Dissection } from "./Dissection";
@@ -25,7 +26,33 @@ function why(e: { option: Option; reason: string }, part: Part): string {
   return `${what}: ${e.reason}${e.option.cost !== null && !/price/.test(e.reason) ? ` (${money(e.option.cost)})` : ""}`;
 }
 
-function Row({ r, part }: { r: Extract<PartResult, { status: "chosen" }>; part: Part }) {
+/** Asks the sourcing finder for a live listing of one part; a USD listing becomes the part's listing price. */
+function FindButton({ part, country, dispatch }: { part: Part; country: string | null; dispatch: (e: ChatEvent) => void }) {
+  const [state, setState] = useState<"idle" | "busy" | string>("idle");
+  if (!country) return null;
+  const go = async () => {
+    setState("busy");
+    try {
+      const { price } = await findLive(part.label, country);
+      if (!price) return setState("No live listing found. The shopping list has search links.");
+      if (price.currency !== "USD") return setState(`Found ${price.source} at ${(price.cents / 100).toFixed(2)} ${price.currency}; the plan compares USD only, so it is not used.`);
+      setState("idle");
+      dispatch({ type: "listing", key: listingKey(part.id), price });
+    } catch (e) {
+      setState(e instanceof Error ? `The finder failed: ${e.message}` : "The finder failed");
+    }
+  };
+  return (
+    <span className="block">
+      <button type="button" className="ghost small-btn" disabled={state === "busy"} onClick={() => void go()}>
+        {state === "busy" ? "Searching the shops…" : "Find a live shop listing"}
+      </button>
+      {state !== "idle" && state !== "busy" && <span className="small muted block">{state}</span>}
+    </span>
+  );
+}
+
+function Row({ r, part, find }: { r: Extract<PartResult, { status: "chosen" }>; part: Part; find?: { country: string | null; dispatch: (e: ChatEvent) => void } }) {
   const o = r.option;
   const d = describeOption(part, o.id);
   const total = o.cost! * part.copies;
@@ -38,6 +65,7 @@ function Row({ r, part }: { r: Extract<PartResult, { status: "chosen" }>; part: 
           <Evidence price={o.price} />
         </>
       )}
+      {find && o.tier === "buy" && o.id !== LISTING_OPTION && <FindButton part={part} {...find} />}
       {o.materials && o.materials.length > 0 && <span className="small muted block">from: {o.materials.map((m) => lower(materials[m.material]?.name ?? m.material)).join(", ")}</span>}
       {r.excluded.length > 0 && (
         <details className="small muted">
@@ -75,9 +103,11 @@ interface Props {
   at: Snapshot;
   active: boolean;
   dispatch: (e: ChatEvent) => void;
+  /** where shops must ship, for live listings; null until the wearer picks one */
+  country?: string | null;
 }
 
-export function PlanCard({ at, active, dispatch }: Props) {
+export function PlanCard({ at, active, dispatch, country = null }: Props) {
   const { plan, parts } = useMemo(() => solve(at.reading, at.choices, at.listings), [at]);
   const recipeParts = useMemo(() => parts.filter((p) => !p.needsConfirm && !at.choices.own.includes(p.id)).length, [parts, at.choices.own]);
   const [makes, setMakes] = useState<number>(at.choices.maxMakes ?? recipeParts);
@@ -140,7 +170,7 @@ export function PlanCard({ at, active, dispatch }: Props) {
               </div>
               <ul className="small">
                 {rows.map((r) => (
-                  <Row key={r.partId} r={r} part={byId.get(r.partId)!} />
+                  <Row key={r.partId} r={r} part={byId.get(r.partId)!} find={{ country, dispatch }} />
                 ))}
               </ul>
             </div>
@@ -187,6 +217,17 @@ export function PlanCard({ at, active, dispatch }: Props) {
           />
         </label>
       </div>
+      <label className="small">
+        Live shop listings ship to:{" "}
+        <select value={country ?? ""} onChange={(e) => e.target.value && dispatch({ type: "quiet", actions: [{ type: "country", code: e.target.value }] })} aria-label="Country for shop listings">
+          <option value="">pick a country</option>
+          {Object.entries(COUNTRIES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="chips">
         <button type="button" className="chip primary" onClick={() => dispatch({ type: "shop" })}>
           Shopping list →
