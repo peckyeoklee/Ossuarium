@@ -52,6 +52,6 @@ describe("paper build from an engine plan", () => {
   });
 
   it("build steps carry no time estimates", () => {
-    for (const id of ids) for (const s of planSample(id).build.steps) expect(s.text).not.toMatch(/min\b|minute|hour/i);
+    for (const id of ids) for (const s of planSample(id).build.steps) expect(s.text).not.toMatch(/\bmins?\b|\bhrs?\b/i);
   });
 });

@@ -26,7 +26,7 @@ export default pack;
 export { pack, prices, samples, strokeReader };
 export { readDrawing } from "./adapter";
 export { drawings, type SeededDrawing } from "./samples/drawings";
-export { buildPaper, layoutSheets, paperVerdict, sheetsText, NO_BODY, WONT_GLUE, type PaperBuild, type Placement, type Sheet } from "./build";
+export { buildPaper, layoutSheets, paperVerdict, sheetsText, NO_BODY, WONT_GLUE, type PaperBuild, type PaperVerdict, type Placement, type Sheet } from "./build";
 export { previewSolids } from "./preview";
 export { renderSheetSvg, type SheetSvgOptions } from "./svg";
 export { theme, PRIVACY_LINE } from "./theme";
