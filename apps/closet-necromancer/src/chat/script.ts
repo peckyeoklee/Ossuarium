@@ -6,7 +6,7 @@ import type { Choices } from "../solve";
 /**
  * The Necromancer's conversation as a pure state machine. The screen dispatches events (a button, a typed message
  * turned into actions, a reading finishing) and renders the log. Nothing here waits or fetches.
- * There is no time dimension: the questions are skill and budget, never dates or hours.
+ * There is no time dimension: the questions are skill and budget only.
  */
 
 export type Stage = "photo" | "skill" | "budget" | "waiting" | "unsure" | "owned" | "plan" | "shop";
