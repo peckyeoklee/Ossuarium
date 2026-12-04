@@ -1,0 +1,418 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "structuredContent": {
+   "ucp": {
+    "version": "2026-08-25",
+    "capabilities": {
+     "dev.ucp.shopping.catalog.search": [
+      {
+       "version": "2026-08-25",
+       "spec": "https://ucp.dev/2026-08-25/specification/shopping/catalog/",
+       "schema": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_search.json"
+      }
+     ],
+     "dev.ucp.shopping.catalog.lookup": [
+      {
+       "version": "2026-08-25",
+       "spec": "https://ucp.dev/2026-08-25/specification/shopping/catalog/",
+       "schema": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json"
+      }
+     ],
+     "dev.shopify.catalog.global": [
+      {
+       "version": "2026-08-25",
+       "spec": "https://shopify.dev/docs/agents/catalog/global-catalog",
+       "schema": "https://shopify.dev/ucp/schemas/2026-08-25/shopify_catalog_global.json",
+       "extends": [
+        "dev.ucp.shopping.catalog.search",
+        "dev.ucp.shopping.catalog.lookup"
+       ],
+       "requires": {
+        "protocol": {
+         "min": "2026-08-25"
+        }
+       }
+      }
+     ]
+    },
+    "status": "success"
+   },
+   "products": [
+    {
+     "id": "gid://shopify/p/2JdtYhbK0c4NP4xCHsyuxV",
+     "title": "Feathered Archer Costume Hat – Bycocket Style",
+     "description": {
+      "plain": ""
+     },
+     "handle": "feathered-archer-costume-hat",
+     "media": [
+      {
+       "type": "image",
+       "url": "https://cdn.shopify.com/s/files/1/0863/1871/1004/files/Se265e1b17ebe46ada16190e71f20f7ffY.webp",
+       "alt_text": "Feathered Archer Costume Hat – Bycocket Style",
+       "preview": {
+        "url": "https://cdn.shopify.com/s/files/1/0863/1871/1004/files/Se265e1b17ebe46ada16190e71f20f7ffY.webp",
+        "width": 800,
+        "height": 800
+       },
+       "width": 800,
+       "height": 800
+      }
+     ],
+     "options": [
+      {
+       "name": "Color",
+       "values": [
+        {
+         "label": "Black"
+        },
+        {
+         "label": "Brown"
+        },
+        {
+         "label": "Green"
+        }
+       ]
+      }
+     ],
+     "metadata": {
+      "unique_selling_points": [
+       "Distinctive bycocket silhouette with a tall brown feather and plain felt for versatile fantasy and historical costume styling."
+      ],
+      "top_features": [
+       "Pointed front and turned-up rear brim create a classic bycocket silhouette for authentic archery and woodland costumes",
+       "Tall brown feather decoration adds dramatic flair and visual interest",
+       "Plain felt surface ensures a distinctive, storybook appearance without unnecessary trim",
+       "Unisex design fits a wide range of adult wearers",
+       "Available in brown, black, or green to match various costume themes"
+      ]
+     },
+     "variants": [
+      {
+       "id": "gid://shopify/ProductVariant/68398346010844",
+       "title": "Feathered Archer Costume Hat – Bycocket Style",
+       "description": {
+        "plain": "<p>A pointed front, turned-up back brim and tall brown feather give this archer costume hat its storybook character. The plain felt surface keeps the silhouette distinctive without elaborate trim, making it a finishing touch for a woodland adventurer, ranger or Robin Hood-inspired costume.</p><h2>What's Included</h2><p>One hat with its feather decoration and chin strap, in your selected Brown, Black or Green color. The model's jacket, shirt and other costume pieces are not included.</p><h2>Design &amp; Styling</h2><p>Made from supplier-listed polyester felt, this adult unisex hat has a shaped crown and a long, beak-like front point. A narrow black strap sits beneath the chin. Choose Green for a classic woodland palette, Brown for earthy costume layers or Black for a darker fantasy character.</p><p>Wear it with your own tunic, vest or cloak for a Renaissance faire, fantasy LARP character, theatrical performance, Halloween costume or portrait session.</p><h2>Size &amp; Fit</h2><p>The supplier states a 22-inch inner head size. Measure around your head where the hat will sit and compare before ordering; the chin strap does not establish a larger head fit. Overall length and height describe the outside of the hat, not its head opening. Height excludes the projecting feather.</p><table style=\"border-collapse:collapse;width:100%;color:#302A26;\">\n<thead><tr>\n<th style=\"background:#682C3A;color:#F7F2E8;border:1px solid #B08D57;padding:8px;\">Measurement</th>\n<th style=\"background:#682C3A;color:#F7F2E8;border:1px solid #B08D57;padding:8px;\">Inches</th>\n<th style=\"background:#682C3A;color:#F7F2E8;border:1px solid #B08D57;padding:8px;\">Centimeters</th>\n</tr></thead>\n<tbody>\n<tr style=\"background:#F7F2E8;\">\n<td style=\"border:1px solid #B08D57;padding:8px;\">Supplier-listed inner head size</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">22</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">55.88</td>\n</tr>\n<tr style=\"background:#ffffff;\">\n<td style=\"border:1px solid #B08D57;padding:8px;\">Overall hat length</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">15.35</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">39</td>\n</tr>\n<tr style=\"background:#F7F2E8;\">\n<td style=\"border:1px solid #B08D57;padding:8px;\">Hat height, excluding feather</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">6.30</td>\n<td style=\"border:1px solid #B08D57;padding:8px;\">16</td>\n</tr>\n</tbody>\n</table><p>Dimensions are approximate. Centimeters for the head size are converted from the supplier's inches; overall dimensions use the photographed centimeter values.</p><h2>Style Note</h2><p>The pointed front and turned-up rear brim recall the historical bycocket silhouette. Modern polyester felt and feather decoration bring that shape to imaginative archer and woodland-fantasy styling, rather than reproducing a specific period hat.</p>"
+       },
+       "handle": "feathered-archer-costume-hat",
+       "url": "https://www.historicalcostumeshop.com/products/feathered-archer-costume-hat?variant=68398346010844&_gsid=hF88VqPXR6cB&utm_source=shopify&utm_medium=catalog",
+       "seller_product_id": "gid://shopify/Product/15570449170652",
+       "price": {
+        "amount": 8999,
+        "currency": "USD"
+       },
+       "availability": {
+        "available": true
+       },
+       "options": [
+        {
+         "name": "Color",
+         "label": "Brown"
+        }
+       ],
+       "media": [
+        {
+         "type": "image",
+         "url": "https://cdn.shopify.com/s/files/1/0863/1871/1004/files/Se265e1b17ebe46ada16190e71f20f7ffY.webp",
+         "alt_text": "Feathered Archer Costume Hat – Bycocket Style",
+         "preview": {
+          "url": "https://cdn.shopify.com/s/files/1/0863/1871/1004/files/Se265e1b17ebe46ada16190e71f20f7ffY.webp",
+          "width": 800,
+          "height": 800
+         },
+         "width": 800,
+         "height": 800
+        }
+       ],
+       "seller": {
+        "id": "gid://shopify/Shop/86318711004",
+        "name": "Historical Costume Shop",
+        "url": "https://www.historicalcostumeshop.com",
+        "domain": "gfmdhz-zf.myshopify.com",
+        "links": [
+         {
+          "type": "privacy_policy",
+          "url": "https://checkout.shopify.com/86318711004/policies/48833593564.html"
+         },
+         {
+          "type": "terms_of_service",
+          "url": "https://checkout.shopify.com/86318711004/policies/48840966364.html"
+         },
+         {
+          "type": "refund_policy",
+          "url": "https://checkout.shopify.com/86318711004/policies/48840835292.html"
+         },
+         {
+          "type": "shipping_policy",
+          "url": "https://checkout.shopify.com/86318711004/policies/48840868060.html"
+         }
+        ]
+       },
+       "checkout_url": "https://www.historicalcostumeshop.com/buy/68398346010844:1?ucp/version=2026-08-25&attribution/utm_source=shopify&attribution/utm_medium=catalog&attribution/click_id_tag=_gsid&attribution/click_id_value=hF88VqPXR6cB&_gsid=hF88VqPXR6cB",
+       "condition": [
+        "new"
+       ],
+       "eligible": {
+        "native_checkout": false
+       },
+       "source": "shopify"
+      }
+     ],
+     "price_range": {
+      "min": {
+       "amount": 8999,
+       "currency": "USD"
+      },
+      "max": {
+       "amount": 8999,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "id": "gid://shopify/p/6Dn2Fzl37tQllnCg3wgpj5",
+     "title": "Top Hat with Silk-Like Finish",
+     "description": {
+      "plain": ""
+     },
+     "handle": "top-hat-with-silk-like-finish",
+     "media": [
+      {
+       "type": "image",
+       "url": "https://cdn.shopify.com/s/files/1/0793/1527/1899/files/20658.jpg",
+       "alt_text": "Top Hat with Silk-Like Finish",
+       "preview": {
+        "url": "https://cdn.shopify.com/s/files/1/0793/1527/1899/files/20658.jpg",
+        "width": 800,
+        "height": 800
+       },
+       "width": 800,
+       "height": 800
+      }
+     ],
+     "options": [
+      {
+       "name": "Variant",
+       "values": [
+        {
+         "label": "Black"
+        },
+        {
+         "label": "Gray"
+        },
+        {
+         "label": "White"
+        }
+       ]
+      }
+     ],
+     "metadata": {
+      "unique_selling_points": [
+       "Provides the prestigious silk top hat look at a fraction of the cost with a sleek satin finish."
+      ],
+      "top_features": [
+       "Satin material with silk-like finish enhances formal and costume aesthetics",
+       "One size fits most up to 23 inches for versatile wear",
+       "Available in black, gray, or white to match various outfits",
+       "Solid pattern and classic stovepipe style suit traditional and modern events"
+      ]
+     },
+     "variants": [
+      {
+       "id": "gid://shopify/ProductVariant/47959529619675",
+       "title": "Top Hat with Silk-Like Finish",
+       "description": {
+        "plain": "<p>Hats made of sleek satin which gives a silk like finish and are perfect for when you are looking to add a touch of class to your formal wear costume. This top hat creates the look of a silk top hat that is perfect for theatrical performances, proms, and other events where you want the prestigious silk look without paying the high price.  </p>  <p>This top hat is available in black, gray, or white.</p>  <p>The satin sleek top hat is one size fits most up to a 23\" head measurement.</p>"
+       },
+       "handle": "top-hat-with-silk-like-finish",
+       "url": "https://thecostumer.com/products/top-hat-with-silk-like-finish?variant=47959529619675&_gsid=hF88VqPXR6cB&utm_source=shopify&utm_medium=catalog",
+       "seller_product_id": "gid://shopify/Product/9044049101019",
+       "price": {
+        "amount": 1698,
+        "currency": "USD"
+       },
+       "availability": {
+        "available": true
+       },
+       "options": [
+        {
+         "name": "Variant",
+         "label": "Black"
+        }
+       ],
+       "media": [
+        {
+         "type": "image",
+         "url": "https://cdn.shopify.com/s/files/1/0793/1527/1899/files/20658.jpg",
+         "alt_text": "Top Hat with Silk-Like Finish",
+         "preview": {
+          "url": "https://cdn.shopify.com/s/files/1/0793/1527/1899/files/20658.jpg",
+          "width": 800,
+          "height": 800
+         },
+         "width": 800,
+         "height": 800
+        }
+       ],
+       "seller": {
+        "id": "gid://shopify/Shop/79315271899",
+        "name": "The Costumer",
+        "url": "https://thecostumer.com",
+        "domain": "wbukpm-cm.myshopify.com",
+        "links": [
+         {
+          "type": "privacy_policy",
+          "url": "https://checkout.shopify.com/79315271899/policies/40464318683.html"
+         },
+         {
+          "type": "terms_of_service",
+          "url": "https://checkout.shopify.com/79315271899/policies/42468081883.html"
+         },
+         {
+          "type": "refund_policy",
+          "url": "https://checkout.shopify.com/79315271899/policies/43187962075.html"
+         },
+         {
+          "type": "shipping_policy",
+          "url": "https://checkout.shopify.com/79315271899/policies/42468180187.html"
+         }
+        ]
+       },
+       "checkout_url": "https://thecostumer.com/buy/47959529619675:1?ucp/version=2026-08-25&attribution/utm_source=shopify&attribution/utm_medium=catalog&attribution/click_id_tag=_gsid&attribution/click_id_value=hF88VqPXR6cB&_gsid=hF88VqPXR6cB",
+       "condition": [
+        "new"
+       ],
+       "eligible": {
+        "native_checkout": false
+       },
+       "source": "shopify"
+      }
+     ],
+     "price_range": {
+      "min": {
+       "amount": 1698,
+       "currency": "USD"
+      },
+      "max": {
+       "amount": 1698,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "id": "gid://shopify/p/7D0WdUIw1NQRtbyaTLphxM",
+     "title": "Underwraps Black Magic Hat Top Hat with Skulls and Feathers",
+     "description": {
+      "plain": ""
+     },
+     "handle": "underwraps-black-magic-hat-top-hat-with-skulls-and-feathers",
+     "media": [
+      {
+       "type": "image",
+       "url": "https://cdn.shopify.com/s/files/1/1003/0153/7561/files/57664523.jpg",
+       "alt_text": "Underwraps Black Magic Hat Top Hat with Skulls and Feathers",
+       "preview": {
+        "url": "https://cdn.shopify.com/s/files/1/1003/0153/7561/files/57664523.jpg",
+        "width": 1188,
+        "height": 1188
+       },
+       "width": 1188,
+       "height": 1188
+      }
+     ],
+     "metadata": {
+      "unique_selling_points": [
+       "Features a green ribbon accent and detailed skull and feather decorations for a striking Halloween look."
+      ],
+      "top_features": [
+       "Decorative skull and feather accents add unique Halloween flair",
+       "Green ribbon accent enhances the festive appearance",
+       "One size fits most adults for easy wear",
+       "Lightweight design ensures comfort during extended use",
+       "Officially licensed Underwraps Black Magic product for authenticity"
+      ]
+     },
+     "variants": [
+      {
+       "id": "gid://shopify/ProductVariant/53104986259737",
+       "title": "Underwraps Black Magic Hat Top Hat with Skulls and Feathers",
+       "description": {
+        "plain": "<div style=\"text-align: center;\"><span class=\"a-list-item a-size-base a-color-base\">                      <strong>  Underwraps Black Magic Hat Top Hat with Skulls and Feathers</strong></span></div>\r\n<ul class=\"a-unordered-list a-vertical a-spacing-small\">\r\n<li style=\"text-align: center;\">\r\n<div><span class=\"a-list-item a-size-base a-color-base\">This costume accessory is a top hat with green ribbon accent and decorative skulls and feathers</span></div>\r\n</li>\r\n<li style=\"text-align: center;\">\r\n<div><span class=\"a-list-item a-size-base a-color-base\">This package contains one costume accessory hat only.</span></div>\r\n</li>\r\n<li style=\"text-align: center;\">\r\n<div><span class=\"a-list-item a-size-base a-color-base\">Available in Adult's one size fits most.</span></div>\r\n</li>\r\n<li>\r\n<div style=\"text-align: center;\"><span class=\"a-list-item a-size-base a-color-base\">Ideal for stage performances, costume parties, Halloween and more! </span></div>\r\n</li>\r\n</ul>"
+       },
+       "handle": "underwraps-black-magic-hat-top-hat-with-skulls-and-feathers",
+       "url": "https://touchofmodern.com/products/underwraps-black-magic-hat-top-hat-with-skulls-and-feathers?variant=53104986259737&_gsid=hF88VqPXR6cB&utm_source=shopify&utm_medium=catalog",
+       "seller_product_id": "gid://shopify/Product/10788902961433",
+       "price": {
+        "amount": 2699,
+        "currency": "USD"
+       },
+       "availability": {
+        "available": true
+       },
+       "media": [
+        {
+         "type": "image",
+         "url": "https://cdn.shopify.com/s/files/1/1003/0153/7561/files/57664523.jpg",
+         "alt_text": "Underwraps Black Magic Hat Top Hat with Skulls and Feathers",
+         "preview": {
+          "url": "https://cdn.shopify.com/s/files/1/1003/0153/7561/files/57664523.jpg",
+          "width": 1188,
+          "height": 1188
+         },
+         "width": 1188,
+         "height": 1188
+        }
+       ],
+       "seller": {
+        "id": "gid://shopify/Shop/100301537561",
+        "name": "Touch of Modern",
+        "url": "https://touchofmodern.com",
+        "domain": "jzkxdq-nx.myshopify.com",
+        "links": [
+         {
+          "type": "privacy_policy",
+          "url": "https://checkout.shopify.com/100301537561/policies/53037859097.html"
+         },
+         {
+          "type": "terms_of_service",
+          "url": "https://checkout.shopify.com/100301537561/policies/53216968985.html"
+         },
+         {
+          "type": "refund_policy",
+          "url": "https://checkout.shopify.com/100301537561/policies/53215133977.html"
+         }
+        ]
+       },
+       "checkout_url": "https://touchofmodern.com/buy/53104986259737:1?ucp/version=2026-08-25&attribution/utm_source=shopify&attribution/utm_medium=catalog&attribution/click_id_tag=_gsid&attribution/click_id_value=hF88VqPXR6cB&_gsid=hF88VqPXR6cB",
+       "condition": [
+        "new"
+       ],
+       "eligible": {
+        "native_checkout": false
+       },
+       "source": "shopify"
+      }
+     ],
+     "price_range": {
+      "min": {
+       "amount": 2699,
+       "currency": "USD"
+      },
+      "max": {
+       "amount": 2699,
+       "currency": "USD"
+      }
+     }
+    }
+   ],
+   "messages": [],
+   "pagination": {
+    "has_next_page": true,
+    "total_count": 1000,
+    "cursor": "eyJvZmZzZXQiOjgsInRvdGFsX2NvdW50IjoxMDAwLCJyZXR1cm5lZCI6OH0"
+   }
+  }
+ }
+}
