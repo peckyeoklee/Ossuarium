@@ -1,11 +1,6 @@
 // Test helper: plans a seeded sample through the real engine and builds its paper side.
-import { createSession } from "../../core/engine";
-import type { Plan, Settings, Skill } from "../../core/types";
-import { readDrawing } from "./adapter";
-import { buildPaper, type PaperBuild } from "./build";
-import pack from "./index";
-import { toParts } from "./reading";
-import { drawings } from "./samples/drawings";
+import { createSession, type Plan, type Settings, type Skill } from "../../../core/index";
+import pack, { buildPaper, drawings, readDrawing, toParts, type PaperBuild } from "../../../packs/papercraft";
 
 export function planSample(id: string, over: Partial<Settings> = {}): { plan: Plan; build: PaperBuild } {
   const d = drawings.find((x) => x.id === id)!;

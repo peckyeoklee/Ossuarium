@@ -1,13 +1,30 @@
 import { describe, expect, it } from "vitest";
+import type { Option, PartResult } from "../../core/types";
+import { readDrawing } from "./adapter";
+import { buildPaper } from "./build";
+import { makeOption } from "./options";
+import { toParts } from "./reading";
 import { drawings } from "./samples/drawings";
-import { planSample } from "./testing";
 import { renderSheetSvg } from "./svg";
 import { layoutSheets, type Sheet } from "./build";
 
 const count = (svg: string, pattern: RegExp) => svg.match(pattern)?.length ?? 0;
 const sum = (sheet: Sheet, f: (p: Sheet["placements"][number]) => number) => sheet.placements.reduce((s, p) => s + f(p), 0);
 
-const sheets = drawings.flatMap((d) => layoutSheets(planSample(d.id).build));
+/** Every part made from card, as the engine chooses when nothing is above the age band and maxMakes is unset. */
+function allMade(id: string) {
+  const d = drawings.find((x) => x.id === id)!;
+  const read = readDrawing(d.drawing);
+  const parts = toParts(read.parts);
+  const results: PartResult[] = parts.map((p) => {
+    const raw = makeOption(p.category, p.attrs.hint);
+    const option: Option = { id: raw.id, partId: p.id, kind: "recipe", tier: raw.tier, skill: raw.skill, cost: 45 };
+    return { partId: p.id, status: "chosen", option, excluded: [] };
+  });
+  return buildPaper(read.frame, parts, { parts: results }, 5, d.heightMm);
+}
+
+const sheets = drawings.flatMap((d) => layoutSheets(allMade(d.id)));
 
 describe("renderSheetSvg", () => {
   it("draws an A4 page in millimetres", () => {

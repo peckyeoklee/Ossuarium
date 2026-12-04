@@ -1,8 +1,22 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { checkTree } from "../../core/model";
 import { readDrawing } from "./adapter";
 import { toCoreParts, toParts } from "./reading";
+
+/** One root, every parent a part, no loop: the shape core's checkTree asks of a reading. */
+function checkTree(parts: readonly { id: string; parent: string | null }[]): void {
+  const byId = new Map(parts.map((p) => [p.id, p]));
+  if (byId.size !== parts.length) throw new Error("ids are not unique");
+  if (parts.length > 0 && parts.filter((p) => p.parent === null).length !== 1) throw new Error("not exactly one root");
+  for (const p of parts) {
+    const seen = new Set<string>();
+    for (let at: string | null = p.id; at !== null; at = byId.get(at)?.parent ?? null) {
+      if (!byId.has(at)) throw new Error(`parent ${at} is not a part`);
+      if (seen.has(at)) throw new Error("loop");
+      seen.add(at);
+    }
+  }
+}
 import { vec, type Vec2 } from "./geometry";
 import type { Drawing, Stroke, Tool } from "./types";
 
