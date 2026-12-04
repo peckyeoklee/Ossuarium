@@ -4,7 +4,6 @@ import type { Part, Price } from "../../core/types";
 import pack, { prices } from "./index";
 import { options } from "./options";
 import { hintOf } from "./reading";
-import { planSample } from "./testing";
 
 const part = (category: string, hint?: string): Part => ({ id: `${category}-1`, category, label: category, confidence: 1, parent: null, copies: 1, needsConfirm: false, ...(hint ? { hint } : {}) }) as Part;
 const ctx = (price: (k: string) => Price | null): OptionCtx => ({ price, settings: { skill: 5, heightMm: 100 }, parent: null, children: [], solid: null });
@@ -45,13 +44,6 @@ describe("papercraft pack contract", () => {
 
   it("every seeded price is labelled seeded, never live", () => {
     for (const p of Object.values(prices)) expect(p.kind).toBe("seeded");
-  });
-
-  it("verdict counts parts to make and supplies to buy, and shows unpriced as no price found", () => {
-    const { plan } = planSample("one-eyed-blob", { skill: 1 });
-    expect(plan.verdict).toMatch(/^Paper monster: \$\d+\.\d\d/);
-    expect(plan.verdict).toContain("no price found");
-    expect(plan.verdict).toMatch(/craft suppl/);
   });
 
   it("has a sample with a part the reader is unsure of, and the rest sure", () => {

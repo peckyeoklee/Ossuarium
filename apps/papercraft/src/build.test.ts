@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutSheets, NO_BODY, paperVerdict, WONT_GLUE } from "./build";
-import { drawings } from "./samples/drawings";
+import { drawings, layoutSheets, NO_BODY, paperVerdict, WONT_GLUE } from "../../../packs/papercraft";
 import { planSample } from "./testing";
 
 const ids = drawings.map((d) => d.id);
@@ -49,6 +48,13 @@ describe("paper build from an engine plan", () => {
     const { build } = planSample("bat-winged-box", { skill: 5 });
     const noBody = { ...build, parts: build.parts.filter((p) => p.category !== "body"), made: build.made.filter((m) => m.part.category !== "body") };
     expect(paperVerdict(noBody).reasons).toEqual([NO_BODY]);
+  });
+
+  it("verdict counts parts to make and supplies to buy, and shows unpriced as no price found", () => {
+    const { plan } = planSample("one-eyed-blob", { skill: 1 });
+    expect(plan.verdict).toMatch(/^Paper monster: \$\d+\.\d\d/);
+    expect(plan.verdict).toContain("no price found");
+    expect(plan.verdict).toMatch(/craft suppl/);
   });
 
   it("build steps carry no time estimates", () => {

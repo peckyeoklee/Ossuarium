@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 const FORBIDDEN = ["getUserMedia", "capture=", 'type="file"', "fetch(", "XMLHttpRequest", "WebSocket"];
-const SELF = "/packs/papercraft/privacy.test.ts";
+const SELF = "/apps/papercraft/src/privacy.test.ts";
 
 const sources: Record<string, string> = {
   ...import.meta.glob<string>("/packs/papercraft/**/*.{ts,tsx,js,jsx,mjs,cjs,html}", { query: "?raw", import: "default", eager: true }),
