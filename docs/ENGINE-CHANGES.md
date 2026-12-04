@@ -54,7 +54,7 @@ On 2026-12-02 the Kiro agent made 18 commits (author `kiro-agent`, `git log --al
 - `check` after each task; `typecheck` on stop
 - `price-has-evidence`: after any sourcing tool call, an agent rejects prices without source, URL, currency, date and kind
 
-**TEAM:** the `core-laws` hook runs `npm run laws`, but `package.json` has no `laws` script. Add the script or point the hook at `npm run conformance`.
+The `core-laws` hook runs `npm run laws` (`vitest run core`).
 
 ### MCP: sourcing
 `mcp/sourcing/` is an MCP server that both Kiro (at build time) and the app use to find listings. It returns seeded, live or search-link results, each with source and capture time. Registered in `.kiro/settings/mcp.json`. **TEAM:** confirm this after the costume port lands.

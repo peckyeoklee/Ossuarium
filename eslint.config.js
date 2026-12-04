@@ -3,12 +3,15 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "coverage/**", "evals/**/out/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "coverage/**", "evals/**/out/**", ".demo-build/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
     languageOptions: { globals: { ...globals.browser } },
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
   },
   {
     files: ["scripts/**/*.mjs", "mcp/**/*.ts", "*.config.{js,ts}"],
