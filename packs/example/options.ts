@@ -14,6 +14,8 @@ export function options(part: Part, ctx: OptionCtx): RawOption[] {
       return [buy(ctx, "base-board", "pre-cut board", "base-board"), make("base-make", 2)];
     case "post":
       return [buy(ctx, "post-dowel", "dowel pack", "dowel-pack"), make("post-make", 2), { id: "post-scrap", kind: "free", tier: "offcuts you already have", skill: 2 }];
+    case "pole":
+      return [buy(ctx, "pole-dowel", "dowel pack", "dowel-pack"), make("pole-make", 2), { id: "pole-scrap", kind: "free", tier: "offcuts you already have", skill: 2 }];
     case "body":
       return [buy(ctx, "body-box", "ready-made box", "ready-box"), make("body-make", 3)];
     case "roof":

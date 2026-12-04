@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import type { Price } from "../core/types";
 import { money, priceWords } from "./price";
@@ -15,7 +15,7 @@ export interface PriceInfoProps {
   sources?: readonly PriceSource[];
   /** what the price is for, used in the button's accessible name. */
   label?: string;
-  /** which edge of the ⓘ the popover lines up with (default "end"). */
+  /** which edge of the ⓘ the popover lines up with (default "end"); it flips when that side would run off the screen. */
   align?: "start" | "end";
   className?: string;
 }
@@ -27,6 +27,20 @@ export function PriceInfo({ price, sources, label, align = "end", className }: P
   const id = useId();
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLSpanElement>(null);
+  const [side, setSide] = useState(align);
+
+  // keep the popover in view: start from the asked side, flip if it would cross the edge
+  useLayoutEffect(() => {
+    if (!open || !pop.current) return setSide(align);
+    // inside a manual sheet, stay on the sheet; elsewhere, on the screen
+    const r = pop.current.getBoundingClientRect();
+    const sheet = root.current?.closest(".sk-sheet")?.getBoundingClientRect();
+    const left = Math.max(sheet?.left ?? 0, 0);
+    const right = Math.min(sheet?.right ?? Infinity, document.documentElement.clientWidth);
+    if (align === "end" && r.left < left + 8) setSide("start");
+    else if (align === "start" && r.right > right - 8) setSide("end");
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +74,7 @@ export function PriceInfo({ price, sources, label, align = "end", className }: P
       >
         <span aria-hidden="true">ⓘ</span>
       </button>
-      <span id={id} role="dialog" aria-label="Price details" className={`sk-priceinfo__pop sk-priceinfo__pop--${align}`} hidden={!open}>
+      <span ref={pop} id={id} role="dialog" aria-label="Price details" className={`sk-priceinfo__pop sk-priceinfo__pop--${side}`} hidden={!open}>
         {list.map(({ label: what, price: p }, i) => {
           const words = priceWords(p);
           return (

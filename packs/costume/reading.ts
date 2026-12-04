@@ -21,6 +21,7 @@ How to build the tree:
 - Worn extras (glasses, goggles, eye patches, necklaces, chokers, belts, pouches, gloves, jabots) are "accessory", on the part they sit on.
 - Held or carried things (a broom, cane, prop gun, staff, lantern, bucket) and large props the person sits or stands in are "prop", on the root.
 - A pair (boots, gloves, earrings) is one item with copies 1. Use copies above 1 only for separate repeated items.
+- A hat is one item: do not list its brim separately (the pack adds the brim itself).
 - Trims sewn onto a garment (a collar, a ruffle, a ribbon tie, buttons) belong to that garment: do not list them separately.
 
 Confidence: use a value under 0.6 when you are unsure what the item is, whether it is part of the costume, or what it attaches to.

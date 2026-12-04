@@ -53,7 +53,11 @@ export function centroid(poly: readonly Vec2[]): Vec2 {
 
 export function convexHull(points: readonly Vec2[]): Vec2[] {
   const ps = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
-  const turn = (o: Vec2, a: Vec2, b: Vec2) => cross(sub(a, o), sub(b, o));
+  // relative to the two arms, so points that are collinear up to rounding drop out wherever the drawing sits on the page
+  const turn = (o: Vec2, a: Vec2, b: Vec2) => {
+    const [u, w] = [sub(a, o), sub(b, o)];
+    return cross(u, w) - 1e-7 * length(u) * length(w);
+  };
   const chain = (list: Vec2[]) =>
     list.reduce<Vec2[]>((h, p) => {
       while (h.length >= 2 && turn(h[h.length - 2]!, h[h.length - 1]!, p) <= 0) h.pop();

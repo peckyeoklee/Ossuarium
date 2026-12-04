@@ -9,7 +9,7 @@ import type { Price, Recipe } from "../../core/types";
  * "raffia" is deliberately unpriced: it shows "no price found".
  */
 export const CURRENCY = "USD";
-export const SEEDED_SOURCE = "Ossuarium seeded demo catalogue (illustrative, not a shop price)";
+export const SEEDED_SOURCE = "Demo catalogue (illustrative)";
 export const SEEDED_DATE = "2026-12-03";
 
 const seeded = (cents: number, id: string): Price => ({

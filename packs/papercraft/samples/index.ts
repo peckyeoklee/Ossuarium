@@ -12,7 +12,7 @@ const CAPTURED = "2026-12-03";
 const seeded = (cents: number, slug: string): Price => ({
   cents,
   currency: "USD",
-  source: "Ossuarium seeded demo catalogue",
+  source: "Paper Haunt example prices (not from a shop)",
   url: `https://example.com/seeded/papercraft/${slug}`,
   capturedAt: CAPTURED,
   kind: "seeded",

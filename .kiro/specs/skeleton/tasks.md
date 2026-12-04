@@ -44,7 +44,7 @@ A box is ticked only when its named verifying test ran green in the session that
 
 ## 3 Conformance
 - [ ] T-3.1 Rewrite `core/conformance/laws.ts`, `suite.ts`, `generators.ts` and the example pack for rules a to k and maxMakes. _Requirements: R5.1, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.8, R5.9_
-  - Test: `npm run conformance -- example` runs every rule law. Status: green in the Instruct session (`npm run conformance`, example, costume and papercraft); the manual laws were added (task 5). Left unticked: `core/conformance/generators.ts` does not exist (the manual laws build their fast-check cases in `laws.ts`).
+  - Test: `npm run conformance -- example` runs every rule law. Status: green in the Instruct session (`npm run conformance`, example, costume and papercraft); the manual laws were added (task 5). Re-run green on 4 Dec in the library-site session after the example pack gained an `instruct` hook, a `pole` category and the `birdhouse-pole` sample (`npm run conformance` example, costume, papercraft: 28 tests each). Left unticked: `core/conformance/generators.ts` does not exist (the manual laws build their fast-check cases in `laws.ts`).
 - [ ] T-3.2 Model laws: touches parent, no centre inside, height, mirror, invariance. _Requirements: R3.7, R3.8, R3.9_
   - Test: `law-touches-parent-no-centre-inside`, `law-height-and-mirror`, `law-translation-scale-invariance`. Status: not started.
 - [ ] T-3.3 Keep and extend the pack import rule test. _Requirements: R8.5_
@@ -70,8 +70,8 @@ A box is ticked only when its named verifying test ran green in the session that
 Requirement R12; the tasks are in `.kiro/specs/instruct/tasks.md` (I-1 to I-7).
 - [x] T-5.1 Add the Instruct step (`core/instruct.ts`), the optional `instruct` pack hook and the six manual laws plus the hook law. _Requirements: R12_
   - Test: the tests named in `.kiro/specs/instruct/tasks.md` I-1 to I-6. Status: green in the Instruct session (`npm run check`, `npm run lint`, `npm run conformance`).
-- [ ] T-5.2 Packs word their own steps with `instruct` (costume, papercraft). _Requirements: R12_
-  - Test: `manual-instruct-hook-has-text` via `npm run conformance -- <id>`. Status: not started (`.kiro/specs/instruct/tasks.md` I-7).
+- [x] T-5.2 Packs word their own steps with `instruct` (costume, papercraft). _Requirements: R12_
+  - Test: `manual-instruct-hook-has-text` via `npm run conformance -- <id>`. Status: costume done (`packs/costume/instruct.ts`, `npm run conformance -- costume` green, 28 tests, in the Closet Necromancer session); papercraft done (`packs/papercraft/instruct.ts`, `npm run conformance -- papercraft` green, 28 tests, in the Paper Haunt session).
 
 ## 6 Shapes and placement
 Requirement R13; the tasks are in `.kiro/specs/shapes/tasks.md`.

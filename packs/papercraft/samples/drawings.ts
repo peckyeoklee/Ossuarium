@@ -12,8 +12,130 @@ export interface SeededDrawing {
 }
 
 const CANVAS = { width: 600, height: 800 };
+const mirrorX = (points: [number, number][]): [number, number][] => points.map(([x, y]) => [CANVAS.width - x, y]);
 
-const oneEyedBlob: Drawing = {
+// A bat wing drawn on the left, from the shoulder out to the tip, then back along a scalloped edge.
+const LEFT_WING: [number, number][] = [
+  [238, 395],
+  [170, 345],
+  [47, 361],
+  [80, 445],
+  [112, 420],
+  [140, 488],
+  [172, 452],
+  [205, 505],
+  [238, 470],
+];
+
+const bat: Drawing = {
+  ...CANVAS,
+  strokes: [
+    ellipse("body", 300, 440, 62, 88),
+    closed("ear", [
+      [252, 372],
+      [290, 358],
+      [250, 290],
+    ]),
+    closed("ear", [
+      [310, 358],
+      [348, 372],
+      [350, 290],
+    ]),
+    ellipse("eye", 276, 405, 13, 15),
+    ellipse("eye", 323, 406, 12, 15),
+    ellipse("pen", 277, 408, 4, 4, 8),
+    ellipse("pen", 323, 408, 4, 4, 8),
+    open("pen", [
+      [282, 455],
+      [288, 470],
+      [294, 456],
+      [306, 456],
+      [312, 470],
+      [318, 455],
+    ]),
+    closed("wing", LEFT_WING),
+    // drawn by hand, the right wing is never an exact mirror of the left
+    closed("wing", mirrorX(LEFT_WING.map(([x, y], i) => [x + (i % 3 === 1 ? 3 : 0), y + (i % 2 === 0 ? 2 : -2)] as [number, number])).reverse()),
+  ],
+};
+
+const jackOLantern: Drawing = {
+  ...CANVAS,
+  strokes: [
+    ellipse("body", 300, 480, 160, 126, 40),
+    closed("stem", [
+      [284, 362],
+      [314, 362],
+      [320, 300],
+      [292, 296],
+    ]),
+    closed("eye", [
+      [212, 465],
+      [272, 465],
+      [244, 408],
+    ]),
+    closed("eye", [
+      [328, 465],
+      [388, 465],
+      [356, 408],
+    ]),
+    closed("mouth", [
+      [200, 512],
+      [236, 548],
+      [262, 512],
+      [300, 556],
+      [338, 512],
+      [364, 548],
+      [400, 512],
+      [382, 562],
+      [340, 584],
+      [300, 590],
+      [260, 584],
+      [218, 562],
+    ]),
+    open("pen", [
+      [240, 362],
+      [214, 420],
+      [206, 480],
+      [214, 545],
+      [240, 600],
+    ]),
+    open("pen", [
+      [360, 362],
+      [386, 420],
+      [394, 480],
+      [386, 545],
+      [360, 600],
+    ]),
+  ],
+};
+
+const ghost: Drawing = {
+  ...CANVAS,
+  strokes: [
+    ellipse("head", 300, 250, 92, 88),
+    closed("body", [
+      [222, 318],
+      [378, 318],
+      [408, 440],
+      [432, 610],
+      [392, 650],
+      [360, 588],
+      [326, 652],
+      [292, 588],
+      [258, 652],
+      [224, 588],
+      [172, 640],
+      [192, 440],
+    ]),
+    ellipse("eye", 266, 238, 14, 22),
+    ellipse("eye", 335, 239, 15, 21),
+    ellipse("mouth", 300, 300, 18, 14, 16),
+  ],
+};
+
+/** One horn is drawn as a wobbly house shape: the reader cannot tell pointy from round, so it asks (confidence below 0.6). */
+const oneEyedMonster: Drawing = {
   ...CANVAS,
   strokes: [
     ellipse("body", 300, 470, 90, 150),
@@ -24,8 +146,10 @@ const oneEyedBlob: Drawing = {
     ]),
     closed("horn", [
       [325, 325],
-      [385, 335],
-      [375, 230],
+      [385, 325],
+      [385, 265],
+      [355, 235],
+      [325, 265],
     ]),
     ellipse("eye", 300, 405, 48, 40),
     ellipse("pen", 300, 408, 14, 14, 12),
@@ -43,6 +167,16 @@ const oneEyedBlob: Drawing = {
   ],
 };
 
+/** The decorations the app offers to start from. */
+export const drawings: SeededDrawing[] = [
+  { id: "bat", title: "Bat", drawing: bat, skill: 3, heightMm: 100 },
+  { id: "jack-o-lantern", title: "Jack-o'-lantern", drawing: jackOLantern, skill: 3, heightMm: 80 },
+  { id: "ghost", title: "Ghost", drawing: ghost, skill: 2, heightMm: 150 },
+  { id: "one-eyed-monster", title: "One-eyed monster", drawing: oneEyedMonster, skill: 3, heightMm: 100 },
+];
+
+// Older monster drawings, kept as test fixtures: they cover shapes the decorations do not (a side view, box
+// bodies, arms, a tail, a wobbly house-shaped horn).
 const batWingedBox: Drawing = {
   ...CANVAS,
   strokes: [
@@ -106,7 +240,6 @@ const longTailedLizard: Drawing = {
   ],
 };
 
-/** One horn is drawn as a wobbly house shape: the reader cannot tell blocky from round, so it asks (confidence below 0.6). */
 const wobblyCyclops: Drawing = {
   ...CANVAS,
   strokes: [
@@ -128,8 +261,8 @@ const wobblyCyclops: Drawing = {
   ],
 };
 
-export const drawings: SeededDrawing[] = [
-  { id: "one-eyed-blob", title: "One-eyed horned blob", drawing: oneEyedBlob, skill: 3, heightMm: 100 },
+/** Test fixtures only; the app does not offer them. */
+export const fixtureDrawings: SeededDrawing[] = [
   { id: "bat-winged-box", title: "Bat-winged box monster", drawing: batWingedBox, skill: 1, heightMm: 100 },
   { id: "long-tailed-lizard", title: "Long-tailed lizard", drawing: longTailedLizard, skill: 2, heightMm: 100 },
   { id: "wobbly-cyclops", title: "Cyclops with a wobbly horn", drawing: wobblyCyclops, skill: 2, heightMm: 120 },

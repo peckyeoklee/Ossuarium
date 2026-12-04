@@ -90,10 +90,13 @@ interface Piece {
   label: string;
   category: string;
   art: Vec2[][];
+  /** a flat cut-out's drawn outline, in 0..1 of its drawn box (like `art`): the line to cut, dents and all */
+  cut?: Vec2[];
   net: Net;
 }
 
 export interface Placement extends Piece {
+  /** where the net goes on the sheet, mm */
   x: number;
   y: number;
   w: number;
@@ -105,8 +108,17 @@ export interface Sheet {
   placements: Placement[];
 }
 
+export const cutOf = (part: PaperPart, net: Net): Vec2[] | undefined => {
+  const { outline, box } = part.attrs;
+  if (net.spec.shape !== "cutout" || !outline || outline.length < 3) return undefined;
+  return outline.map((q) => ({ x: (q.x - box.x) / (box.w || 1), y: (q.y - box.y) / (box.h || 1) }));
+};
+
 const piecesOf = (build: PaperBuild): Piece[] =>
-  build.made.map(({ part, net }) => ({ partId: part.id, label: part.label, category: part.category, art: part.attrs.art, net }));
+  build.made.map(({ part, net }) => {
+    const cut = cutOf(part, net);
+    return { partId: part.id, label: part.label, category: part.category, art: part.attrs.art, ...(cut ? { cut } : {}), net };
+  });
 
 export function layoutSheets(build: PaperBuild): Sheet[] {
   const pieces = piecesOf(build);
@@ -118,7 +130,7 @@ export function layoutSheets(build: PaperBuild): Sheet[] {
 const CHECKS: { holds: (p: Piece) => boolean; reason: (label: string) => string }[] = [
   { holds: (p) => closes(p.net), reason: (l) => `${l}: the net does not close up` },
   { holds: (p) => overlapFree(p.net), reason: (l) => `${l}: pieces of the net overlap` },
-  { holds: (p) => fitsSheet(p.net), reason: (l) => `${l}: too big for one sheet of A4; pick a smaller monster` },
+  { holds: (p) => fitsSheet(p.net), reason: (l) => `${l}: too big for one sheet of A4; pick a smaller size` },
   { holds: (p) => p.category === "body" || attaches(p.net), reason: (l) => `${l}: nothing glues it to the monster` },
 ];
 

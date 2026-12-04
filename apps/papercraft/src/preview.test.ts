@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Skill } from "../../../core/types";
-import { drawings, previewSolids, readDrawing, toParts, type Drawing, type Net, type PaperBuild, type Solid, type Vec2, type Vec3 } from "../../../packs/papercraft";
+import { drawings, fixtureDrawings, previewSolids, STAND_IN_TINT, readDrawing, toParts, type Drawing, type Net, type PaperBuild, type Solid, type Vec2, type Vec3 } from "../../../packs/papercraft";
 import { convexHull, length, separation } from "../../../packs/papercraft/geometry";
 import { theme } from "../../../packs/papercraft/theme";
 import type { Setup } from "./flow";
@@ -16,14 +16,18 @@ function buildFor(drawing: Drawing, setup: Setup): PaperBuild {
   return solve({ frame: read.frame, parts: toParts(read.parts) }, setup).build;
 }
 
-const bat = drawings.find((d) => d.id === "bat-winged-box")!;
+const bat = fixtureDrawings.find((d) => d.id === "bat-winged-box")!;
+// convex triangle wings (no dents) fold as triangle prisms
 const smallWings: Drawing = {
   ...bat.drawing,
-  strokes: bat.drawing.strokes.map((s) =>
-    s.tool === "wing" ? { ...s, points: s.points.map((p) => ({ x: 300 + (p.x - 300) * 0.6, y: 430 + (p.y - 430) * 0.5 })) } : s,
-  ),
+  strokes: bat.drawing.strokes.map((s) => {
+    if (s.tool !== "wing") return s;
+    const left = s.points[0]!.x < 300;
+    const tri = left ? [{ x: 215, y: 400 }, { x: 130, y: 440 }, { x: 215, y: 485 }] : [{ x: 385, y: 401 }, { x: 471, y: 438 }, { x: 386, y: 487 }];
+    return { ...s, points: [...tri, tri[0]!] };
+  }),
 };
-const monsters = [...drawings, { ...bat, id: "small-winged-bat", drawing: smallWings }];
+const monsters = [...drawings, ...fixtureDrawings, { ...bat, id: "small-winged-bat", drawing: smallWings }];
 
 const cases = monsters.flatMap((d) =>
   AGES.flatMap((skill) =>
@@ -37,7 +41,7 @@ const cases = monsters.flatMap((d) =>
 );
 
 const pairs = cases.flatMap(({ build }) => {
-  const solids = previewSolids(build);
+  const solids = previewSolids(build).filter((s) => !s.standIn);
   return build.made.flatMap(({ part, net }) => {
     const solid = solids.find((s) => s.partId === part.id);
     return solid ? [{ build, part, net, solid }] : [];
@@ -87,14 +91,22 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
     expect(new Set(pairs.map((p) => p.net.spec.shape))).toEqual(new Set(Object.keys(FACES)));
   });
 
-  it("builds one solid per made part, leaves bought parts out, and tints each with its crayon", () => {
+  it("builds one solid per made part tinted with its crayon, then a grey stand-in per bought part", () => {
     for (const { build } of cases) {
       const solids = previewSolids(build);
-      expect(solids.map((s) => s.partId)).toEqual(build.made.map((c) => c.part.id));
-      for (const [i, s] of solids.entries()) {
+      if (build.made.length === 0) {
+        expect(solids).toEqual([]);
+        continue;
+      }
+      const made = solids.filter((s) => !s.standIn);
+      expect(made.map((s) => s.partId)).toEqual(build.made.map((c) => c.part.id));
+      for (const [i, s] of made.entries()) {
         const category = build.made[i]!.part.category;
         expect(s.tint).toBe(theme.tokens[`crayon${category[0]!.toUpperCase()}${category.slice(1)}`]);
       }
+      const standIns = solids.filter((s) => s.standIn);
+      expect([...new Set(standIns.map((s) => s.partId))]).toEqual(build.bought.map((b) => b.part.id));
+      for (const s of standIns) expect(s.tint).toBe(STAND_IN_TINT);
     }
     expect(cases.some(({ build }) => build.bought.length > 0)).toBe(true);
   });
@@ -123,12 +135,16 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
   });
 
   it("makes a flat cut-out a card in the x-y plane: a front facing the viewer and a back, each the net's face", () => {
-    for (const { net, solid } of pairs.filter((p) => p.net.spec.shape === "cutout")) {
+    for (const { part, net, solid } of pairs.filter((p) => p.net.spec.shape === "cutout")) {
       const [z0, z1] = extent(points(solid), "z");
       expect(z1! - z0!).toBeLessThan(1e-9);
       expect(unitNormal(front(solid).poly).z).toBeCloseTo(1, 9);
       expect(unitNormal(solid.faces.find((f) => !f.front)!.poly).z).toBeCloseTo(-1, 9);
-      expect(area3(front(solid).poly)).toBeCloseTo(netArea(net), 6);
+      // a drawn outline keeps its dents, so it covers a little less than the net's convex face
+      if (part.attrs.outline) {
+        expect(area3(front(solid).poly)).toBeLessThanOrEqual(1.02 * netArea(net));
+        expect(area3(front(solid).poly)).toBeGreaterThan(0.5 * netArea(net));
+      } else expect(area3(front(solid).poly)).toBeCloseTo(netArea(net), 6);
     }
   });
 
@@ -143,10 +159,10 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
     expect(cases.some(({ build }) => build.made.length === build.parts.length)).toBe(true);
   });
 
-  it("glues every part to another part, as the sheets do, when the body is made (a bought body has no solid)", () => {
+  it("glues every part to another part, as the sheets do, also when the body is bought (it gets a stand-in)", () => {
+    expect(cases.some(({ build }) => build.bought.some((b) => b.part.category === "body") && build.made.length > 0)).toBe(true);
     for (const { build } of cases) {
       const solids = previewSolids(build);
-      if (!build.made.some((m) => m.part.category === "body")) continue;
       for (const solid of solids.filter((s) => !s.partId.startsWith("body"))) {
         const touching = solids.some(
           (other) =>
@@ -187,7 +203,7 @@ describe("previewSolids on the seeded monsters, planned by the engine", () => {
   });
 });
 
-describe("the one-eyed blob's eye", () => {
+describe("the one-eyed monster's eye", () => {
   const eyes = pairs.filter((p) => p.part.category === "eye" && p.build.made.find((c) => c.part.id === p.part.place.parent.value)?.part.category === "body");
   const within = (v: number, [lo, hi]: number[]) => v > lo! && v < hi!;
 

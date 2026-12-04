@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createSession } from "../../../core/index";
 import type { Price, Settings } from "../../../core/index";
-import pack, { describeOption, lanternWitch, listingKey, LISTING_OPTION, materials, prices, readyMade, waysFor } from "../../../packs/costume";
+import pack, { describeOption, lanternWitch, listingKey, LISTING_OPTION, materials, prices, readyMade, waysFor, withBrims } from "../../../packs/costume";
+import { shortName } from "../../../packs/costume/instruct";
 import { generic, items } from "../../../packs/costume/ways";
 
 const plan = (settings: Partial<Settings> = {}, price: (k: string) => Price | null = (k) => prices[k] ?? null, parts = lanternWitch) => {
@@ -17,8 +18,8 @@ const chosen = (p: ReturnType<typeof plan>, id: string) => {
 };
 
 describe("costume pack", () => {
-  it("has the nine categories, each allowing buy and recipe kinds", () => {
-    expect(Object.keys(pack.categories).sort()).toEqual(["accessory", "bottom", "footwear", "hair", "headwear", "makeup", "outer", "prop", "top"]);
+  it("has ten categories (nine read, plus the brim the pack adds), each allowing buy and recipe kinds", () => {
+    expect(Object.keys(pack.categories).sort()).toEqual(["accessory", "bottom", "brim", "footwear", "hair", "headwear", "makeup", "outer", "prop", "top"]);
     for (const c of Object.values(pack.categories)) expect(c.kinds).toEqual(["purchase", "recipe"]);
   });
 
@@ -91,7 +92,7 @@ describe("costume pack", () => {
   it("names options in plain words with the part's label", () => {
     const part = { category: "accessory", label: "Bead bracelet" };
     expect(waysFor(part).map((w) => w.tier)).toEqual(["buy", "build"]);
-    expect(describeOption(part, "build:make").label).toBe("Make the bead bracelet");
+    expect(describeOption(part, "build:make").label).toBe("Make it from scratch");
     expect(describeOption({ category: "headwear", label: "Black pointed witch hat" }, "build:foam-hat").label).toBe("Build a foam hat");
   });
 
@@ -99,5 +100,55 @@ describe("costume pack", () => {
     expect(plan({}, undefined, [])).toMatchObject({ totalCents: 0 });
     expect(plan({}, undefined, []).verdict).toMatch(/nothing/i);
     expect(plan({ skill: 1 }).verdict).toMatch(/^Costume for \$\d+\.\d{2}; buy 9$/);
+  });
+
+  it("a brimmed hat becomes a brim with the crown on it; hoods and readings that already hold a brim are left alone", () => {
+    const parts = withBrims(lanternWitch);
+    expect(parts.find((p) => p.id === "hat-brim")).toMatchObject({ category: "brim", parent: "wig", confidence: 0.95 });
+    expect(parts.find((p) => p.id === "hat")!.parent).toBe("hat-brim");
+    expect(withBrims(parts)).toEqual(parts);
+    const hood = [{ ...lanternWitch[0]! }, { ...lanternWitch[2]!, label: "Black hood", parent: "blouse" }];
+    expect(withBrims(hood)).toHaveLength(2);
+  });
+
+  it("a bought hat covers its brim: one purchase, the brim costs nothing on its own", () => {
+    const p = plan({ skill: 1 }, undefined, withBrims(lanternWitch));
+    const brim = p.parts.find((r) => r.partId === "hat-brim")!;
+    expect(brim).toMatchObject({ status: "chosen", coveredBy: "hat" });
+    expect(p.shopping.filter((l) => l.partIds.includes("hat-brim"))).toHaveLength(1);
+    expect(p.verdict).toMatch(/buy 9$/);
+    expect(p.manual.inTheBox.find((l) => l.partId === "hat-brim")).toMatchObject({ how: "buy", cents: 0 });
+  });
+
+  it("the diagram draws a cone crown on a cylinder brim, on top of the wig", () => {
+    const p = plan({ skill: 1 }, undefined, withBrims(lanternWitch));
+    if (p.model === "model unavailable") throw new Error("no model");
+    const solid = (id: string) => p.model !== "model unavailable" && p.model.solids.find((s) => s.partId === id)!;
+    const [brim, crown, wig] = [solid("hat-brim"), solid("hat"), solid("wig")];
+    if (!brim || !crown || !wig) throw new Error("missing solid");
+    expect([brim.kind, crown.kind, wig.kind]).toEqual(["cylinder", "cone", "sphere"]);
+    expect(brim.size[0]).toBeGreaterThan(crown.size[0]);
+    expect(brim.center[1] - brim.size[1] / 2).toBeCloseTo(wig.center[1] + wig.size[1] / 2, 6);
+    expect(crown.center[1] - crown.size[1] / 2).toBeCloseTo(brim.center[1] + brim.size[1] / 2, 6);
+  });
+
+  it("instruct words each step as a costume action, with at most 2 tips and no time words", () => {
+    const made = plan({ skill: 3 }, (k) => (k === "ready-pointed-hat" ? null : (prices[k] ?? null)), withBrims(lanternWitch)).manual.steps;
+    const titles = made.map((s) => s.title);
+    expect(titles).toContain("Start with the blouse");
+    expect(titles).toContain("Pin the cape at both shoulders");
+    expect(titles).toContain("Hot-glue the crown to the brim");
+    for (const s of made) {
+      expect(s.text.length).toBeGreaterThan(10);
+      expect(s.tips.length).toBeLessThanOrEqual(2);
+      expect(`${s.title} ${s.text} ${s.tips.join(" ")}`).not.toMatch(/\b(hours?|minutes?|seconds?|overnight|deadline|days?)\b/i);
+    }
+  });
+
+  it("short names keep titles readable", () => {
+    expect(shortName("magenta skirt with black tattered overlay")).toBe("skirt");
+    expect(shortName("grey top hat")).toBe("top hat");
+    expect(shortName("tall black witch hat with feather trim and web")).toBe("hat");
+    expect(shortName("purple-framed glasses")).toBe("glasses");
   });
 });

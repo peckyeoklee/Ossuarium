@@ -1,5 +1,7 @@
-import { useState, type Dispatch } from "react";
-import { drawings, kinds, PART_TOOLS, readDrawing, type Tool } from "../../../../packs/papercraft";
+import { useMemo, useState, type Dispatch } from "react";
+import { Button } from "../../../../ui/Button";
+import { PhotoPicker, type PhotoSample } from "../../../../ui/PhotoPicker";
+import { drawings, drawingSvg, kinds, PART_TOOLS, readDrawing, type Tool } from "../../../../packs/papercraft";
 import type { Action, Sketch } from "../flow";
 import { copy, crayon } from "../theme";
 import { Canvas } from "./Canvas";
@@ -9,17 +11,14 @@ const TOOLS: { tool: Tool; label: string }[] = [
   { tool: "pen", label: copy.pen! },
 ];
 
+const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
 function Crayons({ tool, onPick }: { tool: Tool; onPick: (tool: Tool) => void }) {
   return (
-    <div className="crayons" role="group" aria-label="Crayons">
+    <div className="ph-crayons" role="group" aria-label="Crayons">
       {TOOLS.map((t) => (
-        <button
-          key={t.tool}
-          className={`crayon${t.tool === "pen" ? " is-pen" : ""}`}
-          aria-pressed={t.tool === tool}
-          onClick={() => onPick(t.tool)}
-        >
-          <span className="swatch" style={{ background: crayon(t.tool) }} />
+        <button key={t.tool} type="button" className="ph-crayon" aria-pressed={t.tool === tool} onClick={() => onPick(t.tool)}>
+          <span className="ph-swatch" style={{ background: crayon(t.tool) }} aria-hidden="true" />
           {t.label}
         </button>
       ))}
@@ -27,51 +26,51 @@ function Crayons({ tool, onPick }: { tool: Tool; onPick: (tool: Tool) => void })
   );
 }
 
-function Samples({ current, onPick }: { current: string | null; onPick: (id: string) => void }) {
-  return (
-    <section className="samples">
-      <h2>{copy.samples}</h2>
-      {drawings.map((d) => (
-        <button key={d.id} className="sample" aria-pressed={d.id === current} onClick={() => onPick(d.id)}>
-          {d.title}
-          <span className="tag">{copy.seeded}</span>
-        </button>
-      ))}
-    </section>
-  );
-}
-
 export function Draw({ flow, dispatch }: { flow: Sketch; dispatch: Dispatch<Action> }) {
   const [tool, setTool] = useState<Tool>("body");
   const empty = flow.drawing.strokes.length === 0;
+  const samples: PhotoSample[] = useMemo(
+    () => drawings.map((d) => ({ id: d.id, label: d.title, src: svgUrl(drawingSvg(d.drawing, crayon)), alt: "" })),
+    [],
+  );
 
-  // Read step: the pack's stroke reader runs on this device, from the crayon strokes alone.
+  // Read: the pack's stroke reader runs on this device, from the crayon strokes alone.
   const next = () => dispatch({ type: "read", dissection: readDrawing(flow.drawing) });
 
   return (
-    <div className="draw">
-      <aside className="draw-tools">
-        <Crayons tool={tool} onPick={setTool} />
-      </aside>
-      <section className="draw-paper">
-        <h1 className="prompt">{copy.drawPrompt}</h1>
-        <Canvas drawing={flow.drawing} tool={tool} label="Drawing paper" onStroke={(stroke) => dispatch({ type: "stroke", stroke })} />
-        <p className="privacy">{copy.privacy}</p>
+    <div className="ph-choose">
+      <section className="ph-intro">
+        <h1>Make a paper Halloween decoration</h1>
+        <p>Pick one below or draw your own. You get cut-out patterns to print on A4 card and a step-by-step manual to fold and glue it.</p>
       </section>
-      <aside className="draw-actions">
-        <div className="row">
-          <button className="ghost" disabled={empty} onClick={() => dispatch({ type: "undo" })}>
-            {copy.undo}
-          </button>
-          <button className="ghost" disabled={empty} onClick={() => dispatch({ type: "clear" })}>
-            {copy.clear}
-          </button>
+
+      <PhotoPicker className="ph-picker" samples={samples} selected={flow.sample} onSample={(id) => dispatch({ type: "pick", id })} label="Start from one of these" />
+
+      <section className="ph-draw" aria-labelledby="draw-title">
+        <div className="ph-draw__text">
+          <h2 id="draw-title">Or draw your own</h2>
+          <p>Draw each part with its own crayon: the body first, then a head, stem, ears, wings and so on. Use the pen for a face.</p>
         </div>
-        <button className="primary" disabled={empty} onClick={next}>
-          Next: check my monster
-        </button>
-        <Samples current={flow.sample} onPick={(id) => dispatch({ type: "sample", id })} />
-      </aside>
+        <div className="ph-draw__grid">
+          <Crayons tool={tool} onPick={setTool} />
+          <div className="ph-paper">
+            <Canvas drawing={flow.drawing} tool={tool} label={`Drawing paper, ${TOOLS.find((t) => t.tool === tool)!.label} crayon`} onStroke={(stroke) => dispatch({ type: "stroke", stroke })} />
+          </div>
+          <div className="ph-draw__actions">
+            <Button variant="primary" disabled={empty} onClick={next}>
+              Check my drawing
+            </Button>
+            <div className="ph-row">
+              <Button variant="ghost" size="sm" disabled={empty} onClick={() => dispatch({ type: "undo" })}>
+                {copy.undo}
+              </Button>
+              <Button variant="quiet" size="sm" disabled={empty} onClick={() => dispatch({ type: "clear" })}>
+                {copy.clear}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

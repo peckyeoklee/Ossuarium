@@ -8,3 +8,6 @@ coverage/
 .audit/
 evals/reconstruct/out/
 .demo-build/
+# Working screenshots from agent checks; curated ones live in docs/screenshots/
+apps/*/screenshots/
+ui/screenshots/

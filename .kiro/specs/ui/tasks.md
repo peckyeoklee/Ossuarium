@@ -33,8 +33,16 @@ A box is ticked only when its verification ran in the session that wrote the cod
 - [x] T-10 Lint. 
   - Verified: `npx eslint ui` exit 0.
 
+- [x] T-11 Preview pack and engine-built fixtures: `ui/preview-pack.ts` (`definePack`), `ui/fixtures.ts` runs `createSession` on the bat, jack-o'-lantern, ghost and witch-hat samples. _Requirements: U6.1, U6.2, U6.3_
+  - Verified: `npx vitest run ui/` 87 tests passed, including the `fixtures (real engine output for the preview pack)` block; `npx tsc --noEmit -p ui/tsconfig.json` exit 0. The cutout outline convention (origin top-left, v down) matches `core/shapes.ts` (`primitiveMesh` maps v to `0.5 - v`): the wavy hems and wing scallops point down in the screenshots.
+- [x] T-12 Mirrored explode in `ui/iso.ts` (`explodeOffsets`). _Requirements: U5.8_
+  - Verified: `moves mirrored copies on opposite faces out of their own face, by the step's distance` passed; step 3 of `manual-bat.png` shows each wing moving out sideways with its arrow pointing back at the body.
+- [x] T-13 Manual switcher on the preview page and `manual-<id>.png` captures in `ui/scripts/screens.mjs`. _Requirements: U6.3_
+  - Verified: `npx -y -p playwright@1.57.0 node ui/scripts/screens.mjs http://localhost:4180/` printed PASS for all 14 checks, including `switcher shows the <id> manual` for the four manuals; screenshot review of `manual-bat.png`, `manual-pumpkin.png`, `manual-ghost.png`, `manual-witch-hat.png` (2x).
+- [x] T-14 Design-quality pass: contrast tokens, no mono or caps on prices and labels, quieter cards, no button glow, unframed part tiles, shared-materials wording, deduplicated notes, readable "missing" reasons. _Requirements: U3.2, U3.2a, U3.2b, U7.1, U7.2, U7.3_
+  - Verified: the shared-materials and notes tests in `ui/ManualView.test.tsx` passed; contrast values computed from the hex tokens; screenshot review of `preview-desktop.png`, the In the box sheet at 2x and at 390 px.
+
 ## Not done
-- `ui/fixtures.ts` is still the hand-placed box bat; it is regenerated from real engine output by workstream 1C (requirement 7), not by the ui spec.
-- The cutout outline convention (origin top-left, v down) must match what `core/shapes.ts` produces; check it when the fixture is regenerated.
+- The jack-o'-lantern's face pieces still stand a little off the sphere and face lower left in the isometric view; that is engine placement (bounding-box faces), not the drawing. See the workstream report for the proposed core fix.
 - Apps and the library page do not import `ui/` yet (their workstreams own that).
 - Paper Haunt's privacy test forbids `type="file"` in its own source; it should render `PhotoPicker` without `onFile`. Its fonts come from Google Fonts unless it imports the CSS without the `@import` (see design.md, Privacy note).

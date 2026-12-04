@@ -1,13 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { Solid } from "../core/types";
 import { batManual } from "./fixtures";
-import { MIN_SIZE, cleanOutline, fit, isoScene, project } from "./iso";
+import { MIN_SIZE, cleanOutline, explodeOffsets, fit, isoScene, project } from "./iso";
 import type { IsoBox, Pt, ViewBox } from "./iso";
 import type { Axis, Primitive } from "../core/types";
 
 const box = (partId: string, center: [number, number, number], size: [number, number, number], copy = 0): Solid => ({ partId, copy, center, size });
 const inside = (p: Pt, v: ViewBox) => p[0] >= v.x - 1e-9 && p[0] <= v.x + v.w + 1e-9 && p[1] >= v.y - 1e-9 && p[1] <= v.y + v.h + 1e-9;
-const lastScene = batManual.steps[batManual.steps.length - 1]!.scene;
+// A hand-placed bat made only of boxes (mm, y up), for the box-drawing tests. The real engine bat is in ./fixtures.
+const BOX_BAT: Solid[] = [
+  box("body", [0, 70, 0], [90, 140, 70]),
+  box("head", [0, 175, 0], [80, 70, 64]),
+  box("ear", [-24, 230, 0], [22, 40, 16]),
+  box("ear", [24, 230, 0], [22, 40, 16], 1),
+  box("eye", [-18, 186, 34], [16, 16, 4]),
+  box("eye", [18, 186, 34], [16, 16, 4], 1),
+  box("fang", [-10, 158, 34], [8, 12, 4]),
+  box("fang", [10, 158, 34], [8, 12, 4], 1),
+  box("wing", [-130, 95, 0], [170, 110, 8]),
+  box("wing", [130, 95, 0], [170, 110, 8], 1),
+];
+const lastScene = { solids: BOX_BAT, highlight: ["wing"], explode: [0, 70, 0] as [number, number, number] };
 
 describe("project", () => {
   it("maps the origin to the origin and y up to screen up", () => {
@@ -71,20 +84,37 @@ describe("isoScene", () => {
 
   it("explode moves only the highlighted solids, by the projected offset", () => {
     const solids = lastScene.solids;
-    const still = isoScene(solids, { highlight: ["wing"] });
-    const moved = isoScene(solids, { highlight: ["wing"], explode: [0, 70, 0] });
+    // minSize 0: the minimum drawn size depends on the whole drawing, which grows when the ears lift
+    const still = isoScene(solids, { highlight: ["ear"], minSize: 0 });
+    const moved = isoScene(solids, { highlight: ["ear"], explode: [0, 70, 0], minSize: 0 });
     const byKey = new Map(still.boxes.map((b) => [b.key, b]));
     for (const b of moved.boxes) {
       const before = byKey.get(b.key)!;
       const dy = b.outline![0]![1] - before.outline![0]![1];
       const dx = b.outline![0]![0] - before.outline![0]![0];
-      if (b.partId === "wing") {
+      if (b.partId === "ear") {
         expect(dx).toBeCloseTo(0, 6);
         expect(dy).toBeCloseTo(-70, 6);
       } else {
         expect(b.faces).toEqual(before.faces);
       }
     }
+  });
+
+  it("moves mirrored copies on opposite faces out of their own face, by the step's distance", () => {
+    const hl = new Set(["wing"]);
+    const offsets = explodeOffsets(BOX_BAT, hl, [0, 70, 0]);
+    const [left, right] = BOX_BAT.filter((s) => s.partId === "wing");
+    expect(offsets.get(left!)).toEqual([-70, 0, 0]);
+    expect(offsets.get(right!)).toEqual([70, 0, 0]);
+    // copies on one face (two ears on top) keep the step's offset
+    const ears = explodeOffsets(BOX_BAT, new Set(["ear"]), [0, 50, 0]);
+    for (const s of BOX_BAT.filter((x) => x.partId === "ear")) expect(ears.get(s)).toEqual([0, 50, 0]);
+    // the engine's bat: the two wings explode sideways, away from the body
+    const step = batManual.steps.find((st) => st.partIds.includes("wing"))!;
+    const real = explodeOffsets(step.scene.solids, new Set(step.scene.highlight), step.scene.explode);
+    const xs = step.scene.solids.filter((s) => s.partId === "wing").map((s) => Math.sign(real.get(s)![0]) * Math.sign(s.center[0]));
+    expect(xs).toEqual([1, 1]);
   });
 
   it("draws one arrow per highlighted solid when exploded, none when not", () => {

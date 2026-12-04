@@ -6,7 +6,7 @@ import type { Reader } from "../../../core/vision";
 const seeded = (cents: number, slug: string): Price => ({
   cents,
   currency: "USD",
-  source: "Ossuarium seeded demo catalogue",
+  source: "Skeleton Key seeded demo catalogue",
   url: `https://example.com/seeded/birdhouse/${slug}`,
   capturedAt: "2026-12-02",
   kind: "seeded",
@@ -42,6 +42,21 @@ export const samples: Sample[] = [
     name: "Plain birdhouse",
     picture: "birdhouse-plain",
     reading: full.filter((p) => p.id !== "hook" && p.id !== "perch").map((p) => ({ ...p })),
+    prices,
+  },
+  {
+    // A birdhouse on a pole: the perch sits at exactly 0.6, which passes; the hook (0.45) waits for the user.
+    id: "birdhouse-pole",
+    name: "Birdhouse on a pole",
+    picture: "birdhouse-pole",
+    reading: [
+      part("base", "base", "Ground plate", 0.93, null),
+      part("pole", "pole", "Pole", 0.88, "base"),
+      part("body", "body", "Birdhouse body", 0.96, "pole"),
+      part("roof", "roof", "Pitched roof", 0.82, "body"),
+      part("perch", "perch", "Perch", 0.6, "body"),
+      part("hook", "hook", "Hanging hook", 0.45, "roof"),
+    ],
     prices,
   },
 ];

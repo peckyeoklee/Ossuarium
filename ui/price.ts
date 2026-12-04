@@ -33,7 +33,7 @@ export function priceWords(p: Price): { headline: string; detail: string } {
       return { headline: "Checked just now", detail: `Captured ${day}${time ? `, ${time}` : ""}` };
     }
     case "seeded":
-      return { headline: `Copied by hand on ${day}`, detail: "Prices change; check the shop before you buy." };
+      return { headline: `Example price, dated ${day}`, detail: "Not checked against a shop today. Check before you buy." };
     case "replayed":
       return { headline: "Recorded reading", detail: `Recorded on ${day}` };
   }

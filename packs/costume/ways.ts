@@ -119,26 +119,45 @@ export const items: Record<string, { category: string; ways: Way[] }> = {
   },
 };
 
-const change = (skill: Skill, materials: string[]): Way => ({
+const change = (skill: Skill, materials: string[], step: string): Way => ({
   tier: "modify",
   id: "change",
-  label: "Change a second-hand {label}",
+  label: "Change a second-hand one",
   skill,
-  steps: ["find a second-hand {label} and alter it to match"],
+  steps: [step],
   materials,
 });
-const make = (skill: Skill, materials: string[]): Way => ({ tier: "build", id: "make", label: "Make the {label}", skill, steps: ["make the {label} from scratch"], materials });
+const make = (skill: Skill, materials: string[], step: string): Way => ({ tier: "build", id: "make", label: "Make it from scratch", skill, steps: [step], materials });
 const buyAny = (category: string): Way => ({ ...buy(`ready-${category}`, "Buy the {label}"), steps: ["order a ready-made {label} and try it on"] });
 
 /** Plain ways for a part no named item covers. */
 export const generic: Record<string, Way[]> = {
-  top: [buyAny("top"), change(2, ["thrift-top", "fabric-dye", "trim"])],
-  hair: [buyAny("hair"), change(3, ["cheap-wig", "hairspray"])],
-  headwear: [buyAny("headwear"), change(2, ["cheap-hat", "acrylic-paint", "hot-glue"]), make(3, ["craft-foam", "felt-sheet", "hot-glue"])],
-  makeup: [buyAny("makeup"), make(1, ["cornstarch", "face-cream", "food-colouring"])],
-  outer: [buyAny("outer"), change(2, ["cotton-sheet", "fabric-dye", "trim"]), make(4, ["cape-fabric", "thread"])],
-  bottom: [buyAny("bottom"), change(2, ["thrift-bottom", "fabric-dye", "trim"])],
+  top: [buyAny("top"), change(2, ["thrift-top", "fabric-dye", "trim"], "dye a second-hand top to match and sew on the trim")],
+  hair: [buyAny("hair"), change(3, ["cheap-wig", "hairspray"], "style a basic wig to match and set it with hairspray")],
+  headwear: [
+    buyAny("headwear"),
+    change(2, ["cheap-hat", "acrylic-paint", "hot-glue"], "paint a plain hat to match and glue on the details"),
+    make(3, ["craft-foam", "felt-sheet", "hot-glue"], "cut a foam crown, glue it into shape and cover it in felt"),
+  ],
+  makeup: [buyAny("makeup"), make(1, ["cornstarch", "face-cream", "food-colouring"], "mix cornstarch, face cream and food colouring into a smooth paint")],
+  outer: [
+    buyAny("outer"),
+    change(2, ["cotton-sheet", "fabric-dye", "trim"], "dye a cotton sheet, cut it to shape and sew on the trim"),
+    make(4, ["cape-fabric", "thread"], "cut it from black cotton and machine-sew the hems"),
+  ],
+  bottom: [buyAny("bottom"), change(2, ["thrift-bottom", "fabric-dye", "trim"], "dye a second-hand skirt or trousers to match and sew on the trim")],
   footwear: [buyAny("footwear"), { ...items["buckled-boots"]!.ways[1]!, id: "covers", label: "Felt covers to look like {label}", steps: ["hand-sew felt covers over plain shoes"] }],
-  accessory: [buyAny("accessory"), make(2, ["craft-foam", "acrylic-paint", "hot-glue"])],
-  prop: [buyAny("prop"), make(3, ["cardboard", "acrylic-paint", "hot-glue"])],
+  accessory: [buyAny("accessory"), make(2, ["craft-foam", "acrylic-paint", "hot-glue"], "cut it from craft foam, paint it and glue on the details")],
+  prop: [buyAny("prop"), make(3, ["cardboard", "acrylic-paint", "hot-glue"], "cut it from layered cardboard, glue it and paint it")],
+  // A brim is bought with its hat (options.ts prices it as the hat and lets the hat cover it), or cut from foam.
+  brim: [
+    {
+      tier: "build",
+      id: "foam-brim",
+      label: "Cut a foam brim",
+      skill: 2,
+      steps: ["cut a foam ring wider than the crown", "cover it in felt"],
+      materials: ["craft-foam", "felt-sheet", "hot-glue"],
+    },
+  ],
 };

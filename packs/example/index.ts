@@ -1,5 +1,6 @@
 import { definePack } from "../../core/pack";
 import { categories } from "./categories";
+import { instruct } from "./instruct";
 import { options } from "./options";
 import { shapes } from "./shapes";
 import { skillScale } from "./skill";
@@ -17,6 +18,7 @@ const pack = definePack({
   verdict,
   samples,
   reader: exampleReader,
+  instruct,
   recipes: { "pine-plank": { name: "Pine plank", unit: "m2", per: "area", factor: 5e-7, packSize: 0.18 } },
 });
 

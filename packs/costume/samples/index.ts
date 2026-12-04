@@ -2,6 +2,7 @@ import type { Sample } from "../../../core/pack";
 import type { Part } from "../../../core/types";
 import type { Reader } from "../../../core/vision";
 import { prices } from "../catalogue";
+import { withBrims } from "../hats";
 import { recorded } from "./recorded";
 
 const part = (id: string, category: string, label: string, confidence: number, parent: string | null): Part => ({
@@ -21,9 +22,10 @@ export const lanternWitch: Part[] = [
   part("broom", "prop", "Gnarled broom", 0.55, "blouse"),
 ];
 
+/** The pack's samples. Each reading is the recorded one plus the brims the pack adds under brimmed hats (hats.ts). */
 export const samples: Sample[] = [
-  { id: "lantern-witch", name: "Lantern witch (drawn, hand-labelled)", picture: "lantern-witch", reading: lanternWitch, prices },
-  ...recorded.map((r): Sample => ({ id: r.id, name: r.name, picture: r.id, reading: r.parts, prices })),
+  { id: "lantern-witch", name: "Lantern witch (drawn, hand-labelled)", picture: "lantern-witch", reading: withBrims(lanternWitch), prices },
+  ...recorded.map((r): Sample => ({ id: r.id, name: r.name, picture: r.id, reading: withBrims(r.parts), prices })),
 ];
 
 /** Fixture reader: answers with the recorded reading of a sample (by id), labelled "replayed". */

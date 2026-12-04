@@ -14,7 +14,7 @@
   --sk-line-soft: #29241f;
   --sk-bone: #ede5d3;
   --sk-dust: #a99f8d;
-  --sk-faint: #7a7064;
+  --sk-faint: #928879; /* 5.1:1 on surface, 4.6:1 on surface-2 */
   --sk-danger: #e8735f;
   --sk-ok: #9cc08f;
 
@@ -23,7 +23,7 @@
   --sk-paper-2: #f3f1ea;
   --sk-ink: #141210;
   --sk-ink-2: #4b4741;
-  --sk-ink-3: #85807a;
+  --sk-ink-3: #6f6a64; /* 5.2:1 on paper, 4.7:1 on paper-2 */
   --sk-rule: #dcd7cc;
   --sk-art-old: #b8b4ad;
   --sk-art-shade-1: #ecebe7;

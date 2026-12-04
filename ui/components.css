@@ -55,7 +55,6 @@
 .sk-btn--primary {
   background: var(--sk-accent);
   color: var(--sk-accent-ink);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 8px 24px -12px var(--sk-accent);
 }
 .sk-btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--sk-accent-strong);
@@ -99,32 +98,27 @@
   gap: var(--sk-space-3);
   padding: var(--sk-space-5);
   background: var(--sk-surface);
-  border: 1px solid var(--sk-line-soft);
-  border-radius: var(--sk-radius-lg);
-  box-shadow: var(--sk-shadow);
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius-md);
   min-width: 0;
 }
 .sk-card--raised {
   background: var(--sk-surface-2);
-  border-color: var(--sk-line);
+  box-shadow: var(--sk-shadow);
 }
 .sk-card--accent {
-  border-color: color-mix(in srgb, var(--sk-accent) 45%, var(--sk-line));
-  background:
-    linear-gradient(180deg, var(--sk-accent-soft), transparent 60%),
-    var(--sk-surface);
+  border-color: color-mix(in srgb, var(--sk-accent) 55%, var(--sk-line));
 }
 .sk-card__head {
   display: grid;
   gap: var(--sk-space-1);
 }
+/* the eyebrow is optional context, not a decoration: sentence case, quiet */
 .sk-card__eyebrow {
   margin: 0;
-  font-size: var(--sk-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--sk-accent);
+  font-size: var(--sk-text-sm);
+  font-weight: 500;
+  color: var(--sk-dust);
 }
 .sk-card__title {
   margin: 0;
@@ -462,8 +456,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 }
 .sk-priceinfo__what {
   font-size: var(--sk-text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--sk-dust);
 }
 .sk-priceinfo__row {
@@ -473,9 +466,9 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   font-weight: 600;
 }
 .sk-priceinfo__amount {
-  font-family: var(--sk-font-mono);
-  font-size: var(--sk-text-xs);
-  font-weight: 400;
+  font-size: var(--sk-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--sk-dust);
   white-space: nowrap;
   align-self: center;
@@ -777,9 +770,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 }
 .sk-cover__boxlabel {
   margin: 0;
-  font: 700 var(--sk-text-sm) / 1 var(--sk-font-body);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 700 var(--sk-text-lg) / 1 var(--sk-font-body);
 }
 .sk-cover__stats {
   display: flex;
@@ -798,9 +789,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   font-variant-numeric: tabular-nums;
 }
 .sk-cover__stats dt {
-  font-size: var(--sk-text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--sk-text-sm);
   color: var(--sk-ink-2);
 }
 .sk-cover__how {
@@ -826,25 +815,23 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 .sk-tile {
   display: flex;
   flex-direction: column;
-  border: 1.5px solid var(--sk-ink);
-  border-radius: 6px;
-  background: #fff;
   overflow: visible;
   break-inside: avoid;
   min-width: 0;
-}
-.sk-tile--missing {
-  border-style: dashed;
-  border-color: #b3321f;
 }
 .sk-tile__art {
   position: relative;
   aspect-ratio: 4 / 3;
   min-height: 0;
   padding: var(--sk-space-3);
-  border-bottom: 1px solid var(--sk-rule);
+  background: var(--sk-paper-2);
+  border-radius: 4px;
+}
+/* a missing part is the one tile that needs attention */
+.sk-tile--missing .sk-tile__art {
   background: var(--sk-paper);
-  border-radius: 6px 6px 0 0;
+  outline: 1.5px dashed #b3321f;
+  outline-offset: -1.5px;
 }
 .sk-tile__art > .sk-iso {
   position: absolute;
@@ -863,7 +850,7 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   display: grid;
   gap: var(--sk-space-2);
   justify-items: start;
-  padding: var(--sk-space-3);
+  padding: var(--sk-space-3) 2px var(--sk-space-2);
   flex: 1;
   align-content: start;
 }
@@ -893,16 +880,22 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
 }
 .sk-price__none {
   font-style: italic;
-  color: var(--sk-ink-3);
+  color: var(--sk-ink-2);
+}
+.sk-price__shared {
+  font-size: var(--sk-text-sm);
+  color: var(--sk-ink-2);
+}
+.sk-price--shared {
+  white-space: normal;
 }
 .sk-sheet .sk-priceinfo__pop {
   color-scheme: dark;
 }
 .sk-box__subhead {
   margin: var(--sk-space-6) 0 var(--sk-space-3);
-  font: 700 var(--sk-text-sm) / 1 var(--sk-font-body);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 700 var(--sk-text-xl) / 1.2 var(--sk-font-body);
+  letter-spacing: -0.01em;
 }
 .sk-materials {
   list-style: none;

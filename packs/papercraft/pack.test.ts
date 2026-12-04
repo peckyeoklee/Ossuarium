@@ -28,7 +28,7 @@ describe("papercraft pack contract", () => {
 
   it("prices a craft supply only from ctx.price, with its evidence, and says no price found otherwise", () => {
     const [, seeded] = options(part("eye", "round"), ctx((k) => prices[k] ?? null));
-    expect(seeded).toMatchObject({ kind: "purchase", cost: 249, price: { kind: "seeded", source: "Ossuarium seeded demo catalogue" } });
+    expect(seeded).toMatchObject({ kind: "purchase", cost: 249, price: { kind: "seeded", source: "Paper Haunt example prices (not from a shop)" } });
     expect(seeded!.price!.url).toMatch(/^https:\/\//);
     expect(seeded!.price!.capturedAt).toBe("2026-12-03");
     const [, none] = options(part("horn", "pointy"), ctx((k) => prices[k] ?? null));

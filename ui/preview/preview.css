@@ -39,9 +39,7 @@ body {
   font-size: 1.2em;
 }
 .pv-mark__sub {
-  font: 500 var(--sk-text-xs) / 1 var(--sk-font-body);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font: 500 var(--sk-text-sm) / 1 var(--sk-font-body);
   color: var(--sk-dust);
 }
 .pv-accents {
@@ -85,10 +83,8 @@ body {
 }
 .pv-eyebrow {
   margin: 0 0 var(--sk-space-3);
-  font-size: var(--sk-text-xs);
+  font-size: var(--sk-text-md);
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--sk-accent);
 }
 .pv-hero h1 {
@@ -368,4 +364,54 @@ body {
 .pv-prim__name span {
   color: var(--sk-ink-3);
   font-weight: 500;
+}
+
+/* Manual switcher, lined up with the manual below it */
+.pv-manual__head {
+  align-items: end;
+  max-width: 960px;
+  margin-inline: auto;
+}
+.pv-manual__head h2 {
+  margin-bottom: var(--sk-space-2);
+}
+.pv-manual__lead {
+  flex-basis: 100%;
+  margin: 0;
+}
+.pv-manual__controls {
+  margin-bottom: var(--sk-space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-4);
+}
+.pv-manual__controls .pv-check {
+  margin: 0;
+}
+.pv-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--sk-radius-sm);
+  background: var(--sk-surface);
+}
+.pv-switch__opt {
+  min-height: 36px;
+  padding: 0 var(--sk-space-3);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sk-dust);
+  font: 500 var(--sk-text-sm) / 1 var(--sk-font-body);
+  cursor: pointer;
+  transition: background var(--sk-dur) var(--sk-ease), color var(--sk-dur) var(--sk-ease);
+}
+.pv-switch__opt:hover {
+  color: var(--sk-bone);
+}
+.pv-switch__opt[aria-checked="true"] {
+  background: var(--sk-accent);
+  color: var(--sk-accent-ink);
 }

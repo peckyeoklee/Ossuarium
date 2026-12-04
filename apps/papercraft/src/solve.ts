@@ -10,16 +10,12 @@ export interface Solution {
   paper: PaperVerdict;
 }
 
-export const settingsOf = (setup: Setup): Settings => ({
-  skill: setup.skill,
-  heightMm: setup.heightMm,
-  ...(setup.budget !== undefined ? { budget: setup.budget } : {}),
-  ...(setup.maxMakes !== undefined ? { maxMakes: setup.maxMakes } : {}),
-});
+export const settingsOf = (setup: Setup): Settings => ({ skill: setup.skill, heightMm: setup.heightMm });
 
 /**
- * Runs the engine on the checked parts: Confirm, Model, Enumerate, Decide, Assemble, Verdict. Prices are the pack's
- * seeded catalogue, injected here; the pack never fetches. Then builds nets for the parts the engine chose to make.
+ * Runs the engine on the checked parts (Confirm, Model, Enumerate, Decide, Assemble, Instruct, Verdict). Prices
+ * are the pack's example price list, injected here; the pack never fetches. Then builds nets for the parts the
+ * engine chose to make.
  */
 export function solve({ frame, parts }: Reading, setup: Setup): Solution {
   const settings = settingsOf(setup);

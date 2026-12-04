@@ -80,6 +80,49 @@ function readShape(drawn: readonly Vec2[], size: number): Reading {
   return { hint, confidence: Math.round(confidence * 100) / 100 };
 }
 
+const DENTED = 0.1;
+const CLOSED_GAP = 0.05;
+
+/** The drawn outline of a part made of one closed stroke (its ends meet), without the repeated end point. */
+function outlineOf(strokes: readonly Stroke[]): Vec2[] | undefined {
+  if (strokes.length !== 1) return undefined;
+  const pts = strokes[0]!.points;
+  if (pts.length < 4) return undefined;
+  const b = bounds(pts);
+  const size = Math.max(b.w, b.h, 1e-9);
+  const [first, last] = [pts[0]!, pts[pts.length - 1]!];
+  if (distance(first, last) > CLOSED_GAP * size) return undefined;
+  return distance(first, last) < 1e-9 ? pts.slice(0, -1) : [...pts];
+}
+
+/** How deep the outline's deepest dent goes inside its convex hull, as a share of the part's longer side. */
+function dentDepth(outline: readonly Vec2[], hull: readonly Vec2[]): number {
+  if (hull.length < 3) return 0;
+  const b = bounds(outline);
+  const size = Math.max(b.w, b.h, 1e-9);
+  const toEdge = (p: Vec2) =>
+    Math.min(
+      ...hull.map((a, i) => {
+        const c = hull[(i + 1) % hull.length]!;
+        const ab = sub(c, a);
+        const len2 = ab.x * ab.x + ab.y * ab.y || 1e-9;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / len2));
+        return distance(p, { x: a.x + ab.x * t, y: a.y + ab.y * t });
+      }),
+    );
+  return Math.max(...outline.map(toEdge)) / size;
+}
+
+/**
+ * A shape with a deep dent in its edge (a bat wing's scallops, a ghost's wavy hem) is cut flat: folding
+ * would lose the dents. Its confidence grows with how far the dent is from the line between the two.
+ */
+function readDents(depth: number): Reading | null {
+  if (depth < DENTED) return null;
+  const confidence = Math.min(1, Math.max(0.3, 0.3 + (1.4 * (depth - DENTED)) / DENTED));
+  return { hint: "thin", confidence: Math.round(confidence * 100) / 100 };
+}
+
 const relative = (p: Vec2, box: Box): Vec2 => ({ x: (p.x - box.x) / (box.w || 1), y: (p.y - box.y) / (box.h || 1) });
 
 interface Grouped {
@@ -88,6 +131,7 @@ interface Grouped {
   label: string;
   box: Box;
   points: Vec2[];
+  strokes: Stroke[];
 }
 
 function grouped(drawing: Drawing): Grouped[] {
@@ -95,8 +139,8 @@ function grouped(drawing: Drawing): Grouped[] {
   return PART_TOOLS.flatMap((tool) => {
     const strokes = drawing.strokes.filter((s) => s.tool === tool && s.points.length > 0);
     const groups = group(strokes, gap)
-      .map((g) => g.flatMap((s) => s.points))
-      .map((points) => ({ points, box: bounds(points) }))
+      .map((g) => ({ strokes: g, points: g.flatMap((s) => s.points) }))
+      .map((g) => ({ ...g, box: bounds(g.points) }))
       .sort((a, b) => a.box.x - b.box.x || a.box.y - b.box.y);
     return groups.map((g, i) => ({
       tool,
@@ -177,13 +221,14 @@ export function readDrawing(drawing: Drawing): Dissection {
   return {
     frame,
     parts: read.map(({ p, hull }) => {
-      const { hint, confidence } = readShape(hull, size);
+      const outline = outlineOf(p.strokes);
+      const { hint, confidence } = (outline && readDents(dentDepth(outline, hull))) || readShape(hull, size);
       return {
         id: p.id,
         category: p.tool,
         label: p.label,
         confidence,
-        attrs: { box: p.box, hull, hint, art: art.get(p.id)! },
+        attrs: { box: p.box, hull, hint, art: art.get(p.id)!, ...(outline ? { outline } : {}) },
         place: places.get(p.id)!,
       };
     }),

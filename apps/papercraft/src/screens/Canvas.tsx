@@ -27,9 +27,6 @@ function paintStroke(ctx: CanvasRenderingContext2D, stroke: Stroke) {
     trace(ctx, stroke.points);
     return;
   }
-  ctx.strokeStyle = tokens.nightLine!;
-  ctx.lineWidth = CRAYON_WIDTH + 3;
-  trace(ctx, stroke.points);
   ctx.strokeStyle = crayon(stroke.tool);
   ctx.lineWidth = CRAYON_WIDTH;
   trace(ctx, stroke.points);

@@ -1,7 +1,7 @@
 import type { Skill } from "../../../core/types";
 import { drawings, isUnsure, kinds, readDrawing, stated, toParts, type Dissection, type Drawing, type Frame, type PaperPart, type PartTool, type ShapeHint, type Stroke, type View } from "../../../packs/papercraft";
 
-export type Step = "draw" | "check" | "plan" | "print";
+export type Step = "draw" | "check" | "make";
 export type Parts = PaperPart[];
 
 export interface Sketch {
@@ -19,15 +19,12 @@ export interface Dissected extends Sketch, Reading {}
 export type Flow =
   | (Sketch & { step: "draw" })
   | (Dissected & { step: "check" })
-  | (Dissected & { step: "plan" })
-  | (Dissected & { step: "print" });
+  | (Dissected & { step: "make" });
 
-/** The engine's settings, as the app keeps them. budget in integer cents; undefined = no limit. */
+/** The engine's settings, as the app keeps them: the age band (skill) and the decoration's height. */
 export interface Setup {
   skill: Skill;
   heightMm: number;
-  budget?: number;
-  maxMakes?: number;
 }
 
 export interface State {
@@ -45,15 +42,17 @@ export type Action =
   | { type: "undo" }
   | { type: "clear" }
   | { type: "sample"; id: string }
+  | { type: "pick"; id: string }
   | { type: "read"; dissection: Dissection }
   | { type: "fix"; id: string; fix: Fix }
   | { type: "leaveOff"; id: string }
   | { type: "view"; view: View }
   | { type: "go"; step: Step }
-  | { type: "setup"; patch: Partial<Setup> };
+  | { type: "setup"; patch: Partial<Setup> }
+  | { type: "load"; hash: string };
 
 const BLANK: Drawing = { width: 600, height: 800, strokes: [] };
-const OWN_SETUP: Setup = { skill: 2, heightMm: 100 };
+const OWN_SETUP: Setup = { skill: 3, heightMm: 100 };
 
 export const hasBody = (parts: Parts) => parts.some((p) => p.category === "body");
 export const unsure = (parts: Parts) => parts.filter((p) => p.needsConfirmation);
@@ -118,6 +117,8 @@ export function reduce(state: State, action: Action): State {
       return drawn(state, []);
     case "sample":
       return sampleState(action.id, "draw") ?? state;
+    case "pick":
+      return sampleState(action.id, "check") ?? state;
     case "read": {
       const { frame, parts } = action.dissection;
       return { ...state, flow: { step: "check", drawing: flow.drawing, sample: flow.sample, frame, parts: toParts(parts) } };
@@ -135,10 +136,12 @@ export function reduce(state: State, action: Action): State {
       return go(state, action.step);
     case "setup":
       return { ...state, setup: { ...setup, ...action.patch } };
+    case "load":
+      return fromHash(action.hash);
   }
 }
 
-const STEPS: readonly Step[] = ["draw", "check", "plan", "print"];
+const STEPS: readonly Step[] = ["draw", "check", "make"];
 
 export function fromHash(hash: string): State {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");

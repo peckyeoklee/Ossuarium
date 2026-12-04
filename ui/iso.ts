@@ -447,15 +447,58 @@ function exitParam(p: Pt, q: Pt, poly: readonly Pt[]): number {
   return tIn <= EPS && tOut > tIn ? tOut : 0;
 }
 
+/** The face normal (axis, sign) where a new solid's bounding box rests flush on an earlier solid's, or null. */
+function contactOf(s: Solid, old: readonly Solid[]): [number, 1 | -1] | null {
+  const lo = (x: Solid, k: number) => x.center[k]! - x.size[k]! / 2;
+  const hi = (x: Solid, k: number) => x.center[k]! + x.size[k]! / 2;
+  const tol = (x: Solid, o: Solid, k: number) => 1e-6 * Math.max(1, x.size[k]!, o.size[k]!);
+  const found = new Set<string>();
+  for (const o of old) {
+    for (let k = 0; k < 3; k++) {
+      const others = [0, 1, 2].filter((j) => j !== k);
+      if (!others.every((j) => lo(s, j) < hi(o, j) && lo(o, j) < hi(s, j))) continue;
+      if (Math.abs(lo(s, k) - hi(o, k)) <= tol(s, o, k)) found.add(`${k}:1`);
+      if (Math.abs(hi(s, k) - lo(o, k)) <= tol(s, o, k)) found.add(`${k}:-1`);
+    }
+  }
+  if (found.size !== 1) return null;
+  const [k, sign] = [...found][0]!.split(":").map(Number) as [number, 1 | -1];
+  return [k, sign];
+}
+
+/**
+ * The explode offset of each new solid. The manual gives one offset per step; for mirrored copies (two wings on
+ * opposite faces) that offset averages out to a sideways-free vector, so each copy is moved out of its own face
+ * instead, by the same distance. Anything else uses the step's offset unchanged.
+ */
+export function explodeOffsets(solids: readonly Solid[], highlight: ReadonlySet<string>, e: Vec3): Map<Solid, Vec3> {
+  const out = new Map<Solid, Vec3>();
+  const lit = solids.filter((s) => highlight.has(s.partId));
+  const old = solids.filter((s) => !highlight.has(s.partId));
+  const contacts = lit.map((s) => contactOf(s, old));
+  const mag = Math.hypot(...e);
+  const mirrored =
+    mag > EPS && contacts.every((c) => c !== null) && contacts.some((c) => contacts.some((d) => d![0] === c![0] && d![1] === -c![1]));
+  lit.forEach((s, i) => {
+    const c = contacts[i];
+    if (!mirrored || !c) return out.set(s, e);
+    out.set(s, [0, 1, 2].map((k) => (k === c[0] ? c[1] * mag : 0)) as unknown as Vec3);
+  });
+  return out;
+}
+
 export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoScene {
   const hl = new Set(opts.highlight ?? []);
-  const e: Vec3 = opts.explode ?? [0, 0, 0];
-  const exploding = e.some((v) => Math.abs(v) > EPS);
+  const step: Vec3 = opts.explode ?? [0, 0, 0];
+  const exploding = step.some((v) => Math.abs(v) > EPS);
   const minSize = Math.max(0, opts.minSize ?? MIN_SIZE);
+  const offsets = exploding ? explodeOffsets(solids, hl, step) : new Map<Solid, Vec3>();
+  const offsetOf = (s: Solid): Vec3 => offsets.get(s) ?? [0, 0, 0];
 
   // 1. true-size placement
   const base = solids.map((s) => {
     const highlight = hl.has(s.partId);
+    const e = offsetOf(s);
     const center: V = highlight ? [s.center[0] + e[0], s.center[1] + e[1], s.center[2] + e[2]] : [...s.center];
     const mesh = meshOf(s);
     const half: V = [s.size[0] / 2, s.size[1] / 2, s.size[2] / 2];
@@ -494,6 +537,8 @@ export function isoScene(solids: readonly Solid[], opts: IsoOptions = {}): IsoSc
     for (const b of placed) {
       if (!b.highlight) continue;
       const s = b.solid;
+      const e = offsetOf(s);
+      if (!e.some((v) => Math.abs(v) > EPS)) continue;
       // f scales e to the final box's face in the explode direction; the arrow ends on the opposite face (where it attaches)
       let f = Infinity;
       for (let k = 0; k < 3; k++) if (Math.abs(e[k]!) > EPS) f = Math.min(f, s.size[k]! / 2 / Math.abs(e[k]!));

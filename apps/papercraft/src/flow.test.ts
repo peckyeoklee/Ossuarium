@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { drawings, readDrawing } from "../../../packs/papercraft";
+import { drawings, fixtureDrawings, readDrawing } from "../../../packs/papercraft";
 import { fromHash, reduce, toHash, type Action, type State } from "./flow";
 
 const run = (state: State, ...actions: Action[]) => actions.reduce(reduce, state);
-const bat = drawings.find((d) => d.id === "bat-winged-box")!;
-const seeded = (step: string) => fromHash(`#/${step}?sample=bat-winged-box`);
+const bat = fixtureDrawings.find((d) => d.id === "bat-winged-box")!;
+const seeded = (step: string) => fromHash(`#/${step}?sample=bat`);
 const unsureWings = (s: State): State => {
   if (s.flow.step === "draw") throw new Error("no parts");
   const parts = s.flow.parts.map((p) => (p.category === "wing" ? { ...p, needsConfirmation: true } : p));
@@ -13,11 +13,11 @@ const unsureWings = (s: State): State => {
 
 describe("flow", () => {
   it("opens a seeded monster on the step its link names, with the sample's age band and height", () => {
-    const s = fromHash("#/plan?sample=bat-winged-box");
-    const sample = drawings.find((d) => d.id === "bat-winged-box")!;
-    expect(s.flow.step).toBe("plan");
+    const s = fromHash("#/make?sample=bat");
+    const sample = drawings.find((d) => d.id === "bat")!;
+    expect(s.flow.step).toBe("make");
     expect(s.setup).toEqual({ skill: sample.skill, heightMm: sample.heightMm });
-    expect(toHash(s)).toBe("#/plan?sample=bat-winged-box");
+    expect(toHash(s)).toBe("#/make?sample=bat");
   });
 
   it("falls back to a blank drawing for an unknown sample or step", () => {
@@ -25,7 +25,7 @@ describe("flow", () => {
     expect(fromHash("#/elsewhere").flow.step).toBe("draw");
   });
 
-  it("stops being seeded once the child draws on the sample", () => {
+  it("stops being a sample once the child draws on it", () => {
     const s = run(seeded("draw"), { type: "stroke", stroke: { tool: "pen", points: [{ x: 1, y: 1 }] } });
     expect(s.flow.sample).toBeNull();
     expect(toHash(s)).toBe("#/draw");
@@ -33,10 +33,10 @@ describe("flow", () => {
 
   it("blocks planning until every unsure part is confirmed", () => {
     const check = unsureWings(seeded("check"));
-    expect(run(check, { type: "go", step: "plan" }).flow.step).toBe("check");
+    expect(run(check, { type: "go", step: "make" }).flow.step).toBe("check");
     const ids = check.flow.step === "check" ? check.flow.parts.filter((p) => p.needsConfirmation).map((p) => p.id) : [];
     const confirmed = run(check, ...ids.map((id): Action => ({ type: "fix", id, fix: {} })));
-    expect(run(confirmed, { type: "go", step: "plan" }).flow.step).toBe("plan");
+    expect(run(confirmed, { type: "go", step: "make" }).flow.step).toBe("make");
   });
 
   it("plans an own drawing whose way of facing is plain, and blocks one that is not until the child says", async () => {
@@ -54,28 +54,28 @@ describe("flow", () => {
     expect(check.flow.frame.view).toMatchObject({ value: "front", told: "assumed" });
     const ids = check.flow.parts.filter((p) => p.needsConfirmation).map((p) => p.id);
     const parts = run(check, ...ids.map((id): Action => ({ type: "fix", id, fix: {} })));
-    expect(run(parts, { type: "go", step: "plan" }).flow.step).toBe("check");
+    expect(run(parts, { type: "go", step: "make" }).flow.step).toBe("check");
     const facing = run(parts, { type: "view", view: "side" });
     expect(facing.flow.step === "check" && facing.flow.frame.view).toEqual({ value: "side", told: "stated", confidence: 1 });
-    expect(run(facing, { type: "go", step: "plan" }).flow.step).toBe("plan");
+    expect(run(facing, { type: "go", step: "make" }).flow.step).toBe("make");
   });
 
   it("blocks planning when no part is a body, and renames a part whose category changes", () => {
     const s = run(seeded("check"), { type: "fix", id: "body-1", fix: { category: "head", hint: "round" } });
     if (s.flow.step === "draw") throw new Error("lost the parts");
     expect(s.flow.parts.find((p) => p.id === "body-1")).toMatchObject({ category: "head", label: "Head", attrs: { hint: "round" } });
-    expect(run(s, { type: "go", step: "plan" }).flow.step).toBe("check");
+    expect(run(s, { type: "go", step: "make" }).flow.step).toBe("check");
   });
 
   it("leaves a part off: its children glue to its parent, and the body stays", () => {
-    const s = run(seeded("check"), { type: "leaveOff", id: "head-1" }, { type: "leaveOff", id: "body-1" });
+    const s = run(seeded("check"), { type: "leaveOff", id: "ear-1" }, { type: "leaveOff", id: "body-1" });
     if (s.flow.step === "draw") throw new Error("lost the parts");
-    expect(s.flow.parts.map((p) => p.id)).not.toContain("head-1");
+    expect(s.flow.parts.map((p) => p.id)).not.toContain("ear-1");
     expect(s.flow.parts.map((p) => p.id)).toContain("body-1");
   });
 
-  it("keeps maxMakes, budget and age band as engine settings", () => {
-    const s = run(seeded("plan"), { type: "setup", patch: { maxMakes: 2, budget: 500, skill: 4 } });
-    expect(s.setup).toMatchObject({ maxMakes: 2, budget: 500, skill: 4 });
+  it("keeps the age band and size as engine settings", () => {
+    const s = run(seeded("make"), { type: "setup", patch: { skill: 4, heightMm: 120 } });
+    expect(s.setup).toEqual({ skill: 4, heightMm: 120 });
   });
 });

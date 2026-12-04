@@ -14,10 +14,12 @@ export const recipes: Record<string, Recipe> = {
 };
 
 /** A craft supply that can stand in for a part: glue it on instead of cutting and folding it. */
-export const SUPPLIES: Record<PartTool, { key: string; tier: string }> = {
+export const SUPPLIES: Partial<Record<PartTool, { key: string; tier: string }>> = {
   body: { key: "gift-box", tier: "small cardboard gift box" },
   head: { key: "foam-ball", tier: "craft foam ball" },
+  stem: { key: "pipe-cleaners", tier: "pipe cleaners" },
   horn: { key: "foam-cones", tier: "craft foam cones" },
+  ear: { key: "foam-cones", tier: "craft foam cones" },
   eye: { key: "googly-eyes", tier: "googly eyes" },
   arm: { key: "pipe-cleaners", tier: "pipe cleaners" },
   leg: { key: "pipe-cleaners", tier: "pipe cleaners" },
@@ -48,7 +50,8 @@ export function options(part: Part, ctx: OptionCtx): RawOption[] {
   const hint = (part as HintedPart).hint;
   const prior = part.shape !== undefined ? part.shape : shapes[part.category];
   const make = hint ? makeOption(part.category, hint) : makeOptionFor(netForPrimitive(part.category, prior?.kind));
-  const supply = SUPPLIES[part.category as PartTool];
+  // a round body is closer to a foam ball than to a gift box
+  const supply = part.category === "body" && hint === "round" ? SUPPLIES.head : SUPPLIES[part.category as PartTool];
   if (!supply) return [make];
   const price = ctx.price(supply.key);
   const buy: RawOption = price

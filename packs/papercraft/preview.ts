@@ -1,10 +1,11 @@
 import type { PaperPart as Part } from "./reading";
 import { add3, convexHull, dot3, meeting3, scale3, v3, vec, type Vec3 } from "./geometry";
 import { isView, meeting, parentFirst, settle } from "./layout";
-import { posed, sizeWith, towardsParent, type Sized } from "./model";
+import { posed, sizeWith, specFor, towardsParent, type Sized } from "./model";
+import { faithfulShape } from "./taxonomy";
 import { theme } from "./theme";
 import type { PaperBuild } from "./build";
-import type { Net, Side, Solid, SolidFace, View } from "./types";
+import type { NetSpec, Side, Solid, SolidFace, View } from "./types";
 
 const tint = (category: string) => theme.tokens[`crayon${category[0]!.toUpperCase()}${category.slice(1)}`]!;
 
@@ -97,9 +98,34 @@ function glue(faces: SolidFace[], parent: readonly SolidFace[], side: Side, mode
 
 interface Built {
   part: Part;
-  net: Net;
+  spec: NetSpec;
   size: Sized;
+  /** a bought part's stand-in: the shape it would fold into, so the parts glued to it have something to sit on */
+  tier?: string;
 }
+
+/**
+ * A flat card drawn with its dents: once glued in place (by its convex outline, as the sheets glue it), its two
+ * faces are redrawn along the drawn outline, fitted to the same box, so a bat wing keeps its scallops.
+ */
+function drawnCard(part: Part, faces: SolidFace[]): SolidFace[] {
+  const { outline, box } = part.attrs;
+  if (!outline || outline.length < 3 || faces.length !== 2) return faces;
+  return faces.map((f) => {
+    const xs = f.poly.map((p) => p.x);
+    const ys = f.poly.map((p) => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const z = f.poly[0]!.z;
+    const pts = outline.map((q) => v3(x0 + ((q.x - box.x) / (box.w || 1)) * (x1 - x0), y1 - ((q.y - box.y) / (box.h || 1)) * (y1 - y0), z));
+    // keep the face's winding, so its normal still points the same way
+    const signed = pts.reduce((a, p, i) => a + p.x * pts[(i + 1) % pts.length]!.y - pts[(i + 1) % pts.length]!.x * p.y, 0);
+    const was = f.poly.reduce((a, p, i) => a + p.x * f.poly[(i + 1) % f.poly.length]!.y - f.poly[(i + 1) % f.poly.length]!.x * p.y, 0);
+    return { ...f, poly: Math.sign(signed) === Math.sign(was) ? pts : pts.reverse() };
+  });
+}
+
+/** The colour of a bought part's stand-in: plain grey, so it reads as "not cut from these sheets". */
+export const STAND_IN_TINT = "#c9c4ba";
 
 /** How deep a copy or near/far twin sits off its parent's middle: flush with the parent's sides when both fit, else side by side. */
 function offMiddle(own: readonly SolidFace[], parent: readonly SolidFace[]): number {
@@ -125,13 +151,23 @@ function builtAncestor(part: Part, parts: readonly Part[], placed: ReadonlyMap<s
   return undefined;
 }
 
+/**
+ * The folded decoration: one solid per made part, glued to its parent as the sheets glue it, plus a grey stand-in
+ * for each bought part (in the shape it would fold into), so parts glued onto a bought body or head sit on it
+ * instead of floating where they were drawn.
+ */
 export function previewSolids(build: PaperBuild): Solid[] {
-  const built = build.made.map(({ part, net }) => ({ part, net }));
-  if (built.length === 0) return [];
+  if (build.made.length === 0) return [];
   const parts = build.parts;
   const view: View = isView(build.frame.view.value) ? build.frame.view.value : "front";
-  const sizes = sizeWith(parts, view, built[0]!.net.mmPerPx);
-  const byId = new Map(built.map((b): [string, Built] => [b.part.id, { ...b, size: sizes.get(b.part.id)! }]));
+  const mmPerPx = build.made[0]!.net.mmPerPx;
+  const sizes = sizeWith(parts, view, mmPerPx);
+  const byId = new Map<string, Built>();
+  for (const { part, net } of build.made) byId.set(part.id, { part, spec: net.spec, size: sizes.get(part.id)! });
+  for (const { part, tier } of build.bought) {
+    const size = sizes.get(part.id)!;
+    byId.set(part.id, { part, spec: specFor(faithfulShape(part.category, part.attrs.hint), size), size, tier });
+  }
   const root = parentFirst(parts).find((p) => byId.has(p.id))!;
   const origin = { x: sizes.get(root.id)!.centre.x + sizes.get(root.id)!.shift.x, y: sizes.get(root.id)!.centre.y + sizes.get(root.id)!.shift.y };
   const placed = new Map<string, SolidFace[][]>();
@@ -139,9 +175,9 @@ export function previewSolids(build: PaperBuild): Solid[] {
   for (const part of parentFirst(parts)) {
     const b = byId.get(part.id);
     if (!b) continue;
-    const { size, net } = b;
-    const s = net.mmPerPx;
-    const local = posed(net.spec, size);
+    const { size, spec } = b;
+    const s = mmPerPx;
+    const local = posed(spec, size);
     const at = v3((size.centre.x + size.shift.x - origin.x) * s, (origin.y - size.centre.y - size.shift.y) * s, 0);
     const parent = builtAncestor(part, parts, placed)?.[0];
     if (!parent) {
@@ -175,9 +211,14 @@ export function previewSolids(build: PaperBuild): Solid[] {
     );
   }
 
-  return built.flatMap(({ part }): Solid[] =>
-    (placed.get(part.id) ?? []).map((faces, k) => {
+  const order = [...build.made.map((m) => m.part.id), ...build.bought.map((b) => b.part.id)];
+  const shaped = (b: Built, faces: SolidFace[]) => (b.tier === undefined && b.spec.shape === "cutout" ? drawnCard(b.part, faces) : faces);
+  return order.flatMap((id): Solid[] => {
+    const { part, tier } = byId.get(id)!;
+    return (placed.get(part.id) ?? []).map((glued, k) => {
+      const faces = shaped(byId.get(id)!, glued);
       const { art } = part.attrs;
+      if (tier !== undefined) return { partId: part.id, label: `${part.label} (${tier})`, tint: STAND_IN_TINT, faces, standIn: true };
       return {
         partId: part.id,
         label: part.label,
@@ -185,6 +226,6 @@ export function previewSolids(build: PaperBuild): Solid[] {
         faces,
         ...(art.length > 0 && k === 0 && { art: { face: faces.findIndex((f) => f.front), strokes: art } }),
       };
-    }),
-  );
+    });
+  });
 }

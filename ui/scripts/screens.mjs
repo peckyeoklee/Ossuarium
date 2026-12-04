@@ -1,7 +1,8 @@
 /* global console, document, window, getComputedStyle */
 // Screenshots of the built UI preview. Playwright is not a repo dependency; run it through npx:
 //   npm run ui:build && npx vite preview ui/preview --port 4180 &
-// Writes ui/screenshots/*.png, including primitives.png (the Primitives gallery at 2x).
+// Writes ui/screenshots/*.png, including primitives.png (the Primitives gallery at 2x) and manual-<id>.png (each
+// fixture manual's steps at 2x). Set SK_REVIEW=<dir> to also save each manual's cover and In the box there.
 //   npx -y -p playwright@1.57.0 node ui/scripts/screens.mjs [http://localhost:4180/]
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -52,6 +53,12 @@ try {
   const btn = desk.locator(".sk-tile .sk-priceinfo__btn").last();
   check("ⓘ sets aria-expanded=true when open", (await btn.getAttribute("aria-expanded")) === "true");
   check("popover is visible when open", await desk.locator(".sk-tile .sk-priceinfo__pop").last().isVisible());
+  const popBox = await desk.locator(".sk-tile .sk-priceinfo__pop").last().boundingBox();
+  const sheetBox = await desk.locator(".sk-box").boundingBox();
+  check(
+    `popover stays on the sheet (x ${Math.round(popBox?.x ?? -1)}..${Math.round((popBox?.x ?? 0) + (popBox?.width ?? 0))})`,
+    !!popBox && !!sheetBox && popBox.x >= sheetBox.x && popBox.x + popBox.width <= sheetBox.x + sheetBox.width,
+  );
   await desk.keyboard.press("Escape");
   check("Escape closes the popover", (await btn.getAttribute("aria-expanded")) === "false");
   check("Escape returns focus to the ⓘ", await btn.evaluate((el) => el === document.activeElement));
@@ -78,6 +85,19 @@ try {
   const drawn = await prim.locator("#primitives .sk-iso polygon.sk-iso__face").count();
   check(`primitives gallery draws faces (${drawn})`, drawn > 0);
   await prim.locator("#manual .sk-steps").screenshot({ path: join(out, "manual-steps-2x.png") });
+
+  // every fixture manual's steps at 2x: real engine output for the preview pack's samples
+  for (const id of ["bat", "pumpkin", "ghost", "witch-hat"]) {
+    await prim.locator(`.pv-switch__opt[data-manual="${id}"]`).click();
+    await prim.waitForTimeout(150);
+    check(`switcher shows the ${id} manual`, (await prim.locator(`.pv-switch__opt[data-manual="${id}"]`).getAttribute("aria-checked")) === "true");
+    await prim.locator("#manual .sk-steps").screenshot({ path: join(out, `manual-${id}.png`) });
+    if (process.env.SK_REVIEW) {
+      await prim.locator("#manual .sk-cover").screenshot({ path: join(process.env.SK_REVIEW, `cover-${id}.png`) });
+      await prim.locator("#manual .sk-box").screenshot({ path: join(process.env.SK_REVIEW, `box-${id}.png`) });
+    }
+  }
+  await prim.locator('.pv-switch__opt[data-manual="bat"]').click();
 
   // mobile, full page
   const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

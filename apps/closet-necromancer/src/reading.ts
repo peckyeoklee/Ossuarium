@@ -1,6 +1,6 @@
 import { aiReader, buildPrompt, read, type Part } from "../../../core/index";
 import type { Transport } from "../../../core/readers/ai";
-import pack, { readingInstructions, recorded } from "../../../packs/costume";
+import pack, { readingInstructions, recorded, withBrims } from "../../../packs/costume";
 import { samplePhotos, witchBoxes, type SamplePhoto } from "./samples";
 
 /** A part's place in the picture, as fractions of its width and height from the top-left corner. */
@@ -55,14 +55,30 @@ export async function readWitch(): Promise<Reading> {
 
 export const findSample = (id: string) => samplePhotos.find((s) => s.id === id);
 
-/** The prompt the live reader sends: the engine's prompt for this pack plus the pack's costume instructions. */
-export const costumePrompt = buildPrompt(pack, readingInstructions);
+/** Categories a reader may return: every pack category except the brim, which the pack adds itself. */
+const READ_CATEGORIES = Object.fromEntries(Object.entries(pack.categories).filter(([id]) => id !== "brim"));
 
-/** Reads an uploaded picture through the injected transport (the local reader proxy). */
+/** The prompt the live reader sends: the engine's prompt for this pack plus the pack's costume instructions. */
+export const costumePrompt = buildPrompt({ ...pack, categories: READ_CATEGORIES }, readingInstructions);
+
+/** Reads an uploaded picture through the injected transport (the local reader proxy). The pack adds hat brims. */
 export async function readPicture(dataUrl: string, size: { width: number; height: number }, transport: Transport): Promise<Reading> {
-  const reader = aiReader({ transport, prompt: costumePrompt, categories: Object.keys(pack.categories) });
+  const reader = aiReader({ transport, prompt: costumePrompt, categories: Object.keys(READ_CATEGORIES) });
   const r = await read(reader, dataUrl, LIVE_READ_TIMEOUT_MS);
-  return { parts: r.parts, boxes: {}, photo: { url: dataUrl, ...size, credit: "your picture" }, label: "live", source: "live reading by a vision model, just now" };
+  return { parts: withBrims(r.parts), boxes: {}, photo: { url: dataUrl, ...size, credit: "your picture" }, label: "live", source: "live reading by a vision model, just now" };
+}
+
+/** A label as a name: first letter uppercase ("black cape" → "Black cape"). */
+export const asName = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
+
+/** A reading ready to show: names capitalised, and a brim drawn where its hat is. */
+export function tidy(r: Reading): Reading {
+  const boxes = { ...r.boxes };
+  for (const p of r.parts) {
+    const hat = r.parts.find((h) => h.parent === p.id && h.category === "headwear");
+    if (p.category === "brim" && hat && boxes[hat.id] && !boxes[p.id]) boxes[p.id] = boxes[hat.id]!;
+  }
+  return { ...r, boxes, parts: r.parts.map((p) => ({ ...p, label: asName(p.label) })) };
 }
 
 /** Shrinks a picture to at most 1600 px on its long side, as a JPEG data URL. Runs in the browser. */

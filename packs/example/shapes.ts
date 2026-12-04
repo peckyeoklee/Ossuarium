@@ -4,7 +4,9 @@ import type { Shapes } from "../../core/types";
 // (default: on top, centred). The model scales the whole tree to the target height.
 export const shapes: Shapes = {
   base: { w: 10, h: 1, d: 10 },
-  post: { w: 1, h: 6, d: 1, kind: "cylinder" },
+  // corner posts stand at the back right corner of the base, clear of the body
+  post: { w: 1, h: 6, d: 1, kind: "cylinder", at: [0.85, -0.85] },
+  pole: { w: 1, h: 6, d: 1, kind: "cylinder" },
   body: { w: 6, h: 6, d: 6 },
   roof: { w: 8, h: 3, d: 8, kind: "pyramid" },
   // a dowel sticking out of the front of the body, below its middle

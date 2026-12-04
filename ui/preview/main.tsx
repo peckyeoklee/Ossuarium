@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { Price } from "../../core/types";
 import { ACCENTS, ACCENT_SURFACE, Button, Card, HowBadge, IsoDiagram, ManualView, PhotoPicker, PriceInfo, Stepper, money, setAccent } from "../index";
 import type { Accent } from "../index";
-import { batManual, batManualNoModel } from "../fixtures";
+import { PREVIEW_MANUALS } from "../fixtures";
 import { COMPOSITES, PRIMITIVE_CARDS } from "./primitives";
 import { SAMPLES } from "./samples";
 import "./preview.css";
@@ -51,6 +51,12 @@ function App() {
   const [sample, setSample] = useState<string | null>("bat");
   const [file, setFile] = useState<string | null>(null);
   const [model, setModel] = useState(true);
+  const [manualId, setManualId] = useState(() => {
+    const asked = new URLSearchParams(window.location.search).get("manual");
+    return PREVIEW_MANUALS.some((m) => m.id === asked) ? asked! : "bat";
+  });
+  const shown = PREVIEW_MANUALS.find((m) => m.id === manualId) ?? PREVIEW_MANUALS[0]!;
+  const manual = model ? shown.manual : { ...shown.manual, steps: shown.manual.steps.map((s) => ({ ...s, scene: { ...s.scene, solids: [] } })) };
 
   useEffect(() => setAccent(document.documentElement, accent), [accent]);
 
@@ -59,7 +65,7 @@ function App() {
       <header className="pv-bar sk-no-print">
         <div className="pv-wrap pv-bar__inner">
           <p className="pv-mark">
-            <span className="pv-mark__key" aria-hidden="true">⚷</span> Skeleton Key <span className="pv-mark__sub">design system</span>
+            <span className="pv-mark__key" aria-hidden="true">⚷</span> Skeleton Key <span className="pv-mark__sub">Design system</span>
           </p>
           <div className="pv-accents" role="radiogroup" aria-label="Accent">
             {ACCENTS.map((a) => (
@@ -100,7 +106,7 @@ function App() {
             ))}
           </ul>
           <div className="pv-grid2">
-            <Card title="Type scale" eyebrow="Fraunces · Instrument Sans · JetBrains Mono">
+            <Card title="Type scale" eyebrow="Fraunces, Instrument Sans, JetBrains Mono for code">
               <ul className="pv-type">
                 {TYPE.map((t) => (
                   <li key={t.name}>
@@ -110,7 +116,7 @@ function App() {
                 ))}
               </ul>
             </Card>
-            <Card title="Space and radius" eyebrow="--sk-space-1 … 8">
+            <Card title="Space and radius">
               <ul className="pv-space">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <li key={n}>
@@ -133,7 +139,7 @@ function App() {
         <section className="pv-wrap pv-section sk-no-print" aria-labelledby="components">
           <h2 id="components">Components</h2>
           <div className="pv-grid2">
-            <Card title="Button" eyebrow="primary · ghost · quiet">
+            <Card title="Button">
               <div className="pv-row">
                 <Button>Make my manual</Button>
                 <Button variant="ghost">Try a sample</Button>
@@ -152,7 +158,7 @@ function App() {
               </div>
             </Card>
 
-            <Card title="Stepper" eyebrow="numbered wizard progress">
+            <Card title="Stepper">
               <Stepper steps={WIZARD} current={step} onSelect={setStep} label="Manual wizard" />
               <div className="pv-row pv-row--end">
                 <Button variant="ghost" size="sm" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>
@@ -164,15 +170,15 @@ function App() {
               </div>
             </Card>
 
-            <Card title="Card" eyebrow="plain · raised · accent" tone="accent" actions={<Button size="sm" variant="ghost">Action</Button>}>
-              <p>Cards group one idea. The accent tone marks the one thing to look at first.</p>
+            <Card title="Card" tone="accent" actions={<Button size="sm" variant="ghost">Action</Button>}>
+              <p>Cards group one idea. Plain has no border or shadow, raised lifts one card, accent marks the one thing to look at first.</p>
               <div className="pv-cards">
                 <Card tone="plain" title="Plain" />
                 <Card tone="raised" title="Raised" />
               </div>
             </Card>
 
-            <Card title="Price details" eyebrow="PriceInfo · HowBadge">
+            <Card title="Price details">
               <p className="pv-note">Example values for the three kinds of price; none is a real shop price.</p>
               <ul className="pv-prices">
                 <li>
@@ -181,7 +187,7 @@ function App() {
                   <PriceInfo price={example("live", "2026-12-04T14:02:00Z")} label="the live example" />
                 </li>
                 <li>
-                  <span>Copied by hand</span>
+                  <span>Example price</span>
                   <b>{money(349)}</b>
                   <PriceInfo price={example("seeded", "2026-12-01")} label="the hand-copied example" />
                 </li>
@@ -200,7 +206,7 @@ function App() {
             </Card>
           </div>
 
-          <Card className="pv-picker" title="PhotoPicker" eyebrow="samples or your own picture">
+          <Card className="pv-picker" title="PhotoPicker">
             <PhotoPicker
               samples={SAMPLES}
               selected={sample}
@@ -251,18 +257,28 @@ function App() {
         <section id="manual" className="pv-section pv-manual" aria-label="Manual preview">
           <div className="pv-wrap pv-manual__head sk-no-print">
             <h2>ManualView</h2>
-            <label className="pv-check">
-              <input type="checkbox" checked={model} onChange={(e) => setModel(e.currentTarget.checked)} />
-              Show diagrams (untick to see “diagram unavailable”)
-            </label>
+            <p className="pv-note pv-manual__lead">Each manual below is the engine’s real output for a sample of a small preview pack, with demo prices.</p>
+            <div className="pv-manual__controls">
+              <div className="pv-switch" role="radiogroup" aria-label="Manual">
+                {PREVIEW_MANUALS.map((m) => (
+                  <button key={m.id} type="button" role="radio" aria-checked={m.id === shown.id} data-manual={m.id} className="pv-switch__opt" onClick={() => setManualId(m.id)}>
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <label className="pv-check">
+                <input type="checkbox" checked={model} onChange={(e) => setModel(e.currentTarget.checked)} />
+                Show diagrams
+              </label>
+            </div>
           </div>
           <div className="pv-wrap">
-            <ManualView manual={model ? batManual : batManualNoModel} accent={accent} />
+            <ManualView key={shown.id} manual={manual} accent={accent} />
           </div>
         </section>
       </main>
       <footer className="pv-wrap pv-foot sk-no-print">
-        <p>Demo data: the bat manual and its prices are a UI fixture, not real listings.</p>
+        <p>Demo data: the four manuals and their prices come from a UI preview pack, not real listings.</p>
       </footer>
     </>
   );

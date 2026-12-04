@@ -5,7 +5,8 @@ const n = (count: number, one: string, many = `${one}s`) => `${count} ${count ==
 /** The one-line answer: what the costume costs, how it splits, and what still holds it back. */
 export function verdict(plan: Plan): string {
   if (plan.parts.length === 0) return "Nothing found: no costume parts in the picture.";
-  const chosen = plan.parts.flatMap((r) => (r.status === "chosen" ? [r.option] : []));
+  // a part that comes with another's purchase (a hat's brim) is not a separate buy
+  const chosen = plan.parts.flatMap((r) => (r.status === "chosen" && !r.coveredBy ? [r.option] : []));
   const count = (tier: string) => chosen.filter((o) => o.tier === tier).length;
   const mix = [
     count("buy") && `buy ${count("buy")}`,

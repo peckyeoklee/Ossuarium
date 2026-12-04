@@ -10,17 +10,20 @@
 | `ui/price.ts` | `money`, `formatDay`, `formatTime`, `priceWords`, `HOW_LABEL`, `linesFor`. Pure. |
 | `ui/Button.tsx`, `Card.tsx`, `Stepper.tsx`, `PhotoPicker.tsx`, `PriceInfo.tsx`, `HowBadge.tsx`, `IsoDiagram.tsx`, `ManualView.tsx` | One component each. |
 | `ui/index.ts` | Barrel. Importing it also imports `tokens.css` and `components.css`. |
-| `ui/fixtures.ts` | `batManual` and `batManualNoModel`: a hand-written cardboard bat `Manual`, seeded demo prices only. |
+| `ui/preview-pack.ts` | `previewPack` (made with `definePack`): four Halloween decorations (bat, jack-o'-lantern, ghost, witch hat) with shape priors, options, seeded demo prices (`PREVIEW_PRICES`), an `instruct` hook, a verdict and samples. Demo data only. |
+| `ui/fixtures.ts` | Runs the real engine on each preview sample at module load: `batManual`, `batManualNoModel`, `pumpkinManual`, `ghostManual`, `witchHatManual`, `PREVIEW_MANUALS` (for the switcher) and `previewPlan(id)`. |
 | `ui/preview/` | The preview page (`npm run ui:preview`, `npm run ui:build`). |
 | `ui/scripts/screens.mjs` | Playwright screenshots and browser checks, run through `npx -p playwright@1.57.0` (not a repo dependency). |
-| `ui/tsconfig.json` | Type-checks `ui/` plus `core/types.ts` only: `npx tsc --noEmit -p ui/tsconfig.json`. |
+| `ui/tsconfig.json` | Type-checks `ui/` plus `core/types.ts` and, through the fixtures' imports, `core/engine.ts` and `core/pack.ts`: `npx tsc --noEmit -p ui/tsconfig.json`. |
 
 ## Tokens
 - Base: `--sk-bg #0e0c0a` (warm near-black stone), surfaces `#1b1814` / `#23201b`, thin borders `--sk-line #3a332b`, text `--sk-bone #ede5d3`, muted `--sk-dust #a99f8d`.
 - Paper (the manual): `--sk-paper #fdfcf8`, `--sk-ink #141210`, earlier-part line art `--sk-art-old #b8b4ad`, side shading `--sk-art-shade-1/2`.
 - Accents, set by `[data-accent]`: each defines `--sk-accent`, `--sk-accent-strong`, `--sk-accent-ink` (text on the accent), `--sk-accent-soft` (tint) and `--sk-accent-on-paper` (a darker shade readable on white).
   - `bone` `#e9dfc8`, `candle` `#e9b34a`, `pumpkin` `#f27a2c`.
-- Fonts: Fraunces (display), Instrument Sans (body), JetBrains Mono (code), with system fallbacks.
+- Fonts: Fraunces (display), Instrument Sans (body), JetBrains Mono (code only, never prices or labels), with system fallbacks.
+- Muted text: `--sk-faint #928879` (5.1:1 on surface) and `--sk-ink-3 #6f6a64` (5.2:1 on paper), so no body text is below 4.5:1.
+- Shape and depth by job: plain cards have no border or shadow (radius md), raised cards get the shadow, accent cards an accent border; buttons are pills with no glow; part tiles are a light drawing panel with no frame, and only a missing part gets a dashed red frame.
 - Type scale `--sk-text-xs … 4xl` (3xl and 4xl are fluid with `clamp`), spacing `--sk-space-1 … 8` (0.25 rem to 4.5 rem), radius `sm 6px / md 10px / lg 16px / pill`.
 - Focus: `:focus-visible` gets `--sk-focus-ring` (2 px gap, 2 px accent). On paper the ring is ink.
 - Reduced motion: durations become 0 and animations are cut to one 0.01 ms frame.
@@ -52,7 +55,7 @@ The manual is a white sheet (`--sk-paper`) with a thin ruled frame and a deep sh
 - Faces: back-face culled against the view (1, 1, 1). Each visible face keeps `kind` (top / right / left, by its largest normal component) and a `tone` 0–4 from a fixed light (0.5, 1, −0.1), so a box keeps white top, mid right and darker left, and curved meshes shade in bands. Within a solid, faces are sorted by centroid depth; a cutout's front face is drawn last because nothing in the solid can hide it.
 - Lines: an edge between two visible faces whose normals differ by more than about 50° is a light crease, drawn right after the later of its two faces. Smaller angles are smooth seams and get no line, so a cylinder side, cone or sphere shows only its outline and shading. Convex primitives get a bold outline (the convex hull of all projected vertices) drawn after their faces; a cutout, which can be concave, gets bold silhouette edges (between a visible and a hidden face) on its faces instead.
 - Minimum drawn size: `MIN_SIZE` = 0.05. Let L be the longer side of the screen bounds of all solids at true size (after explode). A solid whose projected longer side s is below 0.05 · L is scaled about its own drawn centre by 0.05 · L / s; nothing is shrunk. `IsoBox.scale` reports the factor. The painter's order still judges "farther" on the true bounding boxes, while screen overlap uses the drawn ones.
-- Explode: highlighted solids move by `scene.explode`. For each one, an arrow runs from where the line from its moved centre leaves its outline (Cyrus–Beck clip against the hull of its drawn points) to the centre of the face where the part attaches (the final box's face opposite the explode direction, for example the body's top for a head lifted up). The arrowhead is a triangle sized in drawing units.
+- Explode: highlighted solids move by `scene.explode`, except mirrored copies: `explodeOffsets` finds, for each highlighted solid, the one face where its bounding box rests flush on an earlier solid's; if every highlighted solid has one and two of them face opposite ways on the same axis (two wings), each moves out of its own face by the length of `scene.explode`. Otherwise the step's offset is used unchanged. For each one, an arrow runs from where the line from its moved centre leaves its outline (Cyrus–Beck clip against the hull of its drawn points) to the centre of the face where the part attaches (the final box's face opposite the explode direction, for example the body's top for a head lifted up). The arrowhead is a triangle sized in drawing units.
 - Fit: the viewBox is the bounds of all face and arrow points, padded by 8 % of the longer side. `unit` = 1 % of the longer side, used for arrow width, dashes and the "×N" callout size; face strokes use `vector-effect: non-scaling-stroke` so line weight stays constant in thumbnails and big panels.
 - Line art (`components.css`): faces are fills only, with a 0.6 px stroke in their own colour to hide hairline gaps between facets. Earlier parts are white with a 1.1 px grey outline and 0.75 px faint grey creases; new parts have a 2.25 px ink outline, 1 px half-opacity ink creases and tones `--_t0`…`--_t4` (white to `--sk-art-shade-2`). Hero and thumbnail drawings draw every part bold with a 1.6 px outline. `IsoDiagram` renders per solid: each face polygon, then its crease and edge paths, then the outline polygon.
 
@@ -61,6 +64,13 @@ The manual is a white sheet (`--sk-paper`) with a thin ruled frame and a deep sh
 - Steps: two columns, each panel a fixed 122 mm tall with `break-inside: avoid`, so two rows (four steps) fit on A4 (297 mm − 24 mm margins) and on Letter (279 mm − 24 mm).
 - `@page { margin: 12mm }` with no fixed size, so the user's A4 or Letter choice works.
 - An app should mark its own dark chrome with `.sk-no-print` so only the manual prints.
+
+## Fixtures from the engine
+- The fixtures call `createSession` from `core/engine.ts` and `definePack` from `core/pack.ts` directly (not `core/index.ts`), so the preview bundle does not pull in the AI reader.
+- Per-part `shape` overrides in the sample readings place left/right ears and eyes with `at`, because copies of one part on a top face line up front to back and copies on a front face touch (see the core notes in the workstream report).
+- The engine titles a manual with its root part's label ("Body"); the fixtures replace `title` with the sample's name. Nothing else is changed after the engine runs.
+- The witch hat stacks brim → band → crown: a cylinder band cannot wrap a cone in a box-based model without the painter's order drawing the cone over it.
+- The jack-o'-lantern's face pieces stay near the middle of the front: the engine seats side children on the bounding box's flat face, so pieces far from the centre of a sphere stand off its surface.
 
 ## Decisions
 - The callout and arrows are drawn in SVG user units, not as HTML overlays, so they scale with the drawing and print in place.

@@ -4,7 +4,7 @@ import { Button } from "./Button";
 import { HowBadge } from "./HowBadge";
 import { IsoDiagram } from "./IsoDiagram";
 import { PriceInfo } from "./PriceInfo";
-import { formatDay, linesFor, money, NO_PRICE } from "./price";
+import { formatDay, HOW_LABEL, linesFor, money, NO_PRICE } from "./price";
 import type { Accent } from "./theme";
 
 export interface ManualViewProps {
@@ -56,7 +56,26 @@ function PriceTag({ cents, lines, label }: { cents: number | null; lines: readon
   );
 }
 
+/** A note worth showing: not a repeat of the badge ("make") or of the price ("no price found"). */
+function usefulNote(line: BoxLine): string | null {
+  const n = line.note?.trim();
+  if (!n) return null;
+  const same = (a: string) => a.toLowerCase() === n.toLowerCase();
+  if (same(HOW_LABEL[line.how]) || same(line.how) || same(NO_PRICE)) return null;
+  const skill = /^needs skill (\d)$/i.exec(n);
+  if (skill) return `Needs skill level ${skill[1]}, above the level you chose`;
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+
+/**
+ * A made part's cents are what its materials would cost if it were the only part made. When every material it uses
+ * is shared with other parts, that figure overstates it, so the tile points to the shared materials list instead.
+ */
+const sharesMaterials = (line: BoxLine, lines: readonly ShoppingLine[]): boolean =>
+  line.how === "make" && lines.length > 0 && lines.every((l) => l.partIds.some((id) => id !== line.partId));
+
 function BoxTile({ line, solids, lines }: { line: BoxLine; solids: Solid[]; lines: ShoppingLine[] }) {
+  const note = usefulNote(line);
   return (
     <li className={`sk-tile sk-tile--${line.how}`}>
       <div className="sk-tile__art">
@@ -70,8 +89,15 @@ function BoxTile({ line, solids, lines }: { line: BoxLine; solids: Solid[]; line
       <div className="sk-tile__body">
         <p className="sk-tile__label">{line.label}</p>
         <HowBadge how={line.how} />
-        {line.note && <p className="sk-tile__note">{line.note}</p>}
-        <PriceTag cents={line.cents} lines={lines} label={line.label} />
+        {note && <p className="sk-tile__note">{note}</p>}
+        {sharesMaterials(line, lines) ? (
+          <span className="sk-price sk-price--shared">
+            <span className="sk-price__shared">Shared materials</span>
+            <PriceInfo label={line.label} sources={lines.map((l) => ({ label: l.label, price: l.price }))} />
+          </span>
+        ) : line.how === "missing" && note && line.cents === null ? null : (
+          <PriceTag cents={line.cents} lines={lines} label={line.label} />
+        )}
       </div>
     </li>
   );
@@ -206,7 +232,7 @@ export function ManualView({ manual, accent, partLabel, onPrint, hideToolbar = f
             {sources.map((p, i) => (
               <span key={`${p.source}-${p.capturedAt}`}>
                 {i > 0 && "; "}
-                {p.source}, {p.kind === "live" ? "checked" : p.kind === "replayed" ? "recorded" : "copied by hand"} {formatDay(p.capturedAt)} ({p.url})
+                {p.source}, {p.kind === "live" ? "checked" : p.kind === "replayed" ? "recorded" : "example price dated"} {formatDay(p.capturedAt)} ({p.url})
               </span>
             ))}
             .
