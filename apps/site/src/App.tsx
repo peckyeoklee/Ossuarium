@@ -7,7 +7,7 @@ import { Hero } from "./sections/Hero";
 import { Pipeline } from "./sections/Pipeline";
 import { WritePack } from "./sections/WritePack";
 
-const REPO = "https://github.com/peckyeoklee/ossuary-";
+const REPO = "https://github.com/peckyeoklee/Ossuarium";
 const NAV = [
   ["#demo", "Demo"],
   ["#pipeline", "How it works"],

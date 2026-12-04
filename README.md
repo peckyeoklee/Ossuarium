@@ -4,9 +4,9 @@
 
 ![The Ossuarium library page: the engine's real manual for the birdhouse sample](docs/screenshots/library-hero.png)
 
-- Library page and live demo: https://peckyeoklee.github.io/ossuary-/
-- Closet Necromancer (costumes): https://peckyeoklee.github.io/ossuary-/costume/
-- Paper Haunt (paper decorations): https://peckyeoklee.github.io/ossuary-/decor/
+- Library page and live demo: https://peckyeoklee.github.io/Ossuarium/
+- Closet Necromancer (costumes): https://peckyeoklee.github.io/Ossuarium/costume/
+- Paper Haunt (paper decorations): https://peckyeoklee.github.io/Ossuarium/decor/
 
 The links work once GitHub Pages is turned on for the repo. `docs/DEPLOY.md` has the steps.
 

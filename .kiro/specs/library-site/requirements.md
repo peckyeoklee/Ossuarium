@@ -42,7 +42,7 @@ Verification sources:
 
 ## L7 Apps and footer
 1. 2 large cards SHALL link to `./costume/` (Closet Necromancer) and `./decor/` (Paper Haunt), each with 1 line. _Verified by: check.mjs `app cards link to ./costume/ and ./decor/`_
-2. The footer SHALL link to https://github.com/peckyeoklee/ossuary- and say MIT licence. _Verified by: screenshot review of `desktop-footer.png`_
+2. The footer SHALL link to https://github.com/peckyeoklee/Ossuarium and say MIT licence. _Verified by: screenshot review of `desktop-footer.png`_
 
 ## L8 Quality
 1. Every interactive element SHALL be reachable by keyboard with a visible focus ring, and the page SHALL not scroll sideways at 390 px. _Verified by: check.mjs `first 14 tab stops show a focus ring`, `no horizontal page scroll` (both viewports)_

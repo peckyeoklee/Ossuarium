@@ -17,10 +17,10 @@ Why it fits:
 - **A 3rd user**: the library page (`apps/site`) runs the engine on a 3rd pack, a birdhouse, and `npm run new-pack <id>` starts a 4th from it.
 
 ## Links
-- Library page: https://peckyeoklee.github.io/ossuary-/
-- Closet Necromancer: https://peckyeoklee.github.io/ossuary-/costume/
-- Paper Haunt: https://peckyeoklee.github.io/ossuary-/decor/
-- Code: https://github.com/peckyeoklee/ossuary-
+- Library page: https://peckyeoklee.github.io/Ossuarium/
+- Closet Necromancer: https://peckyeoklee.github.io/Ossuarium/costume/
+- Paper Haunt: https://peckyeoklee.github.io/Ossuarium/decor/
+- Code: https://github.com/peckyeoklee/Ossuarium
 
 ## Inspiration
 Every Halloween someone sees a costume or a paper bat and asks "how would I actually make that?" The answer is usually a long video or a forum thread. A flat-pack manual answers it better: a list of what is in the box, then numbered drawings of one part going on at a time. We wanted a machine that writes that manual from a picture, for anything made of parts.

@@ -13,7 +13,7 @@ Every app is built with a relative base (`./`), so `dist/` works at a domain roo
 
 ## GitHub Pages (the static site)
 
-Expected URL: **https://peckyeoklee.github.io/ossuary-/**
+Expected URL: **https://peckyeoklee.github.io/Ossuarium/**
 
 `.github/workflows/pages.yml` runs on every push to `main` (and by hand from the Actions tab). It runs `npm ci`, `npm run check`, `npm run build:site` and publishes `dist/` with `actions/upload-pages-artifact` and `actions/deploy-pages`.
 

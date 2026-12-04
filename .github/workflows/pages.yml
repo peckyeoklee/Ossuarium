@@ -1,7 +1,7 @@
 name: pages
 
 # Builds the library page and both apps (npm run build:site) and publishes dist/ to GitHub Pages:
-# https://peckyeoklee.github.io/ossuary-/ (library), .../costume/ (Closet Necromancer), .../decor/ (Paper Haunt).
+# https://peckyeoklee.github.io/Ossuarium/ (library), .../costume/ (Closet Necromancer), .../decor/ (Paper Haunt).
 # One-time setup by a repo admin: Settings > Pages > Build and deployment > Source: GitHub Actions. See docs/DEPLOY.md.
 # No reader key is used here: the static site reads samples only, and uploads ask for the visitor's own key.
 
