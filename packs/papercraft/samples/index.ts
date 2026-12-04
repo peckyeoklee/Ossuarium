@@ -20,7 +20,7 @@ const seeded = (cents: number, slug: string): Price => ({
 
 export const prices: Record<string, Price> = {
   card: seeded(45, "a4-card-sheet"),
-  "kraft-box": seeded(399, "kraft-gift-box-small"),
+  "gift-box": seeded(399, "cardboard-gift-box-small"),
   "foam-ball": seeded(249, "craft-foam-ball"),
   "googly-eyes": seeded(249, "googly-eyes-pack"),
   "pipe-cleaners": seeded(199, "pipe-cleaners-pack"),

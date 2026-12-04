@@ -14,7 +14,7 @@ export const recipes: Record<string, Recipe> = {
 
 /** A craft supply that can stand in for a part: glue it on instead of cutting and folding it. */
 export const SUPPLIES: Record<PartTool, { key: string; tier: string }> = {
-  body: { key: "kraft-box", tier: "small kraft gift box" },
+  body: { key: "gift-box", tier: "small cardboard gift box" },
   head: { key: "foam-ball", tier: "craft foam ball" },
   horn: { key: "foam-cones", tier: "craft foam cones" },
   eye: { key: "googly-eyes", tier: "googly eyes" },
