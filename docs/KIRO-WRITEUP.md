@@ -6,7 +6,7 @@ This answers the Devpost questions about Kiro. Every file named here is committe
 
 The project has 2 periods.
 
-**Before the rework (up to 4 Dec, 00:29 EST, commit `9ffe19c`).** The first plan, the first steering files, `docs/KIRO-HANDOFF.md`, the first engine and the first apps were written with a mix of tools, including Claude Code. The skeleton spec (`.kiro/specs/skeleton/`), the sourcing spec and server (`.kiro/specs/sourcing-mcp/`, `mcp/sourcing/`) and the hooks file date from this period.
+**Before the rework (up to 4 Dec, 00:29 EST, commit `9ffe19c`).** The first plan, the first steering files, `docs/KIRO-HANDOFF.md`, the first engine and the first apps were written with a mix of tools, including Claude Code. Our Kiro credits took a while to arrive, so some of the earlier work was done with Claude Code; commits with a `Co-Authored-By: Claude` line are from those sessions. The skeleton spec (`.kiro/specs/skeleton/`), the sourcing spec and server (`.kiro/specs/sourcing-mcp/`, `mcp/sourcing/`) and the hooks file date from this period.
 
 **The rework (4 Dec, from commit `a0b157c` at 00:56 EST to `0d658ab` at 10:06 EST, then the Phase 3 sessions).** This ran in **Kiro CLI**. One conductor session read `.kiro/steering/north-star.md` and `docs/KIRO-HANDOFF.md`, then handed each workstream to a Kiro sub-agent. Sub-agents in the same phase ran in parallel, and each owned a disjoint set of files (the ownership table is in `north-star.md`):
 
@@ -114,7 +114,7 @@ Not used. `docs/POWER.md` is an outline of a possible `packsmith` power for the 
 
 ## What was not built in Kiro
 
-- The first plan, the first versions of `north-star.md` and the other steering files, `docs/KIRO-HANDOFF.md`, the pre-rework engine and the pre-rework apps: a mix of tools including Claude Code.
+- The first plan, the first versions of `north-star.md` and the other steering files, `docs/KIRO-HANDOFF.md`, the pre-rework engine and the pre-rework apps: a mix of tools including Claude Code, because our Kiro credits took a while to arrive. Commits with a `Co-Authored-By: Claude` line were made in Claude Code.
 - `mcp/sourcing/` and the hooks file: written before the rework.
 - Sample photos: from Wikimedia Commons under Creative Commons licences, credited in Closet Necromancer.
 - Seeded prices: written by hand for the demo.

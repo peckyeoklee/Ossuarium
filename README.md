@@ -165,7 +165,7 @@ docs/                write-ups, proof outputs, screenshots
 
 ## How Kiro was used
 
-The rework that produced this version ran in Kiro CLI: 1 conductor session handing work to sub-agents in parallel, each owning its own files, with always-on steering in `.kiro/steering/`, 1 spec folder per feature in `.kiro/specs/` (tasks ticked only when the named test passed), and hooks in `.kiro/hooks/skeleton.json` that run the laws and conformance when an agent saves a file in `core/` or `packs/`. Details, with file paths, are in [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md).
+The rework that produced this version ran in Kiro CLI: 1 conductor session handing work to sub-agents in parallel, each owning its own files, with always-on steering in `.kiro/steering/`, 1 spec folder per feature in `.kiro/specs/` (tasks ticked only when the named test passed), and hooks in `.kiro/hooks/skeleton.json` that run the laws and conformance when an agent saves a file in `core/` or `packs/`. Details, with file paths, are in [`docs/KIRO-WRITEUP.md`](docs/KIRO-WRITEUP.md). Our Kiro credits took a while to arrive, so some of the earlier work was done with Claude Code; commits with a `Co-Authored-By: Claude` line are from those sessions.
 
 ## Honesty notes
 
