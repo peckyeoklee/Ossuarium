@@ -1,0 +1,32 @@
+# Tasks: ui
+
+A box is ticked only when its verification ran in the session that wrote the code (4 Dec 2026). Commands are run from the repo root.
+
+- [x] T-1 Tokens and theme: `ui/tokens.css`, `ui/theme.ts`, three accents by `data-accent`. _Requirements: U1.1, U1.2_
+  - Verified: `npx tsc --noEmit -p ui/tsconfig.json` exit 0; screenshot review of `ui/screenshots/preview-desktop.png`, `preview-desktop-pumpkin-top.png`, `manual-cover-candle.png`, `manual-cover-pumpkin.png`.
+- [ ] T-1.1 Reduced-motion check in a browser. _Requirements: U1.3_
+  - Status: code written, not run in a browser with `prefers-reduced-motion: reduce`.
+- [x] T-2 Isometric projection `ui/iso.ts` with unit tests. _Requirements: U5.1, U5.2, U5.3, U3.5_
+  - Verified: `npx vitest run ui`, `ui/iso.test.ts` 14 tests passed.
+- [x] T-3 PriceInfo with plain-word kinds, keyboard, Escape and outside click. _Requirements: U2.4, U2.5_
+  - Verified: `ui/ManualView.test.tsx` price-word and PriceInfo tests passed; `ui/scripts/screens.mjs` printed PASS for all six popover checks.
+- [ ] T-4 Button, Card, Stepper, PhotoPicker automated tests. _Requirements: U2.1, U2.2, U2.3_
+  - Status: components written and shown in the preview (screenshot review of `preview-desktop.png`, `preview-mobile.png`); no automated test, because no DOM test environment is installed. Drag and drop and file upload were not exercised in a browser.
+- [x] T-5 ManualView: cover, In the box, materials, steps, "×N", "no price found", "Diagram unavailable", no engine-speak. _Requirements: U3.1, U3.2, U3.3, U3.4, U3.6, U3.7_
+  - Verified: `ui/ManualView.test.tsx` 13 tests passed; screenshot review of `manual-steps.png` and `manual-in-the-box-popover.png`.
+- [ ] T-5.1 Print button calls `onPrint` or `window.print()`. _Requirements: U3.8_
+  - Status: code written; the click itself was not tested.
+- [x] T-6 Print styles: white pages, dark UI hidden, four steps per page, sources footnote. _Requirements: U4.1, U4.2_
+  - Verified: `print hides the dark UI` and `print uses a white page` PASS in `ui/scripts/screens.mjs`; the four A4 pages of `ui/screenshots/manual-print.pdf` reviewed (cover, In the box with footnote, steps 1–4, steps 5–6). Letter size not printed.
+- [x] T-7 Mobile 390 px. _Requirements: U4.3_
+  - Verified: `no horizontal scroll at 390px (overflow 0px)` PASS; screenshot review of `ui/screenshots/preview-mobile.png`.
+- [x] T-8 Fixture `ui/fixtures.ts` (cardboard bat, seeded demo prices). _Requirements: U6.1_
+  - Verified: fixture tests in `ui/ManualView.test.tsx` passed; `npx tsc --noEmit -p ui/tsconfig.json` exit 0.
+- [x] T-9 Preview page `ui/preview/` with tokens, every component, accent switcher and ManualView. _Requirements: U1.1, U4.3_
+  - Verified: `npm run ui:build` built; `npx vite preview ui/preview --port 4180` served it for `ui/scripts/screens.mjs`.
+- [x] T-10 Lint. 
+  - Verified: `npx eslint ui` exit 0.
+
+## Not done
+- Apps and the library page do not import `ui/` yet (their workstreams own that).
+- Paper Haunt's privacy test forbids `type="file"` in its own source; it should render `PhotoPicker` without `onFile`. Its fonts come from Google Fonts unless it imports the CSS without the `@import` (see design.md, Privacy note).

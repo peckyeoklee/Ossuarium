@@ -1,0 +1,142 @@
+/* Skeleton Key design tokens. Dark crypt base, one accent per surface chosen by data-accent on any ancestor:
+   bone (library), candle (Closet Necromancer), pumpkin (Paper Haunt). */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* crypt base */
+  --sk-bg: #0e0c0a;
+  --sk-bg-raised: #14110e;
+  --sk-surface: #1b1814;
+  --sk-surface-2: #23201b;
+  --sk-line: #3a332b;
+  --sk-line-soft: #29241f;
+  --sk-bone: #ede5d3;
+  --sk-dust: #a99f8d;
+  --sk-faint: #7a7064;
+  --sk-danger: #e8735f;
+  --sk-ok: #9cc08f;
+
+  /* paper (the manual sheet) */
+  --sk-paper: #fdfcf8;
+  --sk-paper-2: #f3f1ea;
+  --sk-ink: #141210;
+  --sk-ink-2: #4b4741;
+  --sk-ink-3: #85807a;
+  --sk-rule: #dcd7cc;
+  --sk-art-old: #b8b4ad;
+  --sk-art-shade-1: #ecebe7;
+  --sk-art-shade-2: #d6d4cf;
+
+  /* type */
+  --sk-font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sk-font-body: "Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sk-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sk-text-xs: 0.75rem;
+  --sk-text-sm: 0.875rem;
+  --sk-text-md: 1rem;
+  --sk-text-lg: 1.125rem;
+  --sk-text-xl: 1.375rem;
+  --sk-text-2xl: 1.75rem;
+  --sk-text-3xl: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
+  --sk-text-4xl: clamp(2.3rem, 1.6rem + 3vw, 3.5rem);
+  --sk-leading: 1.5;
+  --sk-leading-tight: 1.15;
+
+  /* space, radius, elevation */
+  --sk-space-1: 0.25rem;
+  --sk-space-2: 0.5rem;
+  --sk-space-3: 0.75rem;
+  --sk-space-4: 1rem;
+  --sk-space-5: 1.5rem;
+  --sk-space-6: 2rem;
+  --sk-space-7: 3rem;
+  --sk-space-8: 4.5rem;
+  --sk-radius-sm: 6px;
+  --sk-radius-md: 10px;
+  --sk-radius-lg: 16px;
+  --sk-radius-pill: 999px;
+  --sk-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --sk-shadow-sheet: 0 2px 0 rgb(0 0 0 / 0.25), 0 24px 60px -24px rgb(0 0 0 / 0.85);
+
+  /* motion */
+  --sk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sk-dur: 160ms;
+  --sk-dur-slow: 280ms;
+
+  /* default accent: bone */
+  --sk-accent: #e9dfc8;
+  --sk-accent-strong: #fff7e6;
+  --sk-accent-ink: #17140f;
+  --sk-accent-soft: rgb(233 223 200 / 0.1);
+  --sk-accent-on-paper: #1a1712;
+
+  --sk-focus-ring: 0 0 0 2px var(--sk-bg), 0 0 0 4px var(--sk-accent);
+}
+
+[data-accent="bone"] {
+  --sk-accent: #e9dfc8;
+  --sk-accent-strong: #fff7e6;
+  --sk-accent-ink: #17140f;
+  --sk-accent-soft: rgb(233 223 200 / 0.1);
+  --sk-accent-on-paper: #1a1712;
+}
+[data-accent="candle"] {
+  --sk-accent: #e9b34a;
+  --sk-accent-strong: #f7cd73;
+  --sk-accent-ink: #1e1404;
+  --sk-accent-soft: rgb(233 179 74 / 0.13);
+  --sk-accent-on-paper: #8a5a00;
+}
+[data-accent="pumpkin"] {
+  --sk-accent: #f27a2c;
+  --sk-accent-strong: #ff9b56;
+  --sk-accent-ink: #1f0c02;
+  --sk-accent-soft: rgb(242 122 44 / 0.13);
+  --sk-accent-on-paper: #b5470a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sk-dur: 0ms;
+    --sk-dur-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--sk-bg);
+  color: var(--sk-bone);
+  font-family: var(--sk-font-body);
+  font-size: var(--sk-text-md);
+  line-height: var(--sk-leading);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--sk-focus-ring);
+  border-radius: var(--sk-radius-sm);
+}
+::selection {
+  background: var(--sk-accent);
+  color: var(--sk-accent-ink);
+}
