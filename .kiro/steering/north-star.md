@@ -76,6 +76,32 @@ Laws (add them to the conformance suite and run them with fast-check):
 5. The same input always gives the same manual.
 6. `inTheBox` has exactly one line per included part.
 
+## Shapes and placement contract (added 4 Dec, 02:20)
+Plain boxes stacked on top of each other make every object look like a robot. A pumpkin must read as round, a hat as a cone on a disc, and bat wings must stick out of the sides. Extend `Shape` in `core/types.ts`. Everything new is optional, so existing packs keep working unchanged:
+
+```ts
+export type Primitive = "box" | "cylinder" | "cone" | "sphere" | "wedge" | "pyramid" | "cutout";
+export type Anchor = "top" | "bottom" | "left" | "right" | "front" | "back";
+export interface Shape {
+  w: number; h: number; d: number;     // still the bounding box, in relative units
+  kind?: Primitive;                    // default "box"
+  axis?: "x" | "y" | "z";              // cylinder/cone/wedge/pyramid orientation; default "y" (points up)
+  outline?: [number, number][];        // cutout only: silhouette in 0..1 of w×h, extruded by d
+  anchor?: Anchor;                     // which face of the parent it attaches to; default "top"
+  at?: [number, number];               // position on that face, -1..1 per axis; default centred
+  mirror?: boolean;                    // copies on left/right/front/back anchors go to opposite faces (two wings, two arms)
+}
+// Solid gains: kind, axis, outline (copied from the shape). center and size stay the bounding box.
+```
+Rules:
+- `center` and `size` remain the bounding box, so the existing contact and touch laws still hold.
+- `measure()` uses the real primitive's surface area and volume (cylinder, cone, sphere and so on), so recipe quantities stay honest.
+- Children on a side anchor sit flush against that face. Copies with `mirror` alternate left/right (or front/back).
+- Primitive geometry goes in a new `core/shapes.ts`, so `core/model.ts` stays at 120 lines or fewer.
+- `ui/iso.ts` draws every primitive as a low-poly mesh (cylinder and cone with 12 segments, sphere about 8×6) in the same black line-art style. Faces are sorted back to front, with a bold silhouette and light inner edges, and the explode arrow still works.
+
+New laws: every primitive's solid fits inside its bounding box; mirrored copies are symmetric about the parent; each side-anchored child touches its parent's matching face; `measure` is positive and no larger than the box's own area or volume.
+
 ## Design rules
 - One shared design system lives in `ui/` (tokens plus React components). The library page and both apps import it. The base is a dark crypt palette with one accent per surface: bone white for the library, candle gold for Closet Necromancer, pumpkin orange for Paper Haunt.
 - `ui/ManualView` renders a manual. It prints on white A4 or Letter pages with black line-art isometric box diagrams: earlier parts in light grey, the new part bold, large step numbers, and "×2" callouts. Keep the text short.
