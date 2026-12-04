@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Solid } from "../core/types";
 import { batManual } from "./fixtures";
-import { fit, isoScene, project } from "./iso";
-import type { Pt, ViewBox } from "./iso";
+import { MIN_SIZE, cleanOutline, fit, isoScene, project } from "./iso";
+import type { IsoBox, Pt, ViewBox } from "./iso";
+import type { Axis, Primitive } from "../core/types";
 
 const box = (partId: string, center: [number, number, number], size: [number, number, number], copy = 0): Solid => ({ partId, copy, center, size });
 const inside = (p: Pt, v: ViewBox) => p[0] >= v.x - 1e-9 && p[0] <= v.x + v.w + 1e-9 && p[1] >= v.y - 1e-9 && p[1] <= v.y + v.h + 1e-9;
@@ -40,12 +41,16 @@ describe("isoScene", () => {
     expect(b.boxes.map((x) => x.key)).toEqual(a.boxes.map((x) => x.key));
   });
 
-  it("draws three visible faces per box, each a quadrilateral", () => {
-    const s = isoScene(lastScene.solids);
+  it("draws three visible faces per box, each a quadrilateral, with a bold outline and the light Y inside", () => {
+    const s = isoScene(lastScene.solids, { minSize: 0 });
     expect(s.boxes).toHaveLength(lastScene.solids.length);
     for (const b of s.boxes) {
-      expect(b.faces.map((f) => f.kind)).toEqual(["left", "right", "top"]);
+      expect(b.kind).toBe("box");
+      expect([...b.faces.map((f) => f.kind)].sort()).toEqual(["left", "right", "top"]);
       for (const f of b.faces) expect(f.points).toHaveLength(4);
+      expect(b.outline).toHaveLength(6);
+      expect(b.faces.flatMap((f) => f.creases)).toHaveLength(3);
+      expect(b.faces.flatMap((f) => f.edges)).toHaveLength(0);
     }
   });
 
@@ -71,8 +76,8 @@ describe("isoScene", () => {
     const byKey = new Map(still.boxes.map((b) => [b.key, b]));
     for (const b of moved.boxes) {
       const before = byKey.get(b.key)!;
-      const dy = b.faces[2]!.points[0]![1] - before.faces[2]!.points[0]![1];
-      const dx = b.faces[2]!.points[0]![0] - before.faces[2]!.points[0]![0];
+      const dy = b.outline![0]![1] - before.outline![0]![1];
+      const dx = b.outline![0]![0] - before.outline![0]![0];
       if (b.partId === "wing") {
         expect(dx).toBeCloseTo(0, 6);
         expect(dy).toBeCloseTo(-70, 6);
@@ -116,5 +121,176 @@ describe("isoScene", () => {
     const s = isoScene([]);
     expect(s.boxes).toEqual([]);
     expect(s.viewBox).toEqual({ x: 0, y: 0, w: 100, h: 100 });
+  });
+});
+
+// ---------- primitives ----------
+const KINDS: Primitive[] = ["box", "cylinder", "cone", "sphere", "wedge", "pyramid", "cutout"];
+const AXES: Axis[] = ["x", "y", "z"];
+const GHOST: [number, number][] = [[0.5, 0], [0.9, 0.2], [1, 1], [0.75, 0.85], [0.5, 1], [0.25, 0.85], [0, 1], [0.1, 0.2]];
+const prim = (kind: Primitive, axis: Axis = "y", center: [number, number, number] = [0, 40, 0], size: [number, number, number] = [60, 80, 50], partId: string = kind): Solid => ({
+  partId,
+  copy: 0,
+  center,
+  size,
+  kind,
+  axis,
+  ...(kind === "cutout" ? { outline: GHOST } : {}),
+});
+const drawn = (b: IsoBox): Pt[] => [...b.faces.flatMap((f) => [...f.points, ...f.creases.flat(), ...f.edges.flat()]), ...(b.outline ?? [])];
+/** screen bounds of the projected corners of a solid's bounding box. */
+function boxBounds(s: Solid, offset: [number, number, number] = [0, 0, 0]): ViewBox {
+  const pts: Pt[] = [];
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) {
+    pts.push(project([s.center[0] + offset[0] + (dx * s.size[0]) / 2, s.center[1] + offset[1] + (dy * s.size[1]) / 2, s.center[2] + offset[2] + (dz * s.size[2]) / 2]));
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+}
+const within = (p: Pt, v: ViewBox) => p[0] >= v.x - 0.011 && p[0] <= v.x + v.w + 0.011 && p[1] >= v.y - 0.011 && p[1] <= v.y + v.h + 0.011;
+
+describe("primitives", () => {
+  it.each(KINDS.flatMap((k) => AXES.map((a) => [k, a] as const)))("draws a %s along %s with visible faces and a bold silhouette", (kind, axis) => {
+    const [b] = isoScene([prim(kind, axis)]).boxes;
+    expect(b!.kind).toBe(kind);
+    expect(b!.faces.length).toBeGreaterThan(0);
+    for (const f of b!.faces) expect(f.points.length).toBeGreaterThanOrEqual(3);
+    if (kind === "cutout") {
+      expect(b!.outline).toBeNull();
+      expect(b!.faces.flatMap((f) => f.edges).length).toBeGreaterThan(0);
+    } else {
+      expect(b!.outline!.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(KINDS.flatMap((k) => AXES.map((a) => [k, a] as const)))("keeps every projected point of a %s along %s inside its projected bounding box", (kind, axis) => {
+    const solids = [prim(kind, axis, [10, 40, -5], [70, 90, 40]), prim("box", "y", [0, 200, 0], [6, 6, 6], "tiny")];
+    const s = isoScene(solids, { minSize: 0 });
+    const b = s.boxes.find((x) => x.partId === kind)!;
+    const bb = boxBounds(solids[0]!);
+    for (const p of drawn(b)) expect(within(p, bb)).toBe(true);
+  });
+
+  it("draws a box exactly as its bounding box: the outline spans the projected box", () => {
+    const s = prim("box", "y", [5, 40, -3], [60, 80, 50]);
+    const [b] = isoScene([s]).boxes;
+    const xs = b!.outline!.map((p) => p[0]), ys = b!.outline!.map((p) => p[1]);
+    const bb = boxBounds(s);
+    expect(Math.min(...xs)).toBeCloseTo(bb.x, 1);
+    expect(Math.max(...ys)).toBeCloseTo(bb.y + bb.h, 1);
+    expect(Math.min(...ys)).toBeCloseTo(bb.y, 1);
+  });
+
+  it("uses 12 segments for a cylinder and an 8 × 6 mesh for a sphere", () => {
+    const hull = (k: Primitive) => isoScene([prim(k, "y", [0, 0, 0], [60, 60, 60])]).boxes[0]!;
+    // a cylinder seen from above shows its 12-sided top cap
+    expect(hull("cylinder").faces.some((f) => f.points.length === 12)).toBe(true);
+    // the visible half of an 8 × 6 sphere: never more than its 48 faces
+    expect(hull("sphere").faces.length).toBeGreaterThan(10);
+    expect(hull("sphere").faces.length).toBeLessThanOrEqual(48);
+  });
+
+  it("draws no line on the smooth seams of curved meshes, only on real creases", () => {
+    const at = (k: Primitive) => isoScene([prim(k, "y", [0, 0, 0], [60, 60, 60])]).boxes[0]!.faces.flatMap((f) => f.creases);
+    expect(at("sphere")).toHaveLength(0);
+    expect(at("cone")).toHaveLength(0);
+    // a cylinder's only light line is the front of its top rim: no vertical side seams
+    const cyl = at("cylinder");
+    expect(cyl.length).toBeGreaterThan(0);
+    for (const [a, b] of cyl) expect(Math.abs(a[0] - b[0])).toBeGreaterThan(0.5);
+  });
+
+  it("is deterministic for every primitive", () => {
+    const solids = KINDS.map((k, i) => prim(k, AXES[i % 3]!, [i * 80, 40, 0], [60, 80, 50]));
+    const a = JSON.stringify(isoScene(solids, { highlight: ["cone"], explode: [0, 50, 0] }));
+    const b = JSON.stringify(isoScene(solids.map((s) => ({ ...s })).reverse(), { highlight: ["cone"], explode: [0, 50, 0] }));
+    expect(b).toBe(a);
+  });
+
+  it("paints back to front across primitives: a sphere on a cylinder after it, a cone in front after the sphere", () => {
+    const solids = [
+      prim("sphere", "y", [0, 130, 0], [60, 60, 60]),
+      prim("cylinder", "y", [0, 50, 0], [80, 100, 80]),
+      prim("cone", "y", [0, 130, 70], [30, 40, 30]),
+    ];
+    const order = isoScene(solids).boxes.map((b) => b.partId);
+    expect(order).toEqual(["cylinder", "sphere", "cone"]);
+  });
+
+  it("orders the faces of a cutout back to front: its front face comes last", () => {
+    const [b] = isoScene([prim("cutout", "y", [0, 40, 0], [80, 80, 20])]).boxes;
+    const last = b!.faces[b!.faces.length - 1]!;
+    expect(last.points).toHaveLength(GHOST.length);
+    expect(last.kind).toBe("left");
+  });
+
+  it("falls back to a box for a cutout with a bad outline", () => {
+    const bad: ([number, number][] | undefined)[] = [undefined, [], [[0, 0], [1, 1]], [[0, 0], [0.5, 0.5], [1, 1]], [[0, 0], [1, 0], [Number.NaN, 1]], [[0.2, 0.2], [0.2, 0.2], [0.2, 0.2]]];
+    for (const outline of bad) {
+      expect(cleanOutline(outline)).toBeNull();
+      const [b] = isoScene([{ partId: "cape", copy: 0, center: [0, 40, 0], size: [60, 80, 10], kind: "cutout", outline }]).boxes;
+      expect(b!.kind).toBe("box");
+      expect(b!.faces).toHaveLength(3);
+      expect(b!.outline).toHaveLength(6);
+    }
+    expect(cleanOutline([[0, 0], [1, 0], [1, 1], [0, 0]])).toHaveLength(3); // a closing repeat is dropped
+  });
+
+  it("explode moves only the highlighted solids, for every primitive", () => {
+    const solids = KINDS.map((k, i) => prim(k, "y", [i * 90, 40, 0], [60, 80, 50]));
+    for (const kind of KINDS) {
+      const still = isoScene(solids, { highlight: [kind] });
+      const moved = isoScene(solids, { highlight: [kind], explode: [0, 60, 0] });
+      expect(moved.arrows).toHaveLength(1);
+      for (const b of moved.boxes) {
+        const before = still.boxes.find((x) => x.key === b.key)!;
+        const dy = b.faces[0]!.points[0]![1] - before.faces[0]!.points[0]![1];
+        if (b.partId === kind) expect(dy).toBeCloseTo(-60, 1);
+        else expect(b.faces).toEqual(before.faces);
+      }
+    }
+  });
+});
+
+describe("minimum drawn size", () => {
+  const body = prim("cylinder", "y", [0, 100, 0], [200, 200, 200], "body");
+  const eye = prim("sphere", "y", [-40, 150, 100], [6, 6, 2], "eye");
+  const side = (b: IsoBox) => {
+    const pts = drawn(b);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  };
+
+  it("enlarges a tiny solid about its centre to MIN_SIZE of the drawing and leaves a large one unchanged", () => {
+    const s = isoScene([body, eye], { highlight: ["eye"] });
+    const big = s.boxes.find((b) => b.partId === "body")!, small = s.boxes.find((b) => b.partId === "eye")!;
+    expect(big.scale).toBe(1);
+    expect(small.scale).toBeGreaterThan(1);
+    const plain = isoScene([body, eye], { minSize: 0 });
+    const all = plain.boxes.flatMap(drawn);
+    const longer = Math.max(Math.max(...all.map((p) => p[0])) - Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1])) - Math.min(...all.map((p) => p[1])));
+    expect(side(small)).toBeCloseTo(MIN_SIZE * longer, 0);
+    // about its own centre
+    const c = project(eye.center);
+    const b = s.boxes.find((x) => x.partId === "eye")!.outline!;
+    const xs = b.map((p) => p[0]), ys = b.map((p) => p[1]);
+    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(c[0], 0);
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(c[1], 0);
+    // the large solid is drawn exactly as without the rule
+    expect(isoScene([body, eye], { highlight: ["eye"], minSize: 0 }).boxes.find((x) => x.partId === "body")).toEqual(big);
+  });
+
+  it("never shrinks anything, and minSize 0 turns it off", () => {
+    const s = isoScene([body, eye], { minSize: 0 });
+    for (const b of s.boxes) expect(b.scale).toBe(1);
+    const huge = isoScene([body, eye], { minSize: 0.9 });
+    for (const b of huge.boxes) expect(b.scale).toBeGreaterThanOrEqual(1);
+    expect(huge.boxes.find((b) => b.partId === "eye")!.scale).toBeGreaterThan(isoScene([body, eye]).boxes.find((b) => b.partId === "eye")!.scale);
+  });
+
+  it("enlarges the bat fixture's fangs but not its body", () => {
+    const s = isoScene(lastScene.solids);
+    expect(s.boxes.find((b) => b.key === "fang#0")!.scale).toBeGreaterThan(1);
+    expect(s.boxes.find((b) => b.key === "body#0")!.scale).toBe(1);
   });
 });

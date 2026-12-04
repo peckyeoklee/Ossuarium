@@ -3,10 +3,11 @@
 // The manual laws (Instruct) are fast-check properties over samples, confirmations, skill, budget, maxMakes and own.
 import fc from "fast-check";
 import { createSession } from "../engine";
-import { buildModel } from "../model";
-import { validateRaw, type Pack, type Sample } from "../pack";
+import { buildModel, shapeOf } from "../model";
+import { measure, validateRaw, type Pack, type Sample } from "../pack";
+import { ANCHORS, boundsOf, faceFor, isSideAnchor, PRIMITIVES, primitiveMesh } from "../shapes";
 import { enumerate, model } from "../steps";
-import type { Option, Part, Plan, Settings, Skill, Solid } from "../types";
+import type { Anchor, Model, Option, Part, Plan, Settings, Shape, Shapes, Skill, Solid } from "../types";
 
 export interface Law {
   id: string;
@@ -193,6 +194,157 @@ const manualLaws: Law[] = [
       }
       return out;
     },
+  },
+];
+
+// ---- shape laws: each runs on every sample's own model, then as a fast-check property where one part of a sample
+// takes a random primitive, size, anchor, `at`, mirror and copy count (fixed seed, so conformance is repeatable).
+interface ShapeCase {
+  sample: number;
+  part: number;
+  shape: Shape;
+  copies: number;
+}
+const ANCHOR_IDS = Object.keys(ANCHORS) as Anchor[];
+const unit = fc.double({ min: 0, max: 1, noNaN: true });
+const arbShape: fc.Arbitrary<Shape> = fc.record(
+  {
+    w: fc.double({ min: 0.05, max: 12, noNaN: true }),
+    h: fc.double({ min: 0.05, max: 12, noNaN: true }),
+    d: fc.double({ min: 0.05, max: 12, noNaN: true }),
+    kind: fc.constantFrom(...PRIMITIVES),
+    axis: fc.constantFrom("x" as const, "y" as const, "z" as const),
+    outline: fc.array(fc.tuple(unit, unit), { minLength: 3, maxLength: 12 }),
+    anchor: fc.constantFrom(...ANCHOR_IDS),
+    at: fc.tuple(fc.double({ min: -1, max: 1, noNaN: true }), fc.double({ min: -1, max: 1, noNaN: true })),
+    mirror: fc.boolean(),
+  },
+  { requiredKeys: ["w", "h", "d", "anchor", "mirror"] },
+);
+function shapeCase(pack: Pack): fc.Arbitrary<ShapeCase> {
+  return fc.nat({ max: pack.samples.length - 1 }).chain((i) =>
+    fc.record({ sample: fc.constant(i), part: fc.nat({ max: Math.max(0, pack.samples[i]!.reading.length - 1) }), shape: arbShape, copies: fc.integer({ min: 1, max: 4 }) }),
+  );
+}
+type ShapeCheck = (m: Model, parts: Part[], shapes: Shapes, where: string) => string[];
+function shapeLaw(pack: Pack, check: ShapeCheck): string[] {
+  const build = (parts: Part[]) => buildModel(parts, pack.shapes, { heightMm: 300 }, pack.realise);
+  const own = pack.samples.flatMap((s) => check(build(s.reading), s.reading, pack.shapes, s.id));
+  if (own.length) return own;
+  const out = fc.check(
+    fc.property(shapeCase(pack), (c) => {
+      const reading = pack.samples[c.sample]!.reading;
+      if (reading.length === 0) return;
+      const parts = reading.map((p, j) => (j === c.part ? { ...p, shape: c.shape, copies: c.copies } : p));
+      const v = check(build(parts), parts, pack.shapes, `${pack.samples[c.sample]!.id} with ${parts[c.part]!.id} changed`);
+      if (v.length) throw new Error(v.join("; "));
+    }),
+    { numRuns: 80, seed: 20261204 },
+  );
+  if (!out.failed) return [];
+  const why = out.errorInstance instanceof Error ? out.errorInstance.message : String(out.errorInstance);
+  return [`${why} (case ${JSON.stringify(out.counterexample?.[0])})`];
+}
+/** The nearest ancestor with a solid (a part with no solid hands its children up). */
+function solidAncestor(parts: Part[], shapes: Shapes, p: Part): Part | null {
+  const byId = new Map(parts.map((x) => [x.id, x]));
+  for (let up = p.parent; up !== null; up = byId.get(up)!.parent) if (shapeOf(byId.get(up)!, shapes) !== null) return byId.get(up)!;
+  return null;
+}
+/** The face a part was put on: its anchor, flipped when that is the parent's face glued to the grandparent. */
+function placedAnchor(parts: Part[], shapes: Shapes, p: Part): Anchor {
+  const sh = shapeOf(p, shapes);
+  const up = solidAncestor(parts, shapes, p);
+  const glued = !up || !solidAncestor(parts, shapes, up) || sideMirrored(shapeOf(up, shapes), up.copies) ? null : ANCHORS[placedAnchor(parts, shapes, up)].opposite;
+  const a = faceFor(sh?.anchor ?? "top", glued);
+  if (!sh?.mirror || !isSideAnchor(a)) return a;
+  // mirrored siblings of one category alternate faces, like copies
+  const twins = parts.filter((q) => q.category === p.category && solidAncestor(parts, shapes, q) === up && shapeOf(q, shapes)?.mirror);
+  return twins.indexOf(p) % 2 === 1 ? ANCHORS[a].opposite : a;
+}
+function solidParent(m: Model, parts: Part[], shapes: Shapes, p: Part): { c: number[]; s: number[] } | null {
+  const up = solidAncestor(parts, shapes, p);
+  const own = up ? m.solids.filter((s) => s.partId === up.id) : [];
+  return own.length ? boundsOf(own) : null;
+}
+const sideMirrored = (sh: Shape | null, copies: number): sh is Shape => !!sh?.mirror && isSideAnchor(sh.anchor ?? "top") && copies > 1;
+
+const shapeLaws: Law[] = [
+  {
+    id: "law-primitive-fits-its-box",
+    check: (pack) =>
+      shapeLaw(pack, (m, _parts, _shapes, where) =>
+        m.solids.flatMap((s) => {
+          const slack = 1e-6 * Math.max(1, ...s.size);
+          const outside = primitiveMesh(s).vertices.find((v) => v.some((x, i) => Math.abs(x - s.center[i]!) > s.size[i]! / 2 + slack));
+          return outside ? [`${where}: ${s.kind ?? "box"} ${s.partId}#${s.copy} has a vertex ${outside.map((x) => x.toFixed(2)).join(",")} outside its box`] : [];
+        }),
+      ),
+  },
+  {
+    id: "law-measure-within-box",
+    check: (pack) =>
+      shapeLaw(pack, (m, _parts, _shapes, where) =>
+        m.solids.flatMap((s) => {
+          const box = { ...s, kind: "box" as const };
+          return (["area", "volume"] as const).flatMap((per) => {
+            const v = measure(s, per);
+            const max = measure(box, per);
+            return v > 0 && v <= max * (1 + 1e-9) ? [] : [`${where}: ${s.kind ?? "box"} ${s.partId}#${s.copy} ${per} ${v} is not in (0, ${max}]`];
+          });
+        }),
+      ),
+  },
+  {
+    id: "law-mirror-copies-symmetric",
+    check: (pack) =>
+      shapeLaw(pack, (m, parts, shapes, where) =>
+        parts.flatMap((p) => {
+          const sh = shapeOf(p, shapes);
+          const region = solidParent(m, parts, shapes, p);
+          if (!sideMirrored(sh, p.copies) || !region) return [];
+          const n = ANCHORS[placedAnchor(parts, shapes, p)].axis;
+          const own = m.solids.filter((s) => s.partId === p.id);
+          const out: string[] = [];
+          for (let k = 0; k + 1 < own.length; k += 2) {
+            const [a, b] = [own[k]!, own[k + 1]!];
+            const twin = [0, 1, 2].every((i) => Math.abs((i === n ? 2 * region.c[i]! - a.center[i]! : a.center[i]!) - b.center[i]!) <= 1 && Math.abs(a.size[i]! - b.size[i]!) <= 1e-6);
+            if (!twin) out.push(`${where}: copies ${k} and ${k + 1} of ${p.id} are not mirror images about the parent`);
+          }
+          return out;
+        }),
+      ),
+  },
+  {
+    id: "law-side-anchor-touches-face",
+    check: (pack) =>
+      shapeLaw(pack, (m, parts, shapes, where) =>
+        parts.flatMap((p) => {
+          const sh = shapeOf(p, shapes);
+          const region = solidParent(m, parts, shapes, p);
+          const anchor = placedAnchor(parts, shapes, p);
+          if (!sh || !isSideAnchor(anchor) || !region) return [];
+          const f = ANCHORS[anchor];
+          const mirrored = sideMirrored(sh, p.copies);
+          const out: string[] = [];
+          const own = m.solids.filter((s) => s.partId === p.id);
+          own.forEach((s, i) => {
+            const sign = mirrored && i % 2 === 1 ? -f.sign : f.sign;
+            const near = s.center[f.axis] - (sign * s.size[f.axis]) / 2;
+            const face = region.c[f.axis]! + (sign * region.s[f.axis]!) / 2;
+            if (Math.abs(near - face) > 2) out.push(`${where}: ${p.id}#${s.copy} is ${Math.abs(near - face).toFixed(1)} mm off its parent's ${sign === f.sign ? anchor : f.opposite} face`);
+          });
+          // a row of siblings without `at` may overhang the face (model.ts shortcut); the row as a whole must overlap it
+          const up = solidAncestor(parts, shapes, p);
+          const row = sh.at ? [p] : parts.filter((q) => solidAncestor(parts, shapes, q) === up && shapeOf(q, shapes) && !shapeOf(q, shapes)!.at && placedAnchor(parts, shapes, q) === anchor);
+          const group = boundsOf(m.solids.filter((s) => row.some((q) => q.id === s.partId)));
+          for (const i of [f.u, f.v]) {
+            const gap = Math.abs(group.c[i]! - region.c[i]!) - (group.s[i]! + region.s[i]!) / 2;
+            if (own.length && gap > 2) out.push(`${where}: ${p.id} lies ${gap.toFixed(1)} mm beside its parent's ${anchor} face`);
+          }
+          return out;
+        }),
+      ),
   },
 ];
 
@@ -401,8 +553,11 @@ const laws: Law[] = [
       const out: string[] = [];
       for (const sample of pack.samples) {
         const m = buildModel(sample.reading, pack.shapes, { heightMm: 300 }, pack.realise);
+        // the overall vertical extent (a bottom anchor may hang below the root), standing on y = 0
         const top = Math.max(0, ...m.solids.map((s) => s.center[1] + s.size[1] / 2));
-        if (m.solids.length > 0 && Math.abs(top - 300) > 3) out.push(`${sample.id}: height ${top} is not within 1% of 300`);
+        const bottom = Math.min(0, ...m.solids.map((s) => s.center[1] - s.size[1] / 2));
+        if (m.solids.length > 0 && Math.abs(top - bottom - 300) > 3) out.push(`${sample.id}: height ${top - bottom} is not within 1% of 300`);
+        if (m.solids.length > 0 && Math.abs(bottom) > 1e-6) out.push(`${sample.id}: the model does not stand on y = 0 (lowest point ${bottom})`);
         for (const p of sample.reading.filter((x) => x.copies > 1)) {
           const own = m.solids.filter((s) => s.partId === p.id);
           const mid = own.reduce((s, o) => s + o.center[2], 0) / own.length;
@@ -424,7 +579,7 @@ const laws: Law[] = [
       for (const sample of pack.samples) {
         const key = (m: ReturnType<typeof buildModel>) => m.solids.map((s) => `${s.partId}#${s.copy}:${[...s.center, ...s.size].map((v) => v.toFixed(3)).join(",")}`).sort().join("|");
         const base = key(buildModel(sample.reading, pack.shapes, { heightMm: 300 }));
-        const scaled = Object.fromEntries(Object.entries(pack.shapes).map(([c, sh]) => [c, sh && { w: sh.w * 3, h: sh.h * 3, d: sh.d * 3 }]));
+        const scaled = Object.fromEntries(Object.entries(pack.shapes).map(([c, sh]) => [c, sh && { ...sh, w: sh.w * 3, h: sh.h * 3, d: sh.d * 3 }]));
         if (key(buildModel(sample.reading, scaled, { heightMm: 300 })) !== base) out.push(`${sample.id}: scaling priors changes the model`);
       }
       return out;
@@ -437,4 +592,4 @@ function gap(a: Solid, b: Solid): number {
   return Math.hypot(g[0]!, g[1]!, g[2]!);
 }
 
-export const allLaws = [...laws, ...manualLaws];
+export const allLaws = [...laws, ...shapeLaws, ...manualLaws];

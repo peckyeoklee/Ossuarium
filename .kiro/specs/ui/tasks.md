@@ -7,7 +7,13 @@ A box is ticked only when its verification ran in the session that wrote the cod
 - [ ] T-1.1 Reduced-motion check in a browser. _Requirements: U1.3_
   - Status: code written, not run in a browser with `prefers-reduced-motion: reduce`.
 - [x] T-2 Isometric projection `ui/iso.ts` with unit tests. _Requirements: U5.1, U5.2, U5.3, U3.5_
-  - Verified: `npx vitest run ui`, `ui/iso.test.ts` 14 tests passed.
+  - Verified: `npx vitest run ui`, `ui/iso.test.ts` passed (re-run with the primitives work, see T-2.1).
+- [x] T-2.1 Primitives in `ui/iso.ts` and `ui/IsoDiagram.tsx`: box, cylinder, cone, sphere, wedge, pyramid, cutout (with the box fallback), bold silhouette, light creases, no seam lines, explode for every primitive. _Requirements: U5.4, U5.5, U5.6, U5.7, U5.8_
+  - Verified: `npx vitest run ui/` 80 tests passed (ui/iso.test.ts and ui/ManualView.test.tsx); screenshot review of `ui/screenshots/primitives.png` (2x) and `manual-steps.png`, `manual-print.png`.
+- [x] T-2.2 Minimum drawn size (5 % of the drawing's longer side, about the solid's centre, never shrinks). _Requirements: U5.9_
+  - Verified: the three `minimum drawn size` tests in `ui/iso.test.ts` passed; the enlarged eyes are visible in the bat card of `primitives.png`.
+- [x] T-2.3 Preview "Primitives" section (`ui/preview/primitives.ts`, hand-placed solids) and `primitives.png` in `ui/scripts/screens.mjs`. _Requirements: U5.4_
+  - Verified: `npm run ui:build` built; `npx vite preview ui/preview --port 4181`; `npx -y -p playwright@1.57.0 node ui/scripts/screens.mjs http://localhost:4181/` printed PASS for all 10 checks, including `primitives gallery draws faces`.
 - [x] T-3 PriceInfo with plain-word kinds, keyboard, Escape and outside click. _Requirements: U2.4, U2.5_
   - Verified: `ui/ManualView.test.tsx` price-word and PriceInfo tests passed; `ui/scripts/screens.mjs` printed PASS for all six popover checks.
 - [ ] T-4 Button, Card, Stepper, PhotoPicker automated tests. _Requirements: U2.1, U2.2, U2.3_
@@ -28,5 +34,7 @@ A box is ticked only when its verification ran in the session that wrote the cod
   - Verified: `npx eslint ui` exit 0.
 
 ## Not done
+- `ui/fixtures.ts` is still the hand-placed box bat; it is regenerated from real engine output by workstream 1C (requirement 7), not by the ui spec.
+- The cutout outline convention (origin top-left, v down) must match what `core/shapes.ts` produces; check it when the fixture is regenerated.
 - Apps and the library page do not import `ui/` yet (their workstreams own that).
 - Paper Haunt's privacy test forbids `type="file"` in its own source; it should render `PhotoPicker` without `onFile`. Its fonts come from Google Fonts unless it imports the CSS without the `@import` (see design.md, Privacy note).

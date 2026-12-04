@@ -69,6 +69,7 @@ export function buildModel(parts: Part[], priors: Shapes, s: { heightMm: number 
 5. Contact: slide a child along its joint normal until it touches the parent within 2 mm.
 6. `shape: null` parts get no solid (glue, finish).
 Laws (conformance, in `core/conformance/laws.ts`): every part copy has one solid; every non-root solid touches its parent within 2 mm; no centre inside another solid; height within 1% of target; mirror copies symmetric within 1 mm; translation and scale invariance; tree check. Dropped from the old picture-to-model laws: long-axis within 15 degrees and projection IoU 0.8 (they need outlines and axis rules, not in the skeleton).
+Shapes and placement (R13): the primitives, the anchor table and the placement maths are in `.kiro/specs/shapes/design.md`. The geometry lives in `core/shapes.ts` so `core/model.ts` stays within budget; children sit flush on their anchor face (default top, which keeps the layout above), and the height is the full vertical extent with the model standing on y = 0.
 `shape: null` and `covers` are in scope but low confidence: they are the first things to cut at the freeze.
 
 ## Decision passes (`core/decide.ts`, replaces `solver.ts`)

@@ -1,9 +1,10 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Price } from "../../core/types";
-import { ACCENTS, ACCENT_SURFACE, Button, Card, HowBadge, ManualView, PhotoPicker, PriceInfo, Stepper, money, setAccent } from "../index";
+import { ACCENTS, ACCENT_SURFACE, Button, Card, HowBadge, IsoDiagram, ManualView, PhotoPicker, PriceInfo, Stepper, money, setAccent } from "../index";
 import type { Accent } from "../index";
 import { batManual, batManualNoModel } from "../fixtures";
+import { COMPOSITES, PRIMITIVE_CARDS } from "./primitives";
 import { SAMPLES } from "./samples";
 import "./preview.css";
 
@@ -217,6 +218,34 @@ function App() {
               {sample === "upload" ? `Chosen: your picture "${file ?? ""}" (it stays in this browser).` : `Chosen sample: ${SAMPLES.find((s) => s.id === sample)?.label ?? "none"}.`}
             </p>
           </Card>
+        </section>
+
+        <section id="primitives" className="pv-wrap pv-section sk-no-print" aria-labelledby="primitives-h">
+          <h2 id="primitives-h">Primitives</h2>
+          <p className="pv-note pv-prims__lead">Every shape a pack can ask for, drawn inside its bounding box. Left: an earlier part. Right: the new part.</p>
+          <ul className="pv-prims">
+            {PRIMITIVE_CARDS.map((c) => (
+              <li key={c.id} className="pv-prim" data-prim={c.id}>
+                <div className="pv-prim__art">
+                  <IsoDiagram solids={c.solids} highlight={[]} title={`${c.label}, ${c.note}, as an earlier part`} />
+                  <IsoDiagram solids={c.solids} highlight={[c.solids[0]!.partId]} title={`${c.label}, ${c.note}, as the new part`} />
+                </div>
+                <p className="pv-prim__name">
+                  {c.label} <span>{c.note}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <ul className="pv-prims pv-prims--wide">
+            {COMPOSITES.map((c) => (
+              <li key={c.id} className="pv-prim" data-prim={c.id}>
+                <div className="pv-prim__art pv-prim__art--one">
+                  <IsoDiagram solids={c.solids} highlight={c.highlight} explode={c.explode} title={c.label} />
+                </div>
+                <p className="pv-prim__name">{c.label}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="manual" className="pv-section pv-manual" aria-label="Manual preview">

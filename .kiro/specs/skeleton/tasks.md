@@ -72,3 +72,8 @@ Requirement R12; the tasks are in `.kiro/specs/instruct/tasks.md` (I-1 to I-7).
   - Test: the tests named in `.kiro/specs/instruct/tasks.md` I-1 to I-6. Status: green in the Instruct session (`npm run check`, `npm run lint`, `npm run conformance`).
 - [ ] T-5.2 Packs word their own steps with `instruct` (costume, papercraft). _Requirements: R12_
   - Test: `manual-instruct-hook-has-text` via `npm run conformance -- <id>`. Status: not started (`.kiro/specs/instruct/tasks.md` I-7).
+
+## 6 Shapes and placement
+Requirement R13; the tasks are in `.kiro/specs/shapes/tasks.md`.
+- [x] T-6.1 Seven primitives and anchored placement: `Shape` and `Solid` fields in `core/types.ts`, `core/shapes.ts`, anchored `core/model.ts`, real `measure()`, four shape laws. _Requirements: R13_
+  - Test: the tests named in `.kiro/specs/shapes/tasks.md` S-1 to S-6. Status: green in the shapes session (`npm run typecheck`, `npm run lint`, `npm run conformance -- example`, `-- costume`, `-- papercraft`; `npm test` green apart from one `ui/iso.test.ts` test in the ui workstream's uncommitted change).

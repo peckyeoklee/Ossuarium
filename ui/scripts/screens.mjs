@@ -1,6 +1,7 @@
 /* global console, document, window, getComputedStyle */
 // Screenshots of the built UI preview. Playwright is not a repo dependency; run it through npx:
 //   npm run ui:build && npx vite preview ui/preview --port 4180 &
+// Writes ui/screenshots/*.png, including primitives.png (the Primitives gallery at 2x).
 //   npx -y -p playwright@1.57.0 node ui/scripts/screens.mjs [http://localhost:4180/]
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -67,6 +68,16 @@ try {
   await desk.locator(".pv-accent[data-accent=\"pumpkin\"]").click();
   await desk.evaluate(() => window.scrollTo(0, 0));
   await desk.screenshot({ path: join(out, "preview-desktop-pumpkin-top.png") });
+
+  // the primitives gallery at 2x, so line weights and facets can be checked
+  const prim = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  await prim.goto(url);
+  await settle(prim);
+  await prim.addStyleTag({ content: ".pv-bar { position: static !important; }" });
+  await prim.locator("#primitives").screenshot({ path: join(out, "primitives.png") });
+  const drawn = await prim.locator("#primitives .sk-iso polygon.sk-iso__face").count();
+  check(`primitives gallery draws faces (${drawn})`, drawn > 0);
+  await prim.locator("#manual .sk-steps").screenshot({ path: join(out, "manual-steps-2x.png") });
 
   // mobile, full page
   const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

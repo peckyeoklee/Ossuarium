@@ -3,11 +3,28 @@
 export type Skill = 1 | 2 | 3 | 4 | 5;
 export type PriceKind = "live" | "seeded" | "replayed";
 
-/** A box prior in relative units (the model scales the whole tree to the target height). null = no solid. */
+export type Primitive = "box" | "cylinder" | "cone" | "sphere" | "wedge" | "pyramid" | "cutout";
+export type Anchor = "top" | "bottom" | "left" | "right" | "front" | "back";
+export type Axis = "x" | "y" | "z";
+
+/** A shape prior in relative units (the model scales the whole tree to the target height). null = no solid. */
 export interface Shape {
+  /** w, h, d: the bounding box. */
   w: number;
   h: number;
   d: number;
+  /** default "box". */
+  kind?: Primitive;
+  /** cylinder, cone, wedge, pyramid orientation; default "y" (points up). */
+  axis?: Axis;
+  /** cutout only: silhouette in 0..1 of w×h, extruded by d. */
+  outline?: [number, number][];
+  /** which face of the parent it attaches to; default "top". */
+  anchor?: Anchor;
+  /** position on that face, -1..1 per in-plane axis; default centred. */
+  at?: [number, number];
+  /** copies on left/right/front/back anchors alternate to opposite faces (two wings, two arms). */
+  mirror?: boolean;
 }
 export type Shapes = Record<string, Shape | null>;
 
@@ -80,6 +97,10 @@ export interface Solid {
   copy: number;
   center: [number, number, number]; // mm
   size: [number, number, number]; // mm
+  /** copied from the shape; absent = "box". center and size stay the bounding box. */
+  kind?: Primitive;
+  axis?: Axis;
+  outline?: [number, number][];
 }
 export interface Model {
   solids: Solid[];

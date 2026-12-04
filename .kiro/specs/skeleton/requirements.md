@@ -27,7 +27,7 @@ Scope cuts, deliberate: the exact multi-objective solver, sub-plans (kept as a t
 3. IF the parts do not form one tree (exactly one root, every parent exists, no cycles) THEN the engine SHALL throw an error that names the offending part. _Verified by: `tree-check-names-part` in core/model.test.ts_
 
 ## R3 Model
-1. WHEN the parts are confirmed THEN the engine SHALL build a deterministic low-poly model from the part tree and the pack's shape priors, one solid per part copy, with a box as the default form. _Verified by: `model-one-solid-per-copy` in core/model.test.ts_
+1. WHEN the parts are confirmed THEN the engine SHALL build a deterministic low-poly model from the part tree and the pack's shape priors, one solid per part copy, with a box as the default form (other primitives and anchors: R13). _Verified by: `model-one-solid-per-copy` in core/model.test.ts_
 2. WHERE a pack supplies `realise` THEN the engine SHALL use it instead of the default form. _Verified by: `model-uses-realise` in core/model.test.ts_
 3. IF modelling fails THEN the engine SHALL still price the plan and mark the model "model unavailable". _Verified by: `model-failure-still-prices` in core/model.test.ts_
 4. WHERE a part has `shape: null` THEN the engine SHALL give it no solid. _Verified by: `shape-null-has-no-solid` in core/model.test.ts_
@@ -96,6 +96,9 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 
 ## R12 Instruct
 Instruct (step 7, between Assemble and Verdict) turns the decided plan and the model into a `Manual`. See `.kiro/specs/instruct/requirements.md`.
+
+## R13 Shapes and placement
+Seven primitives (box, cylinder, cone, sphere, wedge, pyramid, cutout) inside each solid's bounding box, children placed flush on an anchor face of their parent at an optional `at` position, mirrored copies on opposite faces, and `measure()` from each primitive's real area and volume. Every new `Shape` field is optional: a pack that sets none gets the same model as before. See `.kiro/specs/shapes/requirements.md`.
 
 ## Not built
 - Sub-plans across packs: designed, not built (the old "remaining budget" rule was circular and it has no demo value). One stretch task only.

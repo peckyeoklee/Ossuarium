@@ -9,7 +9,8 @@ export { definePack, defaultJudge, defaultLinks, defaultObjective, measure, pack
 export type { Pack, PackInput, OptionCtx, Sample, Judge, InstructCtx, InstructText } from "./pack";
 export { read, confirmAllReader, replayReader, ReadError, READ_TIMEOUT_MS } from "./vision";
 export type { Reader, Reading } from "./vision";
-export { buildModel, checkTree, TreeError } from "./model";
+export { buildModel, checkTree, shapeOf, TreeError } from "./model";
+export { ANCHORS, PRIMITIVES, primitiveArea, primitiveVolume, primitiveMesh, placeAt, validOutline, type AnchorFace } from "./shapes";
 export { confirm, model, enumerate, decideParts, verdict, assemble, decide, instruct, EMPTY_VERDICT } from "./steps";
 export { plural, inText } from "./instruct";
 export type { InstructInput } from "./instruct";

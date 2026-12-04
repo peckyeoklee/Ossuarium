@@ -112,10 +112,10 @@ async function run(settings: Settings, only?: Step): Promise<void> {
     box("STEP 3 of 8: MODEL", [
       ["INPUT SHOULD BE", ["pack, parts: Part[], settings { heightMm }: model(pack, parts, settings)", "A low-poly box model built from the part tree and the pack's shape priors."]],
       ["ACTUAL INPUT", [`${parts.length} parts, ${settingsText}`]],
-      ["OUTPUT SHOULD BE", ["Model { solids: { partId, copy, center[x,y,z] mm, size[w,h,d] mm }[]; heightMm; mmPerUnit } or 'model unavailable'."]],
+      ["OUTPUT SHOULD BE", ["Model { solids: { partId, copy, center[x,y,z] mm, size[w,h,d] mm, kind?, axis?, outline? }[]; heightMm; mmPerUnit } or 'model unavailable'."]],
       m === "model unavailable"
         ? ["ACTUAL OUTPUT", ["model unavailable"]]
-        : ["ACTUAL OUTPUT", [`heightMm ${m.heightMm}, mmPerUnit ${m.mmPerUnit.toFixed(3)}`, ...m.solids.map((s) => `${s.partId.padEnd(6)} copy ${s.copy}  center [${s.center.map((n) => n.toFixed(1)).join(", ")}] mm  size [${s.size.map((n) => n.toFixed(1)).join(", ")}] mm`)]],
+        : ["ACTUAL OUTPUT", [`heightMm ${m.heightMm}, mmPerUnit ${m.mmPerUnit.toFixed(3)}`, ...m.solids.map((s) => `${s.partId.padEnd(6)} copy ${s.copy}  ${(s.kind ?? "box").padEnd(8)} center [${s.center.map((n) => n.toFixed(1)).join(", ")}] mm  size [${s.size.map((n) => n.toFixed(1)).join(", ")}] mm`)]],
     ]);
 
   // 4 Enumerate

@@ -31,7 +31,7 @@ const full: Part[] = [
   part("post", "post", "Corner posts", 0.9, "base", 2),
   part("body", "body", "Birdhouse body", 0.97, "base"),
   part("roof", "roof", "Pitched roof", 0.85, "body"),
-  part("perch", "perch", "Perch", 0.72, "base"),
+  part("perch", "perch", "Perch", 0.72, "body"),
   part("hook", "hook", "Hanging hook", 0.4, "roof"), // below 0.6: needs confirming
 ];
 

@@ -1,5 +1,6 @@
 import type { Solid } from "../core/types";
-import { isoScene, pointsAttr, viewBoxAttr } from "./iso";
+import { Fragment } from "react";
+import { isoScene, pointsAttr, segsPath, viewBoxAttr } from "./iso";
 import type { Vec3, ViewBox } from "./iso";
 
 export interface IsoDiagramProps {
@@ -17,7 +18,7 @@ export interface IsoDiagramProps {
   className?: string;
 }
 
-/** Black line-art isometric boxes on white. Shows a "diagram unavailable" placeholder when there are no solids. */
+/** Black line-art isometric drawing of the solids (every primitive) on white. Shows a "diagram unavailable" placeholder when there are no solids. */
 export function IsoDiagram({ solids, highlight = [], explode, variant = "step", callout = true, title, className }: IsoDiagramProps) {
   const classes = ["sk-iso", `sk-iso--${variant}`, className].filter(Boolean).join(" ");
   if (solids.length === 0) {
@@ -48,10 +49,15 @@ export function IsoDiagram({ solids, highlight = [], explode, variant = "step", 
   return (
     <svg className={classes} viewBox={viewBoxAttr(vb)} role="img" aria-label={title} preserveAspectRatio="xMidYMid meet">
       {scene.boxes.map((b) => (
-        <g key={b.key} className={b.highlight || !step ? "sk-iso__box is-new" : "sk-iso__box is-old"} data-part={b.partId}>
-          {b.faces.map((f) => (
-            <polygon key={f.kind} className={`sk-iso__face sk-iso__face--${f.kind}`} points={pointsAttr(f.points)} vectorEffect="non-scaling-stroke" />
+        <g key={b.key} className={b.highlight || !step ? "sk-iso__box is-new" : "sk-iso__box is-old"} data-part={b.partId} data-kind={b.kind}>
+          {b.faces.map((f, i) => (
+            <Fragment key={i}>
+              <polygon className={`sk-iso__face sk-iso__face--${f.kind} sk-iso__face--t${f.tone}`} points={pointsAttr(f.points)} vectorEffect="non-scaling-stroke" />
+              {f.creases.length > 0 && <path className="sk-iso__crease" d={segsPath(f.creases)} vectorEffect="non-scaling-stroke" />}
+              {f.edges.length > 0 && <path className="sk-iso__edge" d={segsPath(f.edges)} vectorEffect="non-scaling-stroke" />}
+            </Fragment>
           ))}
+          {b.outline && <polygon className="sk-iso__outline" points={pointsAttr(b.outline)} vectorEffect="non-scaling-stroke" />}
         </g>
       ))}
       {scene.arrows.map((a) => (

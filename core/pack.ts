@@ -20,6 +20,7 @@ import {
   type Skill,
   type Solid,
 } from "./types";
+import { primitiveArea, primitiveVolume } from "./shapes";
 import { confirmAllReader, type Reader } from "./vision";
 
 export type Kind = "purchase" | "recipe" | "free";
@@ -128,10 +129,9 @@ export class PackError extends Error {
 /** Packs to buy for a quantity (a tiny epsilon guards float noise). */
 export const packsFor = (qty: number, packSize: number): number => Math.ceil(qty / packSize - 1e-9);
 
-/** Area (mm² of the six faces) or volume (mm³) of a solid. */
+/** Surface area (mm²) or volume (mm³) of the solid's primitive (a box: its six faces; formulas in core/shapes.ts). */
 export function measure(solid: Solid, per: "area" | "volume"): number {
-  const [w, h, d] = solid.size;
-  return per === "volume" ? w * h * d : 2 * (w * h + h * d + w * d);
+  return per === "volume" ? primitiveVolume(solid) : primitiveArea(solid);
 }
 
 /** Checks one option from a pack: evidence on every price, cost equal to price.cents (R9.2, R9.4). */

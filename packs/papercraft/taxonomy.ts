@@ -1,4 +1,4 @@
-import type { Skill } from "../../core/types";
+import type { Primitive, Skill } from "../../core/types";
 import type { PartTool, Shape, ShapeHint, Side, View } from "./types";
 
 export const views: readonly View[] = ["front", "side"];
@@ -111,6 +111,26 @@ export function faithfulShape(category: string, hint: ShapeHint): Shape {
   const fold = kinds[category as PartTool]?.fold;
   if (!fold || hint === "thin") return "cutout";
   const want = HINT_SHAPE[hint];
+  return fold.shapes.includes(want) ? want : fold.shapes[0]!;
+}
+
+/** The paper net that folds each engine primitive (core/shapes.ts): round solids fold as hexagon prisms, points as pyramids. */
+export const NET_FOR: Record<Primitive, Shape> = {
+  box: "box",
+  cylinder: "hexprism",
+  sphere: "hexprism",
+  cone: "pyramid",
+  pyramid: "pyramid",
+  wedge: "triprism",
+  cutout: "cutout",
+};
+
+/** The paper build for a part with no drawn hint (typed in by hand): its engine primitive's net if the part's kind
+ *  folds that way, else the kind's first fold; a cutout, or a kind that never folds, is a flat cut-out. */
+export function netForPrimitive(category: string, primitive: Primitive | undefined): Shape {
+  const fold = kinds[category as PartTool]?.fold;
+  const want = NET_FOR[primitive ?? "box"];
+  if (!fold || want === "cutout") return "cutout";
   return fold.shapes.includes(want) ? want : fold.shapes[0]!;
 }
 

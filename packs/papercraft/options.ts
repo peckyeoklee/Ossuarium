@@ -1,7 +1,8 @@
 import type { OptionCtx } from "../../core/pack";
 import type { Part, RawOption, Recipe } from "../../core/types";
-import { hintOf } from "./reading";
-import { faithfulShape, SHAPE_NAME, skillFor } from "./taxonomy";
+import type { HintedPart } from "./reading";
+import { shapes } from "./shapes";
+import { faithfulShape, netForPrimitive, SHAPE_NAME, skillFor } from "./taxonomy";
 import type { PartTool, Shape, ShapeHint } from "./types";
 
 // Every price comes from ctx.price(key). This file never fetches and never invents a price.
@@ -28,7 +29,11 @@ export const makeId = (shape: Shape) => (shape === "cutout" ? "flat" : `fold-${s
 export const shapeOfMakeId = (id: string): Shape | null => (id === "flat" ? "cutout" : id.startsWith("fold-") ? (id.slice(5) as Shape) : null);
 
 export function makeOption(category: string, hint: ShapeHint): RawOption {
-  const shape = faithfulShape(category, hint);
+  return makeOptionFor(faithfulShape(category, hint));
+}
+
+/** The card recipe that builds a part as one paper shape. */
+export function makeOptionFor(shape: Shape): RawOption {
   return {
     id: makeId(shape),
     kind: "recipe",
@@ -39,7 +44,10 @@ export function makeOption(category: string, hint: ShapeHint): RawOption {
 }
 
 export function options(part: Part, ctx: OptionCtx): RawOption[] {
-  const make = makeOption(part.category, hintOf(part));
+  // a drawn part folds the way it was drawn; a part typed in by hand folds as its engine primitive (NET_FOR)
+  const hint = (part as HintedPart).hint;
+  const prior = part.shape !== undefined ? part.shape : shapes[part.category];
+  const make = hint ? makeOption(part.category, hint) : makeOptionFor(netForPrimitive(part.category, prior?.kind));
   const supply = SUPPLIES[part.category as PartTool];
   if (!supply) return [make];
   const price = ctx.price(supply.key);

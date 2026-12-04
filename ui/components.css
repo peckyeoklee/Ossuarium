@@ -545,31 +545,80 @@ button.sk-stepper__hit:hover .sk-stepper__dot {
   height: 100%;
   overflow: visible;
 }
+/* Faces are flat fills (their own colour as a hairline stroke hides seams between them). Lines are separate:
+   a bold silhouette (.sk-iso__outline for convex solids, .sk-iso__edge for cutouts) and light inner creases.
+   Smooth seams on curved meshes get no line at all. */
+.sk-iso {
+  --_t0: #fff;
+  --_t1: #f6f5f2;
+  --_t2: var(--sk-art-shade-1);
+  --_t3: #e2e0dc;
+  --_t4: var(--sk-art-shade-2);
+}
 .sk-iso__face {
+  stroke-width: 0.6;
   stroke-linejoin: round;
-  stroke-linecap: round;
 }
 .sk-iso__box.is-old .sk-iso__face {
   fill: #fff;
-  stroke: var(--sk-art-old);
-  stroke-width: 1;
+  stroke: #fff;
 }
-.sk-iso__box.is-new .sk-iso__face {
+.sk-iso__box.is-new .sk-iso__face--t0 {
+  fill: var(--_t0);
+  stroke: var(--_t0);
+}
+.sk-iso__box.is-new .sk-iso__face--t1 {
+  fill: var(--_t1);
+  stroke: var(--_t1);
+}
+.sk-iso__box.is-new .sk-iso__face--t2 {
+  fill: var(--_t2);
+  stroke: var(--_t2);
+}
+.sk-iso__box.is-new .sk-iso__face--t3 {
+  fill: var(--_t3);
+  stroke: var(--_t3);
+}
+.sk-iso__box.is-new .sk-iso__face--t4 {
+  fill: var(--_t4);
+  stroke: var(--_t4);
+}
+.sk-iso__crease,
+.sk-iso__edge,
+.sk-iso__outline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sk-iso__box.is-old .sk-iso__crease {
+  stroke: var(--sk-art-old);
+  stroke-width: 0.75;
+  stroke-opacity: 0.6;
+}
+.sk-iso__box.is-old .sk-iso__edge,
+.sk-iso__box.is-old .sk-iso__outline {
+  stroke: var(--sk-art-old);
+  stroke-width: 1.1;
+}
+.sk-iso__box.is-new .sk-iso__crease {
+  stroke: var(--sk-ink);
+  stroke-width: 1;
+  stroke-opacity: 0.5;
+}
+.sk-iso__box.is-new .sk-iso__edge,
+.sk-iso__box.is-new .sk-iso__outline {
   stroke: var(--sk-ink);
   stroke-width: 2.25;
 }
-.sk-iso__box.is-new .sk-iso__face--top {
-  fill: #fff;
-}
-.sk-iso__box.is-new .sk-iso__face--right {
-  fill: var(--sk-art-shade-1);
-}
-.sk-iso__box.is-new .sk-iso__face--left {
-  fill: var(--sk-art-shade-2);
-}
-.sk-iso--hero .sk-iso__box.is-new .sk-iso__face,
-.sk-iso--thumb .sk-iso__box.is-new .sk-iso__face {
+.sk-iso--hero .sk-iso__box.is-new .sk-iso__edge,
+.sk-iso--hero .sk-iso__box.is-new .sk-iso__outline,
+.sk-iso--thumb .sk-iso__box.is-new .sk-iso__edge,
+.sk-iso--thumb .sk-iso__box.is-new .sk-iso__outline {
   stroke-width: 1.6;
+}
+.sk-iso--hero .sk-iso__box.is-new .sk-iso__crease,
+.sk-iso--thumb .sk-iso__box.is-new .sk-iso__crease {
+  stroke-width: 0.8;
 }
 .sk-iso__arrow line {
   stroke: var(--sk-ink);

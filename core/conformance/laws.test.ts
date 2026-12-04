@@ -25,6 +25,17 @@ describe("laws catch a broken pack", () => {
     expect(violations(broken).length).toBeGreaterThan(0);
   });
 
+  it("shape-laws-red-on-a-broken-model", () => {
+    // corner posts as a mirrored pair on the base's left and right sides
+    const mirrored = { ...example, shapes: { ...example.shapes, post: { ...example.shapes.post!, anchor: "left" as const, mirror: true } } };
+    const ids = (pack: typeof example) => [...new Set(violations(pack).map((v) => v.split(":")[0]))];
+    expect(violations(definePack(mirrored))).toEqual([]);
+    const shifted = definePack({ ...mirrored, realise: (p, s) => (p.category === "post" && s.copy === 1 ? { ...s, center: [s.center[0] + 10, s.center[1], s.center[2]] } : s) });
+    expect(ids(shifted)).toEqual(expect.arrayContaining(["law-mirror-copies-symmetric", "law-side-anchor-touches-face"]));
+    const floating = definePack({ ...example, realise: (p, s) => (p.category === "perch" ? { ...s, center: [s.center[0], s.center[1], s.center[2] + 10] } : s) });
+    expect(ids(floating)).toContain("law-side-anchor-touches-face");
+  });
+
   it("manual-laws-red-on-a-broken-instruct-hook: an empty hook text is red, a real one is green", () => {
     const broken = definePack({ ...example, instruct: () => ({ text: "" }) });
     const red = violations(broken);
