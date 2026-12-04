@@ -3,25 +3,44 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { createSession, type Session } from "../../../core/engine";
 import type { Pack, Sample } from "../../../core/pack";
 import type { Part, PartResult, Plan, Settings, Skill } from "../../../core/types";
+import costumePack from "../../../packs/costume";
 import examplePack from "../../../packs/example";
+import papercraftPack from "../../../packs/papercraft";
 import { countsOf, dollarsToCents, SKILLS, statusOf, treeOrder, type Counts, type Tone } from "./lib";
 import { ModelView } from "./ModelView";
 
 // Add a pack here and it shows up in the picker.
-const PACKS: Pack[] = [examplePack];
-const START: Settings = { skill: 2, heightMm: 300 };
+const PACKS: Pack[] = [examplePack, costumePack, papercraftPack];
+// A sensible starting height per pack: a costume is a person, the others sit on a table.
+const HEIGHT: Record<string, number> = { costume: 1700 };
+const startFor = (pack: Pack): Settings => ({ skill: 2, heightMm: HEIGHT[pack.id] ?? 300 });
+
+// Real photos for the costume samples (see apps/closet-necromancer/public/samples/CREDITS.md).
+const PHOTOS: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>("../../closet-necromancer/public/samples/*.jpg", { eager: true, query: "?url", import: "default" })).map(
+    ([path, url]) => [path.split("/").pop()!.replace(/\.jpg$/, ""), url],
+  ),
+);
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function App() {
-  const [packId, setPackId] = useState(PACKS[0]!.id);
+  // ?pack=<id> opens a pack directly, so a link can point at one.
+  const [packId, setPackId] = useState(() => {
+    const asked = new URLSearchParams(location.search).get("pack");
+    return PACKS.some((p) => p.id === asked) ? asked! : PACKS[0]!.id;
+  });
   const pack = PACKS.find((p) => p.id === packId)!;
-  return <Lab key={pack.id} pack={pack} packs={PACKS} onPack={setPackId} />;
+  const choose = (id: string) => {
+    setPackId(id);
+    history.replaceState(null, "", `?pack=${encodeURIComponent(id)}`);
+  };
+  return <Lab key={pack.id} pack={pack} packs={PACKS} onPack={choose} />;
 }
 
 function Lab({ pack, packs, onPack }: { pack: Pack; packs: Pack[]; onPack: (id: string) => void }) {
   const ref = useRef<Session | null>(null);
-  ref.current ??= createSession({ pack, settings: START });
+  ref.current ??= createSession({ pack, settings: startFor(pack) });
   const s = ref.current;
 
   const [tick, bump] = useReducer((n: number) => n + 1, 0);
@@ -117,7 +136,7 @@ function Lab({ pack, packs, onPack }: { pack: Pack; packs: Pack[]; onPack: (id: 
               {pack.samples.map((sm) => (
                 <button key={sm.id} className={`sample${sm.id === sampleId ? " on" : ""}`} aria-pressed={sm.id === sampleId} onClick={() => void read(sm)}>
                   <span className="thumb" aria-hidden>
-                    {sm.reading.length}
+                    {PHOTOS[sm.id] ? <img src={PHOTOS[sm.id]} alt="" /> : sm.reading.length}
                   </span>
                   <span>
                     <strong>{sm.name}</strong>
@@ -126,7 +145,7 @@ function Lab({ pack, packs, onPack }: { pack: Pack; packs: Pack[]; onPack: (id: 
                 </button>
               ))}
             </div>
-            <p className="hint">Sample pictures replay a saved reading. No AI call is made.</p>
+            <p className="hint">Samples replay a saved reading. No AI call is made.{pack.samples.some((x) => PHOTOS[x.id]) ? " Photos: see CREDITS.md." : ""}</p>
           </section>
 
           <section className="card">
@@ -290,11 +309,11 @@ function PartRow({ part, depth, category, status, result, fmt, owned, open, lit,
             {part.copies > 1 && <span className="copies">×{part.copies}</span>}
           </div>
           <div className="meta">
-            {category}
+            <span className="cat" title={category}>{category}</span>
             <span className={`conf${part.confidence < 0.6 ? " low" : ""}`} title={`${pct}% sure`}>
               <i style={{ width: `${pct}%` }} />
             </span>
-            {pct}% sure
+            <span className="pct">{pct}% sure</span>
           </div>
         </div>
         <div className="outcome">
@@ -410,7 +429,7 @@ function HeightInput({ value, onChange }: { value: number; onChange: (n: number)
       <label className="flabel" htmlFor="h">
         Height <output>{value} mm</output>
       </label>
-      <input id="h" type="range" min={100} max={1200} step={10} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+      <input id="h" type="range" min={100} max={2000} step={10} value={value} onChange={(e) => onChange(Number(e.target.value))} />
     </div>
   );
 }
