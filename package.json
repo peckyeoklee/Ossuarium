@@ -19,7 +19,9 @@
     "dev:papercraft": "vite apps/papercraft",
     "build:papercraft": "vite build apps/papercraft",
     "dev:costume": "vite apps/closet-necromancer",
-    "build:costume": "vite build apps/closet-necromancer"
+    "build:costume": "vite build apps/closet-necromancer",
+    "dev:ossuarium": "vite apps/ossuarium",
+    "build:ossuarium": "vite build apps/ossuarium"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
