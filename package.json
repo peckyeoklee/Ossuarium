@@ -20,7 +20,10 @@
     "dev:costume": "vite apps/closet-necromancer",
     "build:costume": "vite build apps/closet-necromancer",
     "ui:preview": "vite ui/preview",
-    "ui:build": "vite build ui/preview"
+    "ui:build": "vite build ui/preview",
+    "dev:site": "vite apps/site",
+    "build:app-site": "vite build apps/site",
+    "new-pack": "node scripts/new-pack.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
