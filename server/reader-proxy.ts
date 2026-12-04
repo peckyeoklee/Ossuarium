@@ -68,7 +68,6 @@ export function createProxy(deps: ProxyDeps) {
       const raw = (body as { key?: unknown } | null)?.key;
       if (typeof raw !== "string") return reply(400, { error: 'send {"key": string}; empty clears it' });
       const key = raw.trim();
-      // eslint-disable-next-line no-control-regex -- rejecting control characters in a pasted key is the point
       if (key.length > MAX_KEY_CHARS || /[\s\u0000-\u001f]/.test(key)) return reply(400, { error: "that does not look like a key" });
       memoryKey = key;
       return reply(200, { ok: true, hasKey: activeKey() !== "" });

@@ -15,7 +15,9 @@
     "demo": "node scripts/demo.mjs",
     "laws": "vitest run core",
     "dev:papercraft": "vite apps/papercraft",
-    "build:papercraft": "vite build apps/papercraft"
+    "build:papercraft": "vite build apps/papercraft",
+    "dev:costume": "vite apps/closet-necromancer",
+    "build:costume": "vite build apps/closet-necromancer"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^10.13.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^4.11.0",
     "globals": "^16.0.0",
     "typescript": "^5.9.2",
