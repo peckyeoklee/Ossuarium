@@ -20,16 +20,16 @@ About 380 spoken words, roughly 2:45 at a calm pace. Timings are targets. **[CON
 
 ## 0:40–1:20 App 1: Closet Necromancer (costume)
 
-**On screen [CONFIRM]:**
-1. Upload `witch-bucket.jpg` (or another credited photo).
-2. Parts appear with confidences. One part is under 0.6 and shows "?". Confirm it.
-3. The plan card: each part is buy, make or own, with a price, source and "seeded" label.
-4. Mark one part as owned: its cost drops to $0.
-5. Drag skill down from 4 to 2: one "make" option flips to "buy".
-6. Set max makes to 1: the plan keeps the make that saves the most.
-7. Shopping list with "shared materials save $X". Then the verdict line.
+**On screen** (`npm run dev:costume`, checked on the ported app):
+1. Tap the first photo (witch on the stairs). Boxes are drawn on the parts, labelled "replayed".
+2. Pick "3 · Hot glue, foam, hand-sewing", then "$100".
+3. The bead bracelet comes up 40% sure: answer "No, not part of it".
+4. Tap the sandals (you own them), then "Done →". Plan: "Costume for $62.00; buy 1, change 3, use 1 of yours". Each price shows kind, source and date.
+5. Type "I'd rather make the hat", then drag "things to make yourself, at most" to 1.
+6. *(Optional, needs network)* Pick United States, then "Find a live shop listing" on the hat: a live price with its capture time. Do a dry run first; skip this shot if the network is unreliable.
+7. "Shopping list →": whole packs, each line with source and date.
 
-> The reader turns the photo into parts. Anything it isn't sure about waits for you, and stays out of the total until you confirm it. Then, for each part, the engine picks the cheapest way you're actually skilled enough to do. Already own the boots? Cost zero. Lower your skill and the hat switches from make to buy. Only have time to make one thing? Cap it, and the engine keeps the make that saves the most. Shared fabric is bought once, by the whole pack, and the plan tells you what that saved.
+> The reader turns the photo into parts. Anything it isn't sure about waits for you, and stays out of the total until you say so. Own the sandals? Cost zero. Then, for each part, the engine picks the cheapest way you're actually skilled enough to do. Want to make the hat yourself? Just say it. Only want to make one thing? Cap it, and the engine keeps the make that saves the most. Need a real listing? Our sourcing server finds one and stamps when it was captured.
 
 ## 1:20–1:55 App 2: Papercraft
 
@@ -71,10 +71,10 @@ Avoid: one known glitch. When the body is bought, the paper preview floats the m
 
 | # | Shot | Source | Notes |
 | --- | --- | --- | --- |
-| 1 | Costume app, full flow | `npm run dev:costume` **[CONFIRM]** | Record in one take, then cut. Browser zoom 125 %, clean profile, no bookmarks bar. |
+| 1 | Costume app, full flow | `npm run dev:costume` | Record in one take, then cut. Browser zoom 125 %, clean profile, no bookmarks bar. |
 | 2 | Playground, seven panels | `npx vite apps/playground` | Slow pan left to right. |
 | 3 | CLI demo | `npm run demo` | Terminal font 18 pt+, dark theme, window 100×30. |
-| 4 | Papercraft full flow + 3D viewer | `npm run dev:papercraft` **[CONFIRM]** | Rotate the model slowly. |
+| 4 | Papercraft full flow + 3D viewer | `npm run dev:papercraft` | Rotate the model slowly. |
 | 5 | `git diff --stat integration -- core/` empty | terminal | Type it live. |
 | 6 | Kiro: specs, steering, hooks, MCP | Kiro IDE | Record a hook firing on save. |
 | 7 | Conformance green, red, green | terminal | Use the committed outputs in `docs/proof/` if live is slow. |
