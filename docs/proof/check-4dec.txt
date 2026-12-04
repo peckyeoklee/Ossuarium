@@ -1,0 +1,69 @@
+# npm run check, npm run lint and the genericity diff, run 4 Dec 2026 at about 10:08 EST on branch rework at e262dfa with a clean working tree
+
+$ npm run check
+> check
+> npm run typecheck && npm run test
+> typecheck
+> tsc --noEmit
+> test
+> vitest run
+ RUN  v5.1.2 <repo>
+ ↓ core/conformance/conformance.test.ts (1 test | 1 skipped)
+ ✓ core/conformance/example.test.ts (28 tests)
+ ✓ apps/papercraft/src/build.test.ts (20 tests)
+ ✓ packs/papercraft/nets/nets.test.ts (26 tests)
+ ✓ packs/papercraft/geometry/geometry.test.ts (15 tests)
+ ✓ packs/papercraft/adapter.test.ts (20 tests)
+ ✓ server/reader-proxy.test.ts (7 tests)
+ ✓ core/instruct.test.ts (13 tests)
+ ✓ ui/ManualView.test.tsx (19 tests)
+ ✓ ui/iso.test.ts (68 tests)
+ ✓ apps/site/src/site.test.ts (43 tests)
+ ✓ core/shapes.test.ts (23 tests)
+ ✓ apps/closet-necromancer/src/flow.test.ts (9 tests)
+ ✓ packs/papercraft/sheets.test.ts (5 tests)
+ ✓ apps/closet-necromancer/src/costume-pack.test.ts (17 tests)
+ ✓ core/model.test.ts (7 tests)
+ ✓ packs/papercraft/svg.test.ts (22 tests)
+ ✓ apps/papercraft/src/hero/mesh.test.ts (8 tests)
+ ✓ core/read.test.ts (4 tests)
+ ✓ apps/papercraft/src/haunt.test.ts (8 tests)
+ ✓ apps/papercraft/src/flow.test.ts (8 tests)
+ ✓ core/rules.test.ts (17 tests)
+ ✓ mcp/sourcing/sourcing.test.ts (8 tests)
+ ✓ packs/papercraft/checks.test.ts (7 tests)
+ ✓ core/pack.test.ts (9 tests)
+ ✓ core/engine.test.ts (5 tests)
+ ✓ core/readers/ai.test.ts (7 tests)
+ ✓ core/assemble.test.ts (2 tests)
+ ✓ packs/papercraft/pack.test.ts (7 tests)
+ ✓ apps/papercraft/src/hero/imports.test.ts (1 test)
+ ✓ core/conformance/imports.test.ts (5 tests)
+ ✓ apps/papercraft/src/privacy.test.ts (3 tests)
+ ✓ core/conformance/laws.test.ts (4 tests)
+   ✓ laws catch a broken pack (4)
+     ✓ is green for the example pack and red when a pack ignores the user's skill
+     ✓ is red when a pack's options hide the cheapest option from the judge
+     ✓ shape-laws-red-on-a-broken-model
+ ✓ apps/papercraft/src/preview.test.ts (15 tests)
+   ✓ previewSolids on the seeded monsters, planned by the engine (10)
+     ✓ builds one solid per made part tinted with its crayon, then a grey stand-in per bought part
+     ✓ glues every part to another part, as the sheets do, also when the body is bought (it gets a stand-in)
+ Test Files  33 passed | 1 skipped (34)
+      Tests  460 passed | 1 skipped (461)
+   Start at  10:08:25
+   Duration  4.81s (tests 57%, import 33%, transform 9%, worker 1%)
+    Isolate  34 workers spawned · ~101ms startup each (spawn + environment, per file)
+             at least ~390ms faster with isolate: false — reuses workers across files instead of one per file
+EXIT 0
+
+$ npm run lint
+> lint
+> eslint .
+EXIT 0
+
+$ git diff --stat e262dfa~1 e262dfa -- core/
+(no output: the commit that built Closet Necromancer, Paper Haunt and the library page changed no file in core/)
+
+$ git diff --stat e262dfa~1 e262dfa | tail -1
+ 154 files changed, 8265 insertions(+), 3732 deletions(-)

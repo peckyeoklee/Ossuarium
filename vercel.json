@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:site",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/costume", "destination": "/costume/", "permanent": true },
+    { "source": "/decor", "destination": "/decor/", "permanent": true }
+  ],
+  "functions": {
+    "api/read.ts": { "maxDuration": 45 }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

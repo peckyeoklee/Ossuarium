@@ -14,4 +14,4 @@ A box is ticked only when its verifying check ran green in the session that chan
   - Check: `the Necromancer has no time words and no engine words`; screenshot review of `desktop-6-price-popover.png`.
 - [x] CM-6 Print only the manual. _Requirements: C3.3_
   - Check: drive.mjs `print-preview.png` and `manual-print.pdf`, reviewed.
-- [ ] CM-7 Delete the unused chat code (`src/chat/`, `Witch.tsx`, `listings.ts`, `theme.ts`, `solve.ts`). Not done: the delete command was blocked in the agent session.
+- [x] CM-7 Delete the unused chat code (`src/chat/`, `Witch.tsx`, `listings.ts`, `theme.ts`, `solve.ts`). Checked 4 Dec in the docs session (3B): none of the files exist in `apps/closet-necromancer/src/`, and `npm run typecheck` and `npm run check` are green.

@@ -2,18 +2,16 @@
 // The key comes from POST /key (held in memory, never written, never logged, never echoed) or, as a fallback,
 // from env OPENROUTER_API_KEY. A pasted key beats the env key. The key only ever leaves this process in the
 // Authorization header of the call to OpenRouter.
+// Validation and the OpenRouter call are shared with the Vercel function (api/read.ts) through server/openrouter.ts.
 import { createServer } from "node:http";
+import { DEFAULT_MODEL, answerJson, askModel, checkReadBody } from "./openrouter.ts";
 
+export { DEFAULT_MODEL, OPENROUTER_URL, UPSTREAM_TIMEOUT_MS } from "./openrouter.ts";
 export const HOST = "127.0.0.1";
 export const DEFAULT_PORT = 8787;
-export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-export const DEFAULT_MODEL = "openai/gpt-4o-mini"; // any vision model; override with env READER_MODEL
 export const MAX_BODY_BYTES = 8 * 1024 * 1024;
-export const UPSTREAM_TIMEOUT_MS = 30_000;
 const MAX_KEY_CHARS = 512;
-const MAX_PROMPT_CHARS = 20_000;
 const ORIGIN_OK = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const PICTURE_OK = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export interface ProxyDeps {
   fetch: typeof fetch;
@@ -74,48 +72,15 @@ export function createProxy(deps: ProxyDeps) {
     }
 
     if (req.method === "POST" && req.path === "/read") {
-      let body: unknown;
-      try {
-        body = JSON.parse(req.body);
-      } catch {
-        return reply(400, { error: "body is not JSON" });
-      }
-      const { picture, prompt } = (body ?? {}) as { picture?: unknown; prompt?: unknown };
-      if (typeof picture !== "string" || !PICTURE_OK.test(picture)) return reply(400, { error: "picture must be a png, jpeg or webp data URL" });
-      if (typeof prompt !== "string" || prompt === "" || prompt.length > MAX_PROMPT_CHARS) return reply(400, { error: "prompt is missing or too long" });
+      const body = checkReadBody(req.body);
+      if (!body.ok) return reply(body.status, { error: body.error });
       const key = activeKey();
       if (key === "") return reply(401, { error: "no key: set OPENROUTER_API_KEY on the server" });
-      let upstream: Response;
-      try {
-        upstream = await deps.fetch(OPENROUTER_URL, {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-          body: JSON.stringify({
-            model: (deps.env.READER_MODEL ?? "").trim() || DEFAULT_MODEL,
-            response_format: { type: "json_object" },
-            messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: picture } }] }],
-          }),
-          signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-        });
-      } catch (e) {
-        const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
-        return reply(timedOut ? 504 : 502, { error: timedOut ? "the model took longer than 30 s" : "could not reach the model service" });
-      }
-      // The upstream error body is not passed on; only its status.
-      if (!upstream.ok) return reply(502, { error: `model service answered ${upstream.status}${upstream.status === 401 ? " (key refused)" : ""}` });
-      let content: unknown;
-      try {
-        content = ((await upstream.json()) as { choices?: { message?: { content?: unknown } }[] }).choices?.[0]?.message?.content;
-      } catch {
-        return reply(502, { error: "model service answered with bad JSON" });
-      }
-      if (typeof content !== "string") return reply(502, { error: "model answer has no text" });
-      const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(content);
-      try {
-        return reply(200, JSON.parse((fenced ? fenced[1]! : content).trim()));
-      } catch {
-        return reply(502, { error: "model answer is not JSON" });
-      }
+      const model = (deps.env.READER_MODEL ?? "").trim() || DEFAULT_MODEL;
+      const asked = await askModel(deps.fetch, key, model, body.picture, body.prompt);
+      if (!asked.ok) return reply(asked.status, { error: asked.error });
+      const json = answerJson(asked.content);
+      return json === null ? reply(502, { error: "model answer is not JSON" }) : reply(200, json);
     }
     return reply(404, { error: "not found" });
   }

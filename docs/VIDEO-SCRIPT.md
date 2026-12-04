@@ -1,89 +1,91 @@
-# Demo video: script and shot list (target 2:50)
+# Demo video v2: script and shot list (2:45)
 
-Rules from Devpost: under 3 minutes (judges may stop at 3:00); no third-party trademarks, copyrighted music or other copyrighted material. Check every line against `docs/HONESTY.md` before recording.
+Target 2:45, hard limit 2:50. The app is on screen from the first second. Record at 1440×900 in a clean browser profile, zoom 100%, no extensions, no notifications. Voice-over is read over the screen; no talking head.
 
-About 380 spoken words, roughly 2:45 at a calm pace. Timings are targets. **[CONFIRM]** marks a click path to check against the ported apps before filming.
+Before recording:
+- Open 3 tabs: https://peckyeoklee.github.io/ossuary-/ , `…/costume/` and `…/decor/` (or `npm run dev:site`, `dev:costume`, `dev:papercraft`). Load each once so fonts are cached.
+- Open a terminal at the repo root with a large font, and an editor with `.kiro/` expanded.
+- Every sample runs offline: readings are replayed and prices are seeded.
 
----
+Words to avoid on screen and in the voice-over: "live prices", "IKEA", "AI magic", any number not in `docs/proof/`.
 
-## 0:00–0:15 Hook
+## Script
 
-**On screen:** a costume photo goes into Closet Necromancer; three seconds later a priced plan appears. Title card: *Ossuarium: picture in, plan out.*
+### 0:00–0:08 Hook (library page hero)
+**Screen:** the library page, already open on the hero: the birdhouse manual drawing on the right.
+**VO:** "Skeleton Key turns a picture of something complex into a flat-pack instruction manual: what's in the box, then numbered steps with a drawing for each."
 
-> You have a photo of a costume you love. What do you buy, what do you make, and what do you already own? Ossuarium answers that from one picture: a priced, buildable plan.
+### 0:08–0:40 Library demo (the engine itself)
+**Clicks:**
+1. Click **Try it**. The page scrolls to "Try it on a birdhouse" and the parts appear with their confidence numbers.
+2. Point at **Hanging hook** (0.40, faded with "?"). The player on the right steps through the manual on its own.
+3. Click **Confirm** on the Hanging hook row. The player jumps to the new last step.
+4. Click **Birdhouse on a pole**. Point at **Perch, 0.60, Counted**.
+5. Click skill **5** in the skill row. The total changes.
+6. Click **Open the full manual** and scroll 2 steps.
 
-## 0:15–0:40 The skeleton
+**VO:** "This is the real engine running in the browser on a small example pack. It reads the picture into parts. Anything under 0.6 confidence waits for you; exactly 0.6 counts. Confirm the hook and it gets its own step. Change your skill and it re-decides, per part, whether you own it, buy it or make it."
 
-**On screen:** the playground with its seven panels, then `npm run demo` scrolling through the steps in the terminal. Highlight each step name as it's spoken.
+### 0:40–1:15 App 1: Closet Necromancer
+**Clicks** (tab `…/costume/`):
+1. Click **Witch on the stairs**. "Check the parts" shows the photo with boxes and "Is the bead bracelet part of it?"
+2. Click **Keep it**.
+3. Click **Next: skill and budget**, then **Hot glue, foam, hand-sewing**, then **$100**.
+4. Click **Make my manual**. The total and the manual cover appear.
+5. In **Change a part**, click **Own it** on **Black long-sleeve dress**. The total drops.
+6. Click the ⓘ next to a price to show its source and date, then press Escape.
+7. Scroll to steps 1 to 4 (dress, leggings, cape, bracelet).
 
-> Underneath is Skeleton Key, a generic engine. Every app runs the same seven steps: read, confirm, model, enumerate, decide, assemble, verdict. The engine knows nothing about costumes or paper. All the domain knowledge lives in a pack: its parts, the skill scale, the ways to get each part, and the one-line verdict.
+**VO:** "Closet Necromancer is the first app on the engine. Show it a costume and it lists every piece. Keep or drop the ones it isn't sure of, set your skill and budget, and you get a manual: what you own, what to buy and what to make, in the order you put it on. Already own the dress? Say so and the plan updates. Every price says where it came from; these are seeded demo prices."
 
-## 0:40–1:20 App 1: Closet Necromancer (costume)
+### 1:15–1:50 App 2: Paper Haunt
+**Clicks** (tab `…/decor/`):
+1. Click **Bat**.
+2. On "Check the parts", click **Yes, that's right** if it asks, then **Make the manual**.
+3. Drag the 3D bat on the right a little to turn it.
+4. Click Age **7–8**, then Height **12 cm**.
+5. Scroll to steps 1 to 4: each step has the drawing and the net to cut out.
+6. Scroll to the first A4 sheet.
 
-**On screen** (`npm run dev:costume`, checked on the ported app):
-1. Tap the first photo (witch on the stairs). Boxes are drawn on the parts, labelled "replayed".
-2. Pick "3 · Hot glue, foam, hand-sewing", then "$100".
-3. The bead bracelet comes up 40% sure: answer "No, not part of it".
-4. Tap the sandals (you own them), then "Done →". Plan: "Costume for $62.00; buy 1, change 3, use 1 of yours". Each price shows kind, source and date.
-5. Type "I'd rather make the hat", then drag "things to make yourself, at most" to 1.
-6. *(Optional, needs network)* Pick United States, then "Find a live shop listing" on the hat: a live price with its capture time. Do a dry run first; skip this shot if the network is unreliable.
-7. "Shopping list →": whole packs, each line with source and date.
+**VO:** "Paper Haunt is the second app, for paper decorations. Pick a bat, a pumpkin, a ghost or a monster, or draw your own. It plans the parts for a child's age and the size you want, then prints the cut-out patterns at 100% on A4 card, with fold-and-glue steps. Same engine, different pack."
 
-> The reader turns the photo into parts. Anything it isn't sure about waits for you, and stays out of the total until you say so. Own the sandals? Cost zero. Then, for each part, the engine picks the cheapest way you're actually skilled enough to do. Want to make the hat yourself? Just say it. Only want to make one thing? Cap it, and the engine keeps the make that saves the most. Need a real listing? Our sourcing server finds one and stamps when it was captured.
+### 1:50–2:05 Same engine, no engine change
+**Screen:** terminal.
+```sh
+git diff --stat e262dfa~1 e262dfa -- core/
+npm run conformance -- papercraft
+```
+**VO:** "Both apps and the library page came in one commit that changed nothing in core: the diff is empty. Each app is a pack, and every pack has to pass the same 27 laws, run as property tests with fast-check."
+**On screen:** the empty diff, then `Tests 28 passed (28)`.
 
-## 1:20–1:55 App 2: Papercraft
+### 2:05–2:35 How Kiro built it
+**Screen:** editor, then terminal. About 6 seconds each:
+1. `.kiro/steering/north-star.md`, scrolled to "Who owns what". **VO:** "The rework ran in Kiro CLI. One conductor session handed each workstream to a sub-agent, in parallel, and this ownership table kept them out of each other's files."
+2. `.kiro/specs/instruct/requirements.md`, one EARS line with "Verified by". **VO:** "Each feature has a spec. Every requirement names the test that verifies it, and a task is ticked only when that test is green."
+3. `.kiro/hooks/skeleton.json`, the `core-laws` and `spec-sync` entries. **VO:** "Hooks run the laws whenever an agent saves engine or pack code, and keep the task list honest."
+4. `.kiro/steering/design-quality.md`. **VO:** "Steering loaded into every session: the story, the evidence rules and a list of what makes an interface look machine-made."
+5. `.kiro/settings/mcp.json`. **VO:** "And an MCP server, find_listings, for shop listings with a source on every price."
 
-**On screen** (`npm run dev:papercraft`, checked on the ported app):
-1. Draw: click "Cyclops with a wobbly horn", then "Next: check my monster". The horn shows "?" (confidence 0.39). Click "Yes, that's right".
-2. Plan: all 8 parts are Make, total $0.90. Rotate the 3D paper model.
-3. Drag "Pieces to cut and fold" to 2: six parts flip to Buy (pipe cleaners, googly eyes) and the total jumps.
-4. Set the age band to "Ages 5–6": the horn shows "No price" (it needs ages 7–8, and foam cones have no seeded price).
-5. Tap a part to show why it was chosen. Toggle "Engine box model".
-6. Print: the build steps and the A4 sheets of nets.
+### 2:35–2:45 Close
+**Screen:** back to the library page; click **Write a pack** in the top bar to show the code tabs, then the **Apps** section with both app cards.
+**VO:** "Skeleton Key. Write a pack, get a manual. The code is on GitHub."
 
-> Same engine, completely different app. Papercraft turns a kid's monster drawing into a paper model. Every piece is cheapest made from card, bought once and shared. Only want to cut two pieces? The rest becomes googly eyes and pipe cleaners. Too young for that fold? The engine says so, and never invents a price. Then it unfolds each piece into nets to print, cut and glue.
+## Shot list
 
-Avoid: one known glitch. When the body is bought, the paper preview floats the made parts. Don't film a plan with the body on Buy.
+| # | Time | Length | Source | Shot |
+|---|---|---|---|---|
+| 1 | 0:00 | 8 s | library tab | hero, still |
+| 2 | 0:08 | 32 s | library tab | Try it → hook waits → Confirm → pole sample (0.60) → skill 5 → full manual |
+| 3 | 0:40 | 35 s | costume tab | Witch on the stairs → Keep it → skill and $100 → Make my manual → Own it on the dress → ⓘ → steps |
+| 4 | 1:15 | 35 s | decor tab | Bat → Make the manual → turn the 3D bat → age and height → steps with nets → A4 sheet |
+| 5 | 1:50 | 15 s | terminal | empty `core/` diff, conformance 28 of 28 |
+| 6 | 2:05 | 30 s | editor | north-star ownership table, EARS + "Verified by", hooks, design-quality, mcp.json |
+| 7 | 2:35 | 10 s | library tab | Write a pack tabs, Apps cards |
 
-**On screen:** terminal, `git diff --stat integration -- core/`, empty output, held for two seconds.
+Total: 2:45.
 
-## 1:55–2:35 How Kiro built it
-
-**On screen:** Kiro with `.kiro/specs/skeleton/` open. Scroll the "Resolved contradictions" table in `design.md`. Then `.kiro/steering/`, then `.kiro/hooks/skeleton.json`, then a save in `packs/` that triggers the conformance hook (record this live in Kiro). Then `mcp.json` with the sourcing server.
-
-> Our first engine traded money against time and returned a whole frontier of plans. It was hard to test and the time data was guesswork. Kiro's spec agent rewrote the plan first: it merged three old specs into one, found eighteen contradictions between them, and marked the old solver for deletion. Then we rebuilt the engine against that spec. Steering files keep every session honest: a price needs a source, a link and a date, or it isn't shown. Hooks run the conformance suite whenever a pack changes, and the sourcing MCP server is shared by Kiro and the app.
-
-## 2:35–2:52 Proof
-
-**On screen:** `npm run conformance -- costume` and `-- papercraft`, green. Then the broken-pack run going red, then green. Show real counts only.
-
-> Conformance runs property-based tests against every pack. Break a rule in a pack and it goes red. Fix it and it goes green. That's how we know the skeleton holds.
-
-## 2:52–3:00 Close
-
-**On screen:** end card: *Ossuarium · Skeleton Key · two packs, one engine*, repo URL, then the photo credits (CC BY / BY-SA authors from `evals/costume/photos/CREDITS.md`).
-
-> Picture in, plan out, on any pack.
-
----
-
-## Shot list and recording checklist
-
-| # | Shot | Source | Notes |
-| --- | --- | --- | --- |
-| 1 | Costume app, full flow | `npm run dev:costume` | Record in one take, then cut. Browser zoom 125 %, clean profile, no bookmarks bar. |
-| 2 | Playground, seven panels | `npx vite apps/playground` | Slow pan left to right. |
-| 3 | CLI demo | `npm run demo` | Terminal font 18 pt+, dark theme, window 100×30. |
-| 4 | Papercraft full flow + 3D viewer | `npm run dev:papercraft` | Rotate the model slowly. |
-| 5 | `git diff --stat integration -- core/` empty | terminal | Type it live. |
-| 6 | Kiro: specs, steering, hooks, MCP | Kiro IDE | Record a hook firing on save. |
-| 7 | Conformance green, red, green | terminal | Use the committed outputs in `docs/proof/` if live is slow. |
-| 8 | End card + photo credits | slide | Credits are required: several photos are CC BY-SA. |
-
-**Before recording**
-- [ ] Use the **replayed** reader for the takes (deterministic), or say "AI reader" on screen if you use a live model.
-- [ ] Every price on screen shows its "seeded" label. Never say "live prices", "cheapest anywhere" or any savings or accuracy number without committed output.
-- [ ] No shop logos or brand names in frame. Shops appear as plain text names.
-- [ ] Close `.env`, terminal history and any tab showing an API key. Paste keys off-screen, if at all.
-- [ ] Royalty-free music only, or none.
-- [ ] Upload to YouTube (public or unlisted, as the rules require) and check the length is under 3:00.
+## Checks before upload
+- Time each sample flow on the deployed site: `north-star.md` asks for a finished manual in under 60 s of clicking.
+- No number on screen or in the voice-over that is not in `docs/proof/`.
+- No third-party logos or characters in the frame (the costume photos are credited under each photo).
+- Captions on. Music low or none.

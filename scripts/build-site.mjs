@@ -1,54 +1,70 @@
-// Builds the deployable static site into dist/: one folder per app plus a landing page.
-// Run: npm run build:site  (then deploy dist/ to any static host)
+// Builds the deployable static site into dist/:
+//   dist/          the Skeleton Key library page (apps/site)
+//   dist/costume/  Closet Necromancer (apps/closet-necromancer)
+//   dist/decor/    Paper Haunt (apps/papercraft)
+// Every app builds with a relative base ("./"), so dist/ works at a domain root (Vercel) or under a sub-path
+// (GitHub Pages serves it at /ossuary-/). Run: npm run build:site, then deploy dist/ to any static host.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const out = resolve(root, "dist");
-const apps = [
-  { dir: "papercraft", title: "Monster Papercraft", blurb: "A kid's monster drawing becomes a printable papercraft kit." },
-  { dir: "closet-necromancer", title: "Closet Necromancer", blurb: "A costume photo becomes an own, buy, modify or build plan." },
+const builds = [
+  { app: "site", to: out },
+  { app: "closet-necromancer", to: resolve(out, "costume") },
+  { app: "papercraft", to: resolve(out, "decor") },
 ];
 
-mkdirSync(out, { recursive: true });
-for (const app of apps) {
-  execFileSync("npx", ["vite", "build", `apps/${app.dir}`, "--base", "./", "--outDir", resolve(out, app.dir), "--emptyOutDir"], {
-    cwd: root,
-    stdio: "inherit",
-  });
+rmSync(out, { recursive: true, force: true });
+for (const b of builds) {
+  // The site goes first and empties dist/; the apps then each empty only their own folder.
+  execFileSync("npx", ["vite", "build", `apps/${b.app}`, "--base", "./", "--outDir", b.to, "--emptyOutDir"], { cwd: root, stdio: "inherit" });
+  if (!existsSync(resolve(b.to, "index.html"))) throw new Error(`apps/${b.app} built no index.html`);
 }
 
-const cards = apps
-  .map((a) => `<a class="card" href="./${a.dir}/"><h2>${a.title}</h2><p>${a.blurb}</p></a>`)
-  .join("\n      ");
+// GitHub Pages: skip Jekyll so every built file is served as is.
+writeFileSync(resolve(out, ".nojekyll"), "");
+
+// Shown by GitHub Pages (and Vercel) for a missing path. It can be served at any depth, so it finds the
+// site's root from the address: the first path segment on a github.io project site, else "/".
 writeFileSync(
-  resolve(out, "index.html"),
+  resolve(out, "404.html"),
   `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Skeleton Key: picture in, flat-pack manual out</title>
+    <meta name="robots" content="noindex" />
+    <title>Page not found: Skeleton Key</title>
     <style>
-      body { margin: 0; min-height: 100vh; background: #0d0b09; color: #ede6d3; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; }
-      main { max-width: 760px; padding: 48px 24px; }
-      h1 { font: italic 48px/1.1 Georgia, serif; margin: 0 0 8px; }
-      .lede { color: #968d7b; margin: 0 0 32px; }
-      .card { display: block; padding: 20px 24px; margin: 0 0 12px; border: 1px solid #2b251d; color: inherit; text-decoration: none; }
-      .card:hover, .card:focus-visible { border-color: #ff6b1a; outline: none; }
-      .card h2 { margin: 0 0 4px; font-size: 20px; }
-      .card p { margin: 0; color: #968d7b; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0c0a; color: #ede5d3; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      main { max-width: 34rem; padding: 3rem 1.5rem; }
+      h1 { margin: 0 0 0.5rem; font: 600 1.75rem/1.2 Georgia, "Iowan Old Style", serif; }
+      p { margin: 0 0 1rem; color: #a99f8d; }
+      a { color: #e9dfc8; }
+      a:focus-visible { outline: 2px solid #e9dfc8; outline-offset: 3px; }
     </style>
   </head>
   <body>
     <main>
-      <h1>Skeleton Key</h1>
-      <p class="lede">One skeleton engine, two apps. Picture in, buildable plan out.</p>
-      ${cards}
+      <h1>There's no page here</h1>
+      <p>The address may be mistyped, or the page has moved.</p>
+      <p>
+        <a id="home" href="/">Skeleton Key library</a> &middot;
+        <a id="costume" href="/costume/">Closet Necromancer</a> &middot;
+        <a id="decor" href="/decor/">Paper Haunt</a>
+      </p>
     </main>
+    <script>
+      var seg = location.pathname.split("/").filter(Boolean)[0];
+      var base = location.hostname.endsWith("github.io") && seg ? "/" + seg + "/" : "/";
+      document.getElementById("home").href = base;
+      document.getElementById("costume").href = base + "costume/";
+      document.getElementById("decor").href = base + "decor/";
+    </script>
   </body>
 </html>
 `,
 );
-console.log(`Site ready in ${out}`);
+console.log(`Site ready in ${out}: / (library), /costume/ (Closet Necromancer), /decor/ (Paper Haunt)`);

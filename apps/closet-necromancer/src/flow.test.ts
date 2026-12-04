@@ -93,7 +93,7 @@ describe("Closet Necromancer flow", () => {
 
   it("the Necromancer has no time words and no engine words", async () => {
     const { plan } = solve(await read("vampire-street"), { skill: 3, budget: 5000, confirmed: [], want: {} });
-    const lines = [say.pick, say.reading, say.confirm(6, 1), say.confirm(6, 0), say.choose, say.noReader, say.readFailed, say.manual(summarise(plan, 5000)), say.manual(summarise(plan, undefined))];
+    const lines = [say.pick, say.reading, say.confirm(6, 1), say.confirm(6, 0), say.choose, say.noReader, say.needKey, say.keyRefused, say.readFailed, say.manual(summarise(plan, 5000)), say.manual(summarise(plan, undefined))];
     for (const l of lines) {
       expect(l).not.toMatch(/\b(hours?|minutes?|deadline|tonight|days?|replayed|seeded|pack|engine)\b/i);
     }

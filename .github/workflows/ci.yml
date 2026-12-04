@@ -1,8 +1,7 @@
 name: ci
 
-# A green run on this branch proves almost nothing: vitest has passWithNoTests
-# and scripts/conformance.mjs is a stub that exits 0. It only shows that
-# dependencies install and configs parse, until tasks T-2 and T-3 land.
+# Every push and pull request: typecheck, lint, the vitest suite (engine laws, packs, apps, server) and the
+# pack conformance suite. The site build is checked too, so a broken deploy shows up before it reaches Pages.
 
 on:
   push:
@@ -19,9 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # No lockfile on this branch, so npm install (not npm ci).
-      - run: npm install
+          cache: npm
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run conformance
+      - run: npm run build:site

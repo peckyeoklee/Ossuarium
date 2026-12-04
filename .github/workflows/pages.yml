@@ -1,0 +1,48 @@
+name: pages
+
+# Builds the library page and both apps (npm run build:site) and publishes dist/ to GitHub Pages:
+# https://peckyeoklee.github.io/ossuary-/ (library), .../costume/ (Closet Necromancer), .../decor/ (Paper Haunt).
+# One-time setup by a repo admin: Settings > Pages > Build and deployment > Source: GitHub Actions. See docs/DEPLOY.md.
+# No reader key is used here: the static site reads samples only, and uploads ask for the visitor's own key.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push does not cancel a deploy that is already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

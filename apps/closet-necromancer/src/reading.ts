@@ -61,7 +61,7 @@ const READ_CATEGORIES = Object.fromEntries(Object.entries(pack.categories).filte
 /** The prompt the live reader sends: the engine's prompt for this pack plus the pack's costume instructions. */
 export const costumePrompt = buildPrompt({ ...pack, categories: READ_CATEGORIES }, readingInstructions);
 
-/** Reads an uploaded picture through the injected transport (the local reader proxy). The pack adds hat brims. */
+/** Reads an uploaded picture through the injected transport (see readerClient.ts). The pack adds hat brims. */
 export async function readPicture(dataUrl: string, size: { width: number; height: number }, transport: Transport): Promise<Reading> {
   const reader = aiReader({ transport, prompt: costumePrompt, categories: Object.keys(READ_CATEGORIES) });
   const r = await read(reader, dataUrl, LIVE_READ_TIMEOUT_MS);
@@ -81,19 +81,30 @@ export function tidy(r: Reading): Reading {
   return { ...r, boxes, parts: r.parts.map((p) => ({ ...p, label: asName(p.label) })) };
 }
 
-/** Shrinks a picture to at most 1600 px on its long side, as a JPEG data URL. Runs in the browser. */
-export async function shrink(file: File): Promise<{ dataUrl: string; width: number; height: number }> {
+/** Sizes tried in turn until the JPEG fits the reader's cap (4 MB as a data URL). */
+const SHRINK_STEPS = [
+  { long: 1600, quality: 0.88 },
+  { long: 1280, quality: 0.8 },
+  { long: 960, quality: 0.72 },
+];
+
+/** Shrinks a picture to at most 1600 px on its long side, as a JPEG data URL under `maxChars`. Runs in the browser. */
+export async function shrink(file: File, maxChars = 4 * 1024 * 1024): Promise<{ dataUrl: string; width: number; height: number }> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.naturalWidth * scale);
-    canvas.height = Math.round(img.naturalHeight * scale);
-    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return { dataUrl: canvas.toDataURL("image/jpeg", 0.88), width: canvas.width, height: canvas.height };
+    for (const step of SHRINK_STEPS) {
+      const scale = Math.min(1, step.long / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", step.quality);
+      if (dataUrl.length <= maxChars) return { dataUrl, width: canvas.width, height: canvas.height };
+    }
+    throw new Error("picture is over 4 MB even after shrinking");
   } finally {
     URL.revokeObjectURL(url);
   }

@@ -1,0 +1,104 @@
+# npm run conformance -- <id> with the verbose reporter, run 4 Dec 2026 at about 10:09 EST on branch rework at e262dfa. 28 tests per pack: 27 laws plus the sample check.
+
+conformance: example
+ RUN  v5.1.2 <repo>
+ ✓ core/conformance/conformance.test.ts > conformance: example > pack has samples with at least one part below and one at or above 0.6
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-a-needs-confirm-below-0.6
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-b-empty-plan
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-c-cheapest-then-skill-then-id
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-d-and-e-skill
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-f-own-only-when-declared
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-g-null-cost-unpriced
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-h-price-has-evidence
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-i-shared-material-counted-once
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-j-zero-budget-free-only
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-k-overage-and-ranking
+ ✓ core/conformance/conformance.test.ts > conformance: example > rule-maxmakes-limits-recipes
+ ✓ core/conformance/conformance.test.ts > conformance: example > money-is-integer-cents
+ ✓ core/conformance/conformance.test.ts > conformance: example > options-at-least-one-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-touches-parent-no-centre-inside
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-height-and-mirror
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-translation-scale-invariance
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-primitive-fits-its-box
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-measure-within-box
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-mirror-copies-symmetric
+ ✓ core/conformance/conformance.test.ts > conformance: example > law-side-anchor-touches-face
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-every-part-once
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-parent-before-child
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-root-first
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-held-back-left-out
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-deterministic
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-in-the-box-one-line-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: example > manual-instruct-hook-has-text
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  10:09:27
+   Duration  325ms (tests 75%, transform 14%, import 9%, worker 1%)
+conformance: costume
+ RUN  v5.1.2 <repo>
+ ✓ core/conformance/conformance.test.ts > conformance: costume > pack has samples with at least one part below and one at or above 0.6
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-a-needs-confirm-below-0.6
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-b-empty-plan
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-c-cheapest-then-skill-then-id
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-d-and-e-skill
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-f-own-only-when-declared
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-g-null-cost-unpriced
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-h-price-has-evidence
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-i-shared-material-counted-once
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-j-zero-budget-free-only
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-k-overage-and-ranking
+ ✓ core/conformance/conformance.test.ts > conformance: costume > rule-maxmakes-limits-recipes
+ ✓ core/conformance/conformance.test.ts > conformance: costume > money-is-integer-cents
+ ✓ core/conformance/conformance.test.ts > conformance: costume > options-at-least-one-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-touches-parent-no-centre-inside
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-height-and-mirror
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-translation-scale-invariance
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-primitive-fits-its-box
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-measure-within-box
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-mirror-copies-symmetric
+ ✓ core/conformance/conformance.test.ts > conformance: costume > law-side-anchor-touches-face
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-every-part-once
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-parent-before-child
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-root-first
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-held-back-left-out
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-deterministic
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-in-the-box-one-line-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: costume > manual-instruct-hook-has-text
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  10:09:28
+   Duration  1.43s (tests 95%, transform 3%, import 2%)
+conformance: papercraft
+ RUN  v5.1.2 <repo>
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > pack has samples with at least one part below and one at or above 0.6
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-a-needs-confirm-below-0.6
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-b-empty-plan
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-c-cheapest-then-skill-then-id
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-d-and-e-skill
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-f-own-only-when-declared
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-g-null-cost-unpriced
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-h-price-has-evidence
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-i-shared-material-counted-once
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-j-zero-budget-free-only
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-k-overage-and-ranking
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-maxmakes-limits-recipes
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > money-is-integer-cents
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > options-at-least-one-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-touches-parent-no-centre-inside
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-height-and-mirror
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-translation-scale-invariance
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-primitive-fits-its-box
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-measure-within-box
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-mirror-copies-symmetric
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-side-anchor-touches-face
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-every-part-once
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-parent-before-child
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-root-first
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-held-back-left-out
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-deterministic
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-in-the-box-one-line-per-part
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > manual-instruct-hook-has-text
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+   Start at  10:09:29
+   Duration  452ms (tests 74%, transform 15%, import 11%, worker 1%)

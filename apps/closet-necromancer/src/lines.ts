@@ -11,6 +11,8 @@ export const say = {
     unsure === 0 ? `I count ${n(parts, "part")}. All clear.` : `I count ${n(parts, "part")}. ${unsure === 1 ? "One of them I can't vouch for" : `${unsure} of them I can't vouch for`}. Your call.`,
   choose: "Two questions, then the manual. What can your hands do, and what can you spend?",
   noReader: "I can't reach a reader from here, so I can't read your own photo yet. Pick one of mine and you'll see the whole thing.",
+  needKey: "This copy of me has no reader key. Lend me your own OpenRouter key and I'll read your photo, or pick one of mine.",
+  keyRefused: "That key didn't work, so I couldn't look at your photo. Check it and paste it again, or pick one of mine.",
   readFailed: "That photo didn't read cleanly. Try another, or pick one of mine.",
   manual(s: Summary): string {
     const missing = s.counts.missing ? ` ${n(s.counts.missing, "part")} still has no way in; it's marked Missing.` : "";

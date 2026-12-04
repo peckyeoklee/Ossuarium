@@ -14,5 +14,5 @@ A box is ticked only when its named verifying tests ran green in the session tha
   - Test: `manual-every-part-once`, `manual-parent-before-child`, `manual-root-first`, `manual-held-back-left-out`, `manual-deterministic`, `manual-in-the-box-one-line-per-part`, `manual-instruct-hook-has-text` via `npm run conformance` (example, costume, papercraft); `manual-laws-red-on-a-broken-instruct-hook` in core/conformance/laws.test.ts. Status: green.
 - [x] I-6 `scripts/demo.ts` prints the Instruct step (8 steps). _Requirements: R1.1_
   - Test: `npm run demo -- --step instruct` prints the manual. Status: ran, prints the manual.
-- [ ] I-7 Packs add their own `instruct` hook (costume, papercraft). _Requirements: R3.2, R3.4_
-  - Test: `manual-instruct-hook-has-text` via `npm run conformance -- <id>`. Status: not started (owned by the app workstreams).
+- [x] I-7 Packs add their own `instruct` hook (costume, papercraft). _Requirements: R3.2, R3.4_
+  - Test: `manual-instruct-hook-has-text` via `npm run conformance -- <id>`. Status: Re-run green on 4 Dec in the docs session (3B): `packs/costume/instruct.ts` and `packs/papercraft/instruct.ts` exist and `manual-instruct-hook-has-text` passed in `npm run conformance` for both.

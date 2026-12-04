@@ -1,0 +1,13 @@
+# Never upload secrets or local output to Vercel.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+.audit
+.demo-build
+.worktrees
+evals/reconstruct/out
+apps/*/screenshots
+ui/screenshots

@@ -1,7 +1,7 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { Stepper } from "../../../ui/index";
 import { choicesOf, initial, reduce, STAGE_NAME, STAGES, unsure, type Stage } from "./flow";
-import { getStatus, proxyTransport } from "./readerClient";
+import { chooseRoute, explain, isLocalHost, transportFor } from "./readerClient";
 import { findSample, readPicture, readSample, shrink, tidy } from "./reading";
 import { Choose } from "./screens/Choose";
 import { Confirm } from "./screens/Confirm";
@@ -33,20 +33,63 @@ export function App() {
     dispatch({ type: "sample", id, title: sampleName(id), reading: tidy(await readSample(photo)) });
   };
 
+  // Reading your own photo. A pasted OpenRouter key lives only in this ref: never in storage, the URL or the DOM.
+  const ownKey = useRef("");
+  const pending = useRef<File | null>(null);
+  const [askKey, setAskKey] = useState(false);
+  const [hasOwnKey, setHasOwnKey] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
+  const { origin, hostname } = window.location;
+
   const onFile = async (file: File) => {
     const mine = ++ticket.current;
     const preview = URL.createObjectURL(file);
+    setAskKey(false);
+    setDetail(null);
     dispatch({ type: "upload", preview });
     const fail = (notice: string) => mine === ticket.current && dispatch({ type: "uploadFailed", notice });
-    const status = await getStatus();
-    if (!status.up || !status.hasKey) return fail(say.noReader);
+    const route = await chooseRoute({ origin, hostname, ownKey: ownKey.current });
+    if (mine !== ticket.current) return;
+    if (route === "none") {
+      pending.current = file;
+      setAskKey(true);
+      return fail(say.needKey);
+    }
     try {
       const { dataUrl, width, height } = await shrink(file);
-      const reading = await readPicture(dataUrl, { width, height }, proxyTransport());
+      const reading = await readPicture(dataUrl, { width, height }, transportFor(route, { origin, ownKey: ownKey.current }));
       if (mine === ticket.current) dispatch({ type: "uploadRead", reading: tidy(reading) });
-    } catch {
+    } catch (e) {
+      if (mine !== ticket.current) return;
+      const why = explain(e);
+      setDetail(why?.text ?? null);
+      if (route === "own-key" && why?.badKey) {
+        ownKey.current = "";
+        setHasOwnKey(false);
+        pending.current = file;
+        setAskKey(true);
+        return fail(say.keyRefused);
+      }
       fail(say.readFailed);
     }
+  };
+
+  const onKey = (key: string) => {
+    ownKey.current = key;
+    setHasOwnKey(true);
+    setAskKey(false);
+    const file = pending.current;
+    pending.current = null;
+    if (file) void onFile(file);
+  };
+  const forgetKey = () => {
+    ownKey.current = "";
+    setHasOwnKey(false);
+  };
+  const cancelKey = () => {
+    pending.current = null;
+    setAskKey(false);
+    setDetail(null);
   };
 
   const cancel = () => {
@@ -69,7 +112,24 @@ export function App() {
         </div>
       </header>
       <main ref={main} className="cn-wrap cn-main">
-        {s.stage === "pick" && <Pick picked={s.picked} notice={s.notice} onSample={(id) => void onSample(id)} onFile={(f) => void onFile(f)} />}
+        {s.stage === "pick" && (
+          <Pick
+            picked={s.picked}
+            notice={s.notice}
+            onSample={(id) => {
+              cancelKey();
+              void onSample(id);
+            }}
+            onFile={(f) => void onFile(f)}
+            detail={detail}
+            askKey={askKey}
+            onKey={onKey}
+            onCancelKey={cancelKey}
+            hasOwnKey={hasOwnKey}
+            onForgetKey={forgetKey}
+            local={isLocalHost(hostname)}
+          />
+        )}
         {s.stage === "reading" && <ReadingScreen preview={s.preview} onCancel={cancel} />}
         {s.stage === "confirm" && s.reading && (
           <Confirm
@@ -106,7 +166,7 @@ export function App() {
       </main>
       <footer className="cn-wrap cn-foot sk-no-print">
         <p>
-          Closet Necromancer runs on Skeleton Key. Sample photos from Wikimedia Commons under Creative Commons licences, credited under each photo.
+          Closet Necromancer runs on <a className="cn-link" href="../">Skeleton Key</a>. Sample photos from Wikimedia Commons under Creative Commons licences, credited under each photo.
         </p>
       </footer>
     </div>
