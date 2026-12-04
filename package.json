@@ -12,7 +12,9 @@
     "conformance": "node scripts/conformance.mjs",
     "reader:server": "node server/reader-proxy.ts",
     "check": "npm run typecheck && npm run test",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "dev:costume": "vite apps/closet-necromancer",
+    "build:costume": "vite build apps/closet-necromancer"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
