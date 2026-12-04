@@ -22,7 +22,9 @@
     "dev:costume": "vite apps/closet-necromancer",
     "build:costume": "vite build apps/closet-necromancer",
     "dev:ossuarium": "vite apps/ossuarium",
-    "build:ossuarium": "vite build apps/ossuarium"
+    "build:ossuarium": "vite build apps/ossuarium",
+    "ui:preview": "vite ui/preview",
+    "ui:build": "vite build ui/preview"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
