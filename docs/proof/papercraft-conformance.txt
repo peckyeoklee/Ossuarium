@@ -1,0 +1,50 @@
+# Papercraft conformance, captured 2026-12-04T02:51:15Z on branch port-papercraft at 36c5b19
+
+$ npm run conformance -- papercraft
+
+> conformance
+> node scripts/conformance.mjs papercraft
+
+conformance: papercraft
+
+ RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:51:15
+   Duration  326ms (tests 60%, transform 25%, import 14%, worker 1%)
+
+exit status: 0
+
+$ PACK=papercraft npx vitest run core/conformance/conformance.test.ts --reporter=verbose
+
+ RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > pack has samples with at least one part below and one at or above 0.6 1ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-a-needs-confirm-below-0.6 18ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-b-empty-plan 0ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-c-cheapest-then-skill-then-id 16ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-d-and-e-skill 10ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-f-own-only-when-declared 10ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-g-null-cost-unpriced 14ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-h-price-has-evidence 11ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-i-shared-material-counted-once 10ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-j-zero-budget-free-only 10ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-k-overage-and-ranking 8ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > rule-maxmakes-limits-recipes 11ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > money-is-integer-cents 10ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > options-at-least-one-per-part 0ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-touches-parent-no-centre-inside 0ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-height-and-mirror 0ms
+ ✓ core/conformance/conformance.test.ts > conformance: papercraft > law-translation-scale-invariance 0ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:51:16
+   Duration  297ms (tests 62%, transform 24%, import 13%, worker 1%)
+
+exit status: 0
+
+$ git diff --stat integration -- core/
+(empty: core/ unchanged)
