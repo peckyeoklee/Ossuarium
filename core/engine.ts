@@ -2,7 +2,7 @@
 import { assemble } from "./assemble";
 import { checkTree } from "./model";
 import type { Pack } from "./pack";
-import { decideParts, enumerate, model, verdict } from "./steps";
+import { decideParts, enumerate, instruct, model, verdict } from "./steps";
 import { assertPart, assertSettings, type Option, type Part, type Plan, type Price, type Settings } from "./types";
 import { read as readPicture, type Reader } from "./vision";
 
@@ -51,7 +51,8 @@ export function createSession(opts: SessionOptions) {
       options.set(part.id, resolved);
     }
     const results = decideParts(pack, ps, options, settings);
-    const base = assemble({ parts: ps, results, settings, pack, price, model: m, ...(label ? { readerLabel: label } : {}) });
+    const assembled = assemble({ parts: ps, results, settings, pack, price, model: m, ...(label ? { readerLabel: label } : {}) });
+    const base = { ...assembled, manual: instruct({ parts: ps, results, model: m, pack, shopping: assembled.shopping }) };
     return { ...base, verdict: verdict(pack, base, ps.length === 0) };
   }
 

@@ -1,6 +1,6 @@
 # Design: skeleton
 
-Pipeline: Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. Existing code is read from code branch 1 (see Code locations): `git show <code branch 1>:core/<file>`. Nothing below has been run green.
+Pipeline (eight steps): Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict. Instruct is designed in `.kiro/specs/instruct/design.md`. Existing code is read from code branch 1 (see Code locations): `git show <code branch 1>:core/<file>`. Run status per task is in `tasks.md`.
 
 ## Code locations
 | Name | Branch | Holds |
@@ -28,7 +28,8 @@ type PartResult =
   | { partId: string; status: "needsConfirm" };
 interface Plan { parts: PartResult[]; shopping: ShoppingLine[]; totalCents: number; unpriced: number;
   sharedSavings: number; overage?: number; gap?: number; ranked?: string[]; links: Link[];
-  model: Model | "model unavailable"; readerLabel?: "replayed"; verdict: Verdict }
+  model: Model | "model unavailable"; readerLabel?: "replayed"; manual: Manual; verdict: string }
+// Manual, ManualStep, BoxLine, GetHow: core/types.ts and .kiro/specs/instruct/design.md
 ```
 `Reader = (picture: unknown) => Promise<{ parts: Part[]; label?: "replayed" }>` is injected by the app. A fixture or replay reader gives deterministic tests and demos.
 
@@ -50,6 +51,7 @@ interface Plan { parts: PartResult[]; shopping: ShoppingLine[]; totalCents: numb
 | `links` | no | default: plain search links, no price |
 | `realise` | no | overrides the default box |
 | `subPlans` | no | typed stub, designed not built |
+| `instruct(part, chosen, ctx)` | no | step wording for the manual; default: generic titles and text (`.kiro/specs/instruct/design.md`) |
 
 Rules: a pack imports nothing from another pack; from core it imports only types, `definePack` and the reader interface; it never modifies core (propose a contract change instead). `definePack` validates and throws naming the field, and rejects any priced option without source and date.
 

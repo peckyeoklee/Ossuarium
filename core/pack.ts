@@ -73,6 +73,20 @@ export interface PackInput {
   links?: (line: Pick<ShoppingLine, "label">) => Link[];
   realise?: (part: Part, solid: Solid) => Solid;
   subPlans?: SubPlanRef[];
+  /** Instruct hook: one step's wording, called with the step's first part. Text must be non-empty. */
+  instruct?(part: Part, chosen: Option | null, ctx: InstructCtx): InstructText;
+}
+
+export interface InstructCtx {
+  /** the part this step attaches to (nearest included ancestor); null for the first step. */
+  parent: Part | null;
+  /** the other parts added in the same step. */
+  siblings: Part[];
+}
+export interface InstructText {
+  title?: string;
+  text: string;
+  tips?: string[];
 }
 
 export interface Pack extends PackInput {
@@ -180,7 +194,7 @@ export function definePack(input: PackInput): Pack {
   need(typeof input.options === "function", "options", "required: options(part, ctx)");
   need(typeof input.verdict === "function", "verdict", "required: verdict(plan)");
   need(Array.isArray(input.samples) && input.samples.length > 0, "samples", "required, at least one");
-  for (const k of ["judge", "reader", "links", "realise"] as const) need(input[k] === undefined || typeof input[k] === "function", k, "must be a function");
+  for (const k of ["judge", "reader", "links", "realise", "instruct"] as const) need(input[k] === undefined || typeof input[k] === "function", k, "must be a function");
   const objective: Objective = { ...defaultObjective, ...input.objective };
   const pack: Pack = {
     ...input,

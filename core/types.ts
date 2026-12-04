@@ -117,6 +117,53 @@ export interface Link {
   url: string;
 }
 
+/** How the user gets a part: free→own, purchase→buy, recipe→make; blocked, unpriced or notFree→missing. */
+export type GetHow = "own" | "buy" | "make" | "missing";
+
+/** One line of the manual's "In the box" list. */
+export interface BoxLine {
+  partId: string;
+  label: string;
+  copies: number;
+  how: GetHow;
+  /** for all copies; null = no price found. */
+  cents: number | null;
+  optionId?: string;
+  /** e.g. the option tier, or why the part is missing. */
+  note?: string;
+}
+
+export interface ManualStep {
+  /** 1-based. */
+  n: number;
+  /** parts added in this step (siblings with the same parent, category and how are grouped). */
+  partIds: string[];
+  /** parent part id; null for the root step. */
+  onto: string | null;
+  title: string;
+  text: string;
+  tips: string[];
+  how: GetHow;
+  scene: {
+    /** everything built so far, including this step's parts; [] if the model is unavailable. */
+    solids: Solid[];
+    /** partIds drawn as "new" in this step. */
+    highlight: string[];
+    /** mm offset applied to highlighted solids (parent centre to child centre direction). */
+    explode: [number, number, number];
+  };
+}
+
+/** Instruct's output: a flat-pack manual. */
+export interface Manual {
+  title: string;
+  /** one line per included part, in step order. */
+  inTheBox: BoxLine[];
+  /** shared materials and purchases, each counted once (Assemble's shopping list). */
+  materials: ShoppingLine[];
+  steps: ManualStep[];
+}
+
 export interface Plan {
   parts: PartResult[];
   shopping: ShoppingLine[];
@@ -129,6 +176,7 @@ export interface Plan {
   links: Link[];
   model: Model | "model unavailable";
   readerLabel?: "replayed";
+  manual: Manual;
   verdict: string;
 }
 

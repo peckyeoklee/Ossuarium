@@ -1,7 +1,7 @@
-# Requirements: skeleton (engine name: Skeleton Key, product: Ossuarium)
+# Requirements: skeleton (Skeleton Key engine)
 
 ## Introduction
-The skeleton is a generic engine: picture in, plan out, on any pack. The pipeline is Read, Confirm, Model, Enumerate, Decide, Assemble, Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
+The skeleton is the Skeleton Key engine: it turns a picture of something complex into a flat-pack instruction manual, on any pack. The pipeline has eight steps: Read → Confirm → Model → Enumerate → Decide → Assemble → Instruct → Verdict. This spec replaces three earlier specs; the conflicts between them and how they were resolved are in `design.md` under `## Resolved contradictions`. It says nothing about who uses an app or what an app looks like; apps are built later on top (see `## Later`).
 
 Status of the code: some of it exists on code branch 1 and code branch 2, and none of it is on this branch. Nothing here has been run green, so no task is ticked.
 
@@ -63,14 +63,14 @@ Known limitation: without `maxMakes`, a skilled user's plan becomes "make everyt
 4. WHERE an option has `covers` THEN one option SHALL stand for all the listed parts and be counted once. _Verified by: `covers-counted-once` in core/rules.test.ts_
 
 ## R7 Verdict
-1. WHEN a plan is assembled THEN the engine SHALL call the pack's `verdict(plan)` and return its one-line answer with the plan. _Verified by: `verdict-called-on-plan` in core/engine.test.ts_
+1. WHEN a plan is assembled and its manual built (Instruct) THEN the engine SHALL call the pack's `verdict(plan)` and return its one-line answer with the plan. _Verified by: `verdict-called-on-plan` in core/engine.test.ts_
 2. IF the plan is empty THEN the verdict SHALL say nothing was found. _Verified by: `rule-b-empty-plan` in core/rules.test.ts_
 
 ## R8 Pack contract (listed once)
 A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 
 1. A pack SHALL supply `id`, `name`, `categories` (each with its allowed kinds), `shapes` (category to shape prior, default box), `skillScale` (levels 1 to 5, each with a label and an example), `options(part, ctx)`, `objective`, `verdict(plan)` and `samples`. _Verified by: `definepack-requires-fields` in core/pack.test.ts_
-2. A pack MAY supply `theme`, `judge`, `reader`, `recipes`, `links`, `realise` and `subPlans`, and the engine SHALL supply a default for each except `recipes`, `realise` and `subPlans`. _Verified by: `definepack-optional-defaults` in core/pack.test.ts_
+2. A pack MAY supply `theme`, `judge`, `reader`, `recipes`, `links`, `realise`, `subPlans` and `instruct`, and the engine SHALL supply a default for each except `recipes`, `realise` and `subPlans` (the default for `instruct` is the generic wording in `.kiro/specs/instruct`). _Verified by: `definepack-optional-defaults` in core/pack.test.ts_
 3. WHERE any option has kind `recipe` THEN the pack SHALL supply `recipes`. _Verified by: `definepack-recipes-required-for-recipe` in core/pack.test.ts_
 4. IF `definePack` finds an invalid pack THEN it SHALL throw an error naming the field. _Verified by: `definepack-names-field` in core/pack.test.ts_
 5. A pack SHALL NOT import from another pack, SHALL import from core only types, `definePack` and the reader interface, and SHALL NOT modify core. _Verified by: `pack-import-rule` in core/conformance/imports.test.ts_
@@ -93,6 +93,9 @@ A pack is a folder `packs/<id>/` whose default export is `definePack({...})`.
 ## R11 Release gate
 1. WHEN the code branches are merged THEN typecheck, tests and conformance SHALL be green on main before any pack or app work. _Verified by: manual. `baseline.yml` run summary, then the same three commands on main_
 2. WHEN the feature freeze passes THEN a tagged commit SHALL exist and a fresh clone SHALL run the README commands to green. _Verified by: manual. `git tag --points-at HEAD` and a clean-clone run_
+
+## R12 Instruct
+Instruct (step 7, between Assemble and Verdict) turns the decided plan and the model into a `Manual`. See `.kiro/specs/instruct/requirements.md`.
 
 ## Not built
 - Sub-plans across packs: designed, not built (the old "remaining budget" rule was circular and it has no demo value). One stretch task only.
