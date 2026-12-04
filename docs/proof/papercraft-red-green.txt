@@ -1,0 +1,87 @@
+# Papercraft red-then-green conformance proof, captured 2026-12-04T02:52:11Z on branch port-papercraft at 83f85cd
+#
+# A copy of packs/papercraft was made as packs/papercraft-broken (test files left out, id changed to papercraft-broken).
+# One rule was broken on purpose in packs/papercraft-broken/shapes.ts:
+#   body: { w: 10, h: 12, d: 6 }  ->  body: { w: 2, h: 12, d: 6 }
+# A body prior narrower than its row of children leaves limbs floating off the body in core's model.
+# definePack accepts this; only the conformance model law catches it. The copy was deleted after the run.
+
+## RED: broken copy
+$ npm run conformance -- papercraft-broken
+
+> conformance
+> node scripts/conformance.mjs papercraft-broken
+
+conformance: papercraft-broken
+
+ RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+
+ ❯ core/conformance/conformance.test.ts (17 tests | 1 failed) 121ms
+   ❯ conformance: papercraft-broken (17)
+     × law-touches-parent-no-centre-inside 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  core/conformance/conformance.test.ts > conformance: papercraft-broken > law-touches-parent-no-centre-inside
+AssertionError: expected [ …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "one-eyed-blob: horn-1 does not touch its parent",
++   "one-eyed-blob: leg-2 does not touch its parent",
++   "bat-winged-box: leg-1 does not touch its parent",
++   "bat-winged-box: leg-2 does not touch its parent",
++   "bat-winged-box: wing-1 does not touch its parent",
++   "bat-winged-box: wing-2 does not touch its parent",
++   "long-tailed-lizard: leg-1 does not touch its parent",
++   "long-tailed-lizard: leg-2 does not touch its parent",
++   "long-tailed-lizard: tail-1 does not touch its parent",
++   "wobbly-cyclops: arm-2 does not touch its parent",
++   "wobbly-cyclops: leg-1 does not touch its parent",
++   "wobbly-cyclops: leg-2 does not touch its parent",
++ ]
+
+ ❯ core/conformance/suite.ts:23:33
+     21|     for (const law of allLaws) {
+     22|       it(law.id, () => {
+     23|         expect(law.check(pack)).toEqual([]);
+       |                                 ^
+     24|       });
+     25|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  21:52:10
+   Duration  272ms (tests 63%, transform 24%, import 12%, worker 1%)
+
+exit status: 1
+
+## GREEN: body restored to { w: 10, h: 12, d: 6 }
+$ diff -r -x "*.test.ts" packs/papercraft packs/papercraft-broken
+diff -r -x *.test.ts packs/papercraft/index.ts packs/papercraft-broken/index.ts
+12c12
+<   id: "papercraft",
+---
+>   id: "papercraft-broken",
+$ npm run conformance -- papercraft-broken
+
+> conformance
+> node scripts/conformance.mjs papercraft-broken
+
+conformance: papercraft-broken
+
+ RUN  v5.1.2 /Users/shezanmahmud/Developer/2026/hackathons/kiro/ossuary-/.worktrees/port-papercraft
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  21:52:11
+   Duration  258ms (tests 65%, transform 21%, import 13%, worker 1%)
+
+exit status: 0

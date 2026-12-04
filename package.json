@@ -13,7 +13,9 @@
     "reader:server": "node server/reader-proxy.ts",
     "check": "npm run typecheck && npm run test",
     "demo": "node scripts/demo.mjs",
-    "laws": "vitest run core"
+    "laws": "vitest run core",
+    "dev:papercraft": "vite apps/papercraft",
+    "build:papercraft": "vite build apps/papercraft"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

@@ -1,0 +1,118 @@
+.hero-chart {
+  margin: 0;
+  color: var(--hero-ink, currentColor);
+}
+.hero-chart figcaption {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.hero-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hero-grid {
+  stroke: var(--hero-grid, rgba(127, 127, 127, 0.3));
+  stroke-width: 1;
+}
+.hero-tick {
+  fill: var(--hero-muted, currentColor);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hero-axis {
+  fill: var(--hero-muted, currentColor);
+  font-size: 13px;
+}
+.hero-limit {
+  stroke: var(--hero-accent, currentColor);
+  stroke-width: 1.5;
+}
+.hero-limit-label,
+.hero-current-label {
+  fill: var(--hero-ink, currentColor);
+  font-size: 13px;
+  font-weight: 700;
+}
+.hero-line {
+  fill: none;
+  stroke: var(--hero-muted, currentColor);
+  stroke-opacity: 0.45;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.hero-hit {
+  fill: transparent;
+}
+.hero-dot[role="button"] {
+  cursor: pointer;
+}
+.hero-dot:focus-visible {
+  outline: none;
+}
+.hero-dot:focus-visible .hero-mark {
+  stroke: var(--hero-accent, currentColor);
+}
+.hero-mark {
+  fill: var(--hero-ink, currentColor);
+  stroke: var(--hero-surface, transparent);
+  stroke-width: 2;
+}
+.hero-dot.is-over .hero-mark {
+  fill: var(--hero-muted, currentColor);
+  opacity: 0.55;
+}
+.hero-dot.is-current .hero-mark {
+  fill: var(--hero-accent, currentColor);
+  opacity: 1;
+}
+.hero-explain {
+  margin: 0;
+}
+.hero-explain h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+.hero-explain ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.hero-explain li:first-child {
+  font-weight: 700;
+}
+.hero-mesh {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.hero-mesh.is-dragging {
+  cursor: grabbing;
+}
+.hero-mesh.is-still {
+  cursor: default;
+}
+.hero-mesh:focus-visible {
+  outline: 3px solid var(--hero-accent, currentColor);
+  outline-offset: 2px;
+}
+.hero-mesh-face {
+  stroke: var(--hero-mesh-edge, #2a2140);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.hero-mesh-art {
+  fill: none;
+  stroke: var(--hero-mesh-ink, #1a1a1a);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-mesh:focus:not(:focus-visible) {
+  outline: none;
+}
